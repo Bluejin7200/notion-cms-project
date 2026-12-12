@@ -75,7 +75,7 @@ npx shadcn@latest add <이름>             # shadcn 컴포넌트 추가
 - `prd-generator` 에이전트로 `docs/PRD.md` 작성 (기존 라우트·인증·메뉴 기준, 데이터 모델은 Notion 데이터베이스 속성)
 - 이어서 `prd-validator`로 기술 검증 (읽기 전용, Next 로컬 문서·Context7 근거) → 수정 요청은 다시 `prd-generator`에 반영
 - 검증이 끝나면 `roadmap-generator`로 `docs/ROADMAP.md`와 작업별 명세 `docs/tasks/T0XX-*.md` 작성 (기능 ID ↔ 작업 매핑, 의존성 기반 Phase 구분, 기존 코드 대조, 구현마다 Vitest·Playwright MCP 검증 작업)
-- 구현은 `ROADMAP.md`의 "개발 워크플로우"를 따른다: `🔜 다음` 작업 파일 열기 → 구현 → Vitest·Playwright 검증 → 작업 파일 변경 요약 → 로드맵 ✅ 갱신 → 작업마다 멈추고 보고
+- 구현은 `ROADMAP.md`의 "개발 워크플로우"를 따른다: `🔜 다음` 작업 파일 열기 → 구현 → Vitest·Playwright 검증 → 작업 파일 변경 요약 → 로드맵 ✅·shrimp 상태 갱신 → 작업마다 멈추고 보고 → 확인 후 작업 단위 커밋 (Phase 끝에는 `phase-N-done` 태그)
 
 ## Notion 작업 흐름
 - 처음 연결: `/notion:setup [DB ID]` — 토큰·통합 공유·data source 속성 점검 (토큰 값은 출력하지 않음)
