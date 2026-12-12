@@ -19,7 +19,7 @@
 - [ ] 1. `PaymentSummaryCards`: `useQuery(paymentsSummaryQueryOptions())`
 - [ ] 2. 금액 카드 2개(이번 주·이번 달) — `formatCurrency`, 안내 툴팁 "요청·승인 건 기준, 연체 건 포함, 예정일 없는 건 제외"
 - [ ] 3. 상태 카드 4개 — `Link href={DASHBOARD_CARD_LINKS[status]}`, 카드 전체 클릭 영역, 포커스 링
-- [ ] 4. 연체 카드 — 건수·금액, 1건 이상이면 경고 색상(테두리·아이콘 + "연체" 텍스트), 0건이면 일반 색상, `?overdue=true` 링크
+- [ ] 4. 연체 카드 — 건수·금액, 1건 이상이면 경고 색상(T031에서 추가한 `warning` 토큰: `border-warning`, 아이콘 `text-warning` + "연체" 텍스트, 색을 직접 지정하지 않음), 0건이면 일반 색상, `?overdue=true` 링크
 - [ ] 5. 로딩 스켈레톤(카드 7개), 오류 → 메시지 + "다시 시도"
 - [ ] 6. 새로고침 버튼(`refreshPayments`, T054) — `PageHeader` 액션 영역
 - [ ] 7. `src/app/dashboard/page.tsx`: `statCards`·`queryOrders`·`OrderStatusBadge`·최근 주문 테이블 제거, 설명 "지급 현황을 한눈에 확인하세요."

@@ -202,7 +202,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T028 | T027 Route Handler 테스트 | 테스트 | F002, F008 | `src/app/api/payments/[id]/route.test.ts` | T027 | S | `npx vitest run "src/app/api/payments/[id]/route.test.ts"` 통과 |
 | T029 | 클라이언트 호출 함수·URL 조건 훅 | 구현 | F001, F002 | `src/lib/api/payments.ts`, `src/hooks/use-payments-params.ts` | T008, T021 | S | `toPaymentsSearchParams({ q: "", overdue: true, page: 2, pageSize: 10 })` = `"page=2&pageSize=10&overdue=true"` |
 | T030 | T029 단위 테스트 | 테스트 | F001, F002 | `src/lib/api/payments.test.ts` | T029 | S | `npx vitest run src/lib/api/payments.test.ts` 통과 |
-| T031 | 목록 페이지 셸·툴바·상태/연체 배지 | 구현(UI) | F001, F007, F011 | `src/components/payments/payment-status-badge.tsx`, `overdue-badge.tsx`, `payments-toolbar.tsx`, `src/app/dashboard/payments/page.tsx` | T029 | M | 툴바 조작 시 URL `q`·`status`·`overdue`·`page`가 바뀌고 새로고침 후 유지 |
+| T031 | 목록 페이지 셸·툴바·상태/연체 배지 | 구현(UI) | F001, F007, F011 | `src/components/payments/payment-status-badge.tsx`, `overdue-badge.tsx`, `payments-toolbar.tsx`, `src/app/dashboard/payments/page.tsx`, `src/app/globals.css`·`src/components/ui/badge.tsx`(warning·success 토큰) | T029 | M | 툴바 조작 시 URL `q`·`status`·`overdue`·`page`가 바뀌고 새로고침 후 유지 |
 | T032 | T031 화면 검증 | E2E | F001, F007 | - (Playwright MCP) | T031 | S | T031 파일 시나리오 1~8 통과, 콘솔 오류 0건 |
 | T033 | 목록 테이블 연결 | 구현(UI) | F001, F007 | `src/components/payments/payments-table.tsx`, `src/app/dashboard/payments/page.tsx` | T025, T031 | M | 6개 컬럼(계좌 없음) 표시, 로딩·빈 상태·오류 재시도 분기 동작 |
 | T034 | T033 화면 검증 | E2E | F001, F007 | - (Playwright MCP) | T033 | S | T033 파일 시나리오 1~10 통과, 375px·1280px |
@@ -228,7 +228,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [ ] T029 클라이언트 호출 함수·URL 훅 — `fetchPayments`·`paymentsQueryOptions`(키 `["payments","list",query]`), `paymentDetailQueryOptions`, `refreshPayments`(이 단계에서는 쿼리 무효화만), `usePaymentsParams`
   - See: `docs/tasks/T029-payments-client-and-url-params.md`
 - [ ] T030 T029 단위 테스트 — 케이스: 검색 파라미터 직렬화 / 쿼리 키 / fetch URL / 404 `ApiRequestError` 전달 (상세: T029 파일)
-- [ ] T031 목록 페이지 셸·툴바·배지 — 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화
+- [ ] T031 목록 페이지 셸·툴바·배지 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화
   - See: `docs/tasks/T031-payments-toolbar-and-badges.md`
 - [ ] T032 Playwright MCP 검증 — 검색 입력 → URL `q` 반영, 연체만 토글 → `overdue=true`, 새로고침 후 유지, 375px 세로 배치 (상세: T031 파일)
 - [ ] T033 목록 테이블 연결 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정
@@ -553,6 +553,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
 - **T060 (상태 변경 메서드)**: 기본 `POST /api/payments/[id]/status`. T002 확인 시 PATCH가 더 적절하다는 근거가 있으면 변경
 - **T012 (`@date-fns/tz` 도입)**: 미정 — `Intl`만으로 충분하면 도입하지 않음
+
+### 결정 사항
+
+- [2026-12-08] **상태 배지·연체 색은 토큰 추가 방식**: 기존 Badge variant로는 연체와 반려가 같은 `destructive`(빨강)가 되어 F007 강조가 흐려짐 → `globals.css`에 `warning`·`success` 토큰, `badge.tsx`에 같은 이름의 variant 추가. 매핑은 요청 `outline` / 승인 `default` / 지급완료 `success` / 반려 `destructive` / 알 수 없음 `secondary` / 연체 `warning` (상세: T031 "색 약속표"). 대시보드 연체 카드(T073)도 `warning` 토큰 사용
+- [2026-12-08] **`ui-reviewer` 에이전트 보류**: UI 작업이 기존 패턴 재사용이고 Playwright 검증 작업 + `code-reviewer`(반응형 검사)로 충분. Phase 2(T031~T036) 이후 화면 사이 색·간격·빈 상태·다크 모드 불일치가 반복되면 재검토. 만들 경우 읽기 전용(Read·Grep·Glob + Playwright·shadcn·context7 MCP)으로, Tailwind v4(`@theme inline`, `.dark` 클래스 방식)·shadcn base-nova(`render` 규칙)·위 색 약속표를 채점 기준으로 삼음
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
