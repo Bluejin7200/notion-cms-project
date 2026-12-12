@@ -42,7 +42,7 @@
 - `src/lib/payments/` 안의 모듈 구분
   - **공용 순수 모듈**(클라이언트 import 가능): `types.ts`, `transitions.ts`, `rules.ts`, `views.ts`, `query.ts`, `summary.ts`, `links.ts`
   - **서버 전용 모듈**(`import "server-only"`, 클라이언트 import 금지): `data.ts`, `cache.ts`, `update-status.ts`
-- **목업 우선 진행**: Notion 토큰·DB 공유·샘플 데이터(T006)는 사용자 준비가 필요해 늦어질 수 있으므로, Phase 2에서 개발용 목업 데이터 소스(`src/lib/mock/payments.ts`)로 목록·상세 화면을 먼저 완성하고 Phase 3(T051)에서 Notion으로 교체, Phase 6(T076)에서 목업 제거
+- **목업 우선 진행** (2026-12-12 확정, 진행 메모 "결정 사항" 참고): Notion 토큰·DB 공유·샘플 데이터(T006)는 사용자 준비가 필요해 늦어질 수 있으므로, Phase 2에서 개발용 목업 데이터 소스(`src/lib/mock/payments.ts`)로 목록·상세 화면을 먼저 완성하고 Phase 3(T051)에서 Notion으로 교체, Phase 6(T076)에서 목업 제거
 
 ## 🔄 개발 워크플로우
 
@@ -125,7 +125,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [ ] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음
   - See: `docs/tasks/T004-server-env-schema.md`
 - [ ] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트)
-- [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬)
+- [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때)
   - See: `docs/tasks/T006-notion-db-sample-data.md`
 - [ ] T007 Phase 0 마무리 — `/check` 실행, 아래 회귀 시나리오
 
@@ -573,6 +573,12 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `next dev`가 `AGENTS.md`에 업그레이드 안내 블록(`nextjs-agent-upgrade`)을 자동 추가 — 커밋에 포함
   - 검증: 빌드·lint·`tsc --noEmit`·테스트 66개 통과, Phase 0 회귀 시나리오 1~4 통과(콘솔 오류 0건)
   - CLAUDE.md·PRD·shrimp-rules.md·T002 작업 파일의 버전 표기 갱신
+
+- [2026-12-12] **목업 우선 진행 유지 (Phase 2 목업 → Phase 3 Notion 교체)**: Notion 먼저 진행하는 안과 비교한 결과
+  - Notion 먼저의 이득은 약 1일(T023·T024, T053 재실행)뿐. T051은 원래 S 크기이고 Route Handler 오류 매핑·`data.ts` 연결은 어느 순서든 필요. 화면·API는 `PaymentRecord`만 받고 Notion 응답 형태는 T043 변환기가 흡수하므로 화면을 다시 고칠 위험도 낮음
+  - 목업 유지의 이점: 실행일 기준 상대 날짜로 연체·이번 주 건이 항상 존재(Notion 샘플은 날짜 고정이라 시간이 지나면 어긋남), `unknown` 상태 1건 보장, Phase 2가 토큰·네트워크·외부 준비와 무관하게 진행, 교체 지점이 `data.ts` 한 곳
+  - Claude 토큰 소모도 큰 차이 없음 (목업 쪽은 작은 작업 2~3개 추가, Notion 먼저 쪽은 화면 작업 중 Notion 디버깅·샘플 날짜 맞추기 호출이 늘어남)
+  - 보완 ① Notion 쪽 사용자 준비(DB 생성·통합 공유·상태 옵션)는 병행: **T006 착수 전에 Claude가 세팅 가이드를 먼저 안내**(T004 완료 보고 때). 보완 ② Notion 기반 E2E(T053·T074) 전에 샘플 날짜를 오늘 기준으로 다시 맞춤 (T051·T073 작업 파일)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
