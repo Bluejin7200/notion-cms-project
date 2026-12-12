@@ -534,7 +534,7 @@
     {
       "id": "e784766f-8ecb-429b-9075-bb8dd5bdd4fd",
       "name": "[P2] T031+T032 목록 페이지 셸·툴바·상태/연체 배지",
-      "description": "payment-status-badge·overdue-badge·payments-toolbar(디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화), /dashboard/payments 페이지 셸. F001·F007·F011. 상세: docs/tasks/T031-payments-toolbar-and-badges.md",
+      "description": "payment-status-badge·overdue-badge·payments-toolbar(디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화), /dashboard/payments 페이지 셸. 색 토큰 결정(2026-12-08): globals.css에 warning·success 토큰, badge.tsx에 같은 이름 variant 추가. 매핑 요청 outline / 승인 default / 지급완료 success / 반려 destructive / 알 수 없음 secondary / 연체 warning(\"연체\" 텍스트 항상 표시). 라이트·다크 대비 4.5:1 이상. F001·F007·F011. 상세: docs/tasks/T031-payments-toolbar-and-badges.md",
       "status": "pending",
       "dependencies": [
         {
@@ -542,22 +542,29 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:50.919Z",
-      "updatedAt": "2026-11-15T16:47:50.919Z",
+      "updatedAt": "2026-12-08T09:57:33.050Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payments-toolbar.tsx",
-          "type": "CREATE",
-          "description": "툴바"
+          "type": "CREATE"
         },
         {
           "path": "src/app/dashboard/payments/page.tsx",
-          "type": "CREATE",
-          "description": "목록 페이지"
+          "type": "CREATE"
         },
         {
           "path": "src/components/orders",
-          "type": "REFERENCE",
-          "description": "재사용 패턴"
+          "type": "REFERENCE"
+        },
+        {
+          "path": "src/app/globals.css",
+          "type": "TO_MODIFY",
+          "description": "warning·success 색 토큰 추가 (:root·.dark·@theme inline)"
+        },
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "TO_MODIFY",
+          "description": "warning·success variant 추가 (ui/* 직접 수정의 의도적 예외)"
         }
       ],
       "implementationGuide": "components/orders/* 패턴 재사용(수정 금지). asChild 금지·render 사용. T032 Playwright: 작업 파일 시나리오 1~8(URL q·overdue 반영, 새로고침 후 유지, 375px).",
@@ -1145,7 +1152,7 @@
     {
       "id": "cda3f167-01f2-4cee-8918-00016f1aea6f",
       "name": "[P5] T073+T074 요약 카드·대시보드 페이지 교체",
-      "description": "payment-summary-cards: 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 Link(1건 이상 경고 색상), 스켈레톤·재시도·새로고침. src/app/dashboard/page.tsx의 하드코딩 카드·최근 주문 제거. F005~F007·F009·F011. 상세: docs/tasks/T073-dashboard-summary-cards.md",
+      "description": "payment-summary-cards: 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 Link(1건 이상이면 T031의 warning 토큰으로 경고 색상: border-warning, 아이콘 text-warning + \"연체\" 텍스트, 색 직접 지정 금지), 스켈레톤·재시도·새로고침. src/app/dashboard/page.tsx의 하드코딩 카드·최근 주문 제거. F005~F007·F009·F011. 상세: docs/tasks/T073-dashboard-summary-cards.md",
       "notes": "대시보드의 queryOrders 사용을 제거하되 주문 파일 삭제는 T076.",
       "status": "pending",
       "dependencies": [
@@ -1160,7 +1167,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:48.693Z",
-      "updatedAt": "2026-11-15T16:48:48.693Z",
+      "updatedAt": "2026-12-08T09:57:29.437Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payment-summary-cards.tsx",
