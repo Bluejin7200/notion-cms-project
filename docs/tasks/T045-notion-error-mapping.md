@@ -13,6 +13,7 @@
 - 참고: `src/lib/api/response.ts`(`apiError`)
 
 ## 착수 전 확인
+- [ ] T003 결론: 판별은 `isNotionClientError`·`APIResponseError.isAPIResponseError`·`APIErrorCode`. `bad_gateway`·`database_connection_unavailable` 등은 SDK enum에 없어 `UnknownHTTPResponseError`로 오므로 `error.status`(502·503·504)로도 분기. 타임아웃은 `RequestTimeoutError`(`ClientErrorCode`). Notion `conflict_error`는 앱의 "다른 곳에서 수정됨 409"와 구분
 - [ ] `notion-api-docs`로 `APIResponseError`·`isNotionClientError`·`APIErrorCode`·`ClientErrorCode`(타임아웃) 확인
 
 ## 구현 단계

@@ -14,6 +14,7 @@
 - 참고: `.env.example`, `src/lib/mock/payments.ts`(T023 분포)
 
 ## 착수 전 확인
+- [ ] T003 결론: data source ID는 `databases.retrieve` 응답 `data_sources[].id` 또는 Notion DB 설정 "Manage data sources" → "Copy data source ID"(화면 문구 확인 필요)
 - [ ] **사용자에게 Notion 사전 세팅 가이드를 먼저 안내했는지 확인** (T004 완료 보고 때 안내, 안 했다면 지금 안내하고 사용자 준비 완료를 기다림). 가이드 항목은 T004 "완료 보고 시 안내" 참고
 - [ ] `notion-api-docs`로 data source ID 확인 방법 확인 (DB ID와 다름) `[확인 필요]` — T003 결론이 있으면 그대로 사용
 
@@ -22,6 +23,7 @@
 - [ ] 2. 속성 12개 확인: 제목(title), 요청자·수령처·계좌·반려 사유·메모(rich_text), 금액(number, 원), 지급 예정일·처리일(date), 상태(status), 분류(select: 정산금·용역비·경비·기타), 증빙(url)
 - [ ] 3. 상태 옵션 이름 4개가 정확히 `요청`·`승인`·`지급완료`·`반려`이고 기본값이 `요청`인지 확인
 - [ ] 4. Notion MCP로 샘플 약 30건 입력 (아래 분포)
+- [ ] 4-1. **`last_edited_time` 정밀도 실측 (T003 미확인 항목)**: 샘플 페이지 하나를 몇 초 간격으로 두 번 고치고 `last_edited_time`의 초·밀리초 자리를 확인. 분 단위면 ROADMAP 진행 메모에 기록하고 T083에 README 경합 위험 명시 반영
 - [ ] 5. `.env.local`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 설정, `git status`에 `.env.local`이 나타나지 않는지 확인
 
 **샘플 분포 체크리스트**

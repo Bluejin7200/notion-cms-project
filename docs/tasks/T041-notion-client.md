@@ -12,6 +12,7 @@
 - 참고: `src/lib/env.server.ts`(T004)
 
 ## 착수 전 확인
+- [ ] T003 결론: `new Client({ auth, notionVersion: "2026-03-11" })` — SDK 기본값이 `2025-09-03`이라 `notionVersion` 생략 금지. 재시도는 SDK 기본값(`maxRetries: 2`) 사용
 - [ ] `notion-api-docs`로 `new Client({ auth, notionVersion, ... })` 옵션(재시도·타임아웃·로그 레벨) 확인
 
 ## 구현 단계

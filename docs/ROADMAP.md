@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001·T002 ✅), 다음 작업 T003
+- **현재 진행**: Phase 0 진행 중 (T001·T002·T003 ✅), 다음 작업 T004
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -116,13 +116,13 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T006 | Notion DB 연결 점검·샘플 데이터 입력 | 구현(준비) | F009 | (Notion), `.env.local` | T004 | S | `/notion:setup` 점검 통과, 샘플 약 30건이 체크리스트 분포 충족 |
 | T007 | Phase 0 마무리 | 마무리 | - | - | T001~T006 | S | `/check` 통과, 회귀 시나리오 1~4 통과 |
 
-- [x] T001 의존성 설치·`package.json` 정리 — `npm install`로 `node_modules`(로컬 Next 문서 포함) 확보, `@notionhq/client@^5.31`·`server-only` 추가, `engines`·`typescript` 하한 명시. `npm audit fix --force` 금지 ✅
+- [x] T001 의존성 설치·`package.json` 정리 — `npm install`로 `node_modules`(로컬 Next 문서 포함) 확보, `@notionhq/client`(^5.35)·`server-only` 추가, `engines`·`typescript` 하한 명시. `npm audit fix --force` 금지 ✅
   - See: `docs/tasks/T001-install-dependencies.md`
 - [x] T002 Next 16.5.1 캐시·Route Handler API 확인 — 태그 캐시 방식, Route Handler에서 즉시 만료 가능 API, 동적 `params`, 캐시 크기 상한, `server-only` ✅
   - See: `docs/tasks/T002-verify-next-cache-api.md`
-- [ ] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드 🔜 다음
+- [x] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드 ✅
   - See: `docs/tasks/T003-verify-notion-api.md`
-- [ ] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음
+- [ ] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음 🔜 다음
   - See: `docs/tasks/T004-server-env-schema.md`
 - [ ] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트)
 - [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때)
@@ -561,7 +561,17 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
      - 추정: 전체 필드 약 460자/건 → 약 4,500건, 목록·집계용 필드만(id·제목·요청자·수령처·금액·예정일·상태·분류·수정 시각) 약 260자/건 → 약 8,000건. **10,000건 상한은 한 항목에 들어가지 않음**
      - 대응(T047·T049 착수 시 사용자와 확정): 캐시에는 목록·집계용 필드만 저장(계좌·증빙·메모·반려 사유는 캐시하지 않는 상세에서만 조회) + 2MB 초과 시 캐시 없이 동작하도록 처리. PRD 전제 "수천 건 이하"에서는 문제없음
   5. **`server-only`**: 서버 전용 파일 맨 위에 `import "server-only"`. 클라이언트 컴포넌트에서 import하면 Next가 빌드 시 명확한 오류 메시지를 냄(npm 패키지 내용은 쓰지 않고 Next가 내부 처리), TypeScript 타입도 Next가 제공. Vitest(Node)에서는 `vi.mock("server-only", () => ({}))` 필요 여부를 T005에서 확인 (`node_modules/next/dist/docs/app/getting-started/server-and-client-components.md` "Preventing environment poisoning")
-- **T003 (Notion API)**: 미확인 — 확인 항목 7개는 `docs/tasks/T003-verify-notion-api.md`
+- ✅ **T003 (Notion API·SDK 5.35.0)** [2026-12-12] 확인 완료 (`notion-api-docs` 조사 + 핵심 사실은 설치 SDK에서 직접 재확인). 근거 경로 SDK = `node_modules/@notionhq/client/build/src/`
+  1. **버전**: `new Client({ auth, notionVersion: "2026-03-11" })` 지원(SDK v5.12.0부터). **SDK 기본값은 `2025-09-03`이라 생략하면 안 됨** (SDK `Client.d.ts` `defaultNotionVersion`, https://developers.notion.com/reference/versioning). 더 새 버전 `2026-12-01`이 있으나 query가 기본으로 title만 반환하는 등 바뀜 → PRD대로 2026-03-11 고정
+  2. **`dataSources.query({ data_source_id, start_cursor, page_size })`**: `page_size` 최대 100, 응답 `results`·`has_more`·`next_cursor`·`request_status`. 정렬 없으면 **순서 보장 없음**(앱에서 정렬, PRD와 일치). **쿼리 1회 결과가 최대 10,000건**이고 넘으면 `has_more: false` + `request_status.type: "incomplete"`(`query_result_limit_reached`)로 조용히 잘림 → 이 값을 확인하는 것이 곧 PRD "상한 10,000건" 감지. SDK 헬퍼 `collectPaginatedAPI`는 이 값을 보지 않음 (SDK `api-endpoints/data-sources.d.ts`, `helpers.js`, https://developers.notion.com/reference/query-a-data-source)
+  3. **`pages.retrieve`**: `PageObjectResponse | PartialPageObjectResponse` → `isFullPage()`로 구분. 부모는 `parent: { type: "data_source_id", data_source_id, database_id }`. 같은 통합이 접근 가능한 다른 DB 페이지도 반환될 가능성이 있음(문서 명시 없음) → `parent.data_source_id` 비교는 PRD상 보안 강화(비범위)라 하지 않음 (SDK `api-endpoints/common.d.ts`, `helpers.js`)
+  4. **`pages.update` 속성 형식**: 상태 `{ status: { name: "승인" } }`(옵션이 Notion에 이미 있어야 함, 새로 만들지 않음), 날짜 `{ date: { start: "YYYY-MM-DD" } }`·비우기 `{ date: null }`, rich_text는 배열 전체 교체·비우기 `[]`, 텍스트 항목당 2000자 제한(SDK는 검사 안 함) → 반려 사유 최대 2000자는 항목 1개로 충족 (https://developers.notion.com/reference/property-value-object, https://developers.notion.com/reference/request-limits)
+  5. **속도 제한·재시도**: 평균 약 3 req/s(180/분), data source query도 약 3 req/s. SDK가 **자동 재시도**: 기본 `maxRetries: 2`, 지연 1초~최대 60초, `Retry-After` 우선, 429·529는 모든 메서드, 500·503은 GET·DELETE만(**`pages.update`는 재시도 안 함** → 중복 쓰기 위험 없음). 옵션 `retry: { maxRetries, ... }` 또는 `false`. 선제 쓰로틀링은 없음 → 순차 요청이면 충분 (SDK `constants.js`, `Client.js`)
+  6. **`last_edited_time` 정밀도: 확인 못 함** — 문서는 "ISO 8601"뿐이고 분 단위 반올림 여부 문구 없음. **T006에서 샘플 페이지를 짧은 간격으로 두 번 고쳐 실측**하기로 함. 분 단위면 T083에서 README에 남은 경합 위험 명시 (https://developers.notion.com/reference/page)
+  7. **오류 판별**: export 유틸 `isNotionClientError`, `isHTTPResponseError`, `APIResponseError.isAPIResponseError`, 상수 `APIErrorCode`·`ClientErrorCode`, `RequestTimeoutError`. 공식 매핑 401 unauthorized / 403 restricted_resource / 404 object_not_found / 409 conflict_error / 429 rate_limited / 400 validation_error 등 / 5xx. **SDK `APIErrorCode`에 `bad_gateway`·`database_connection_unavailable`·`missing_version`·`invalid_grant`이 없어 `UnknownHTTPResponseError`로 옴** → T045는 코드와 함께 `error.status`로도 분기. Notion의 `conflict_error`(내부 트랜잭션 충돌)는 PRD의 "다른 곳에서 수정됨 409"와 다른 것 (SDK `errors.d.ts`, https://developers.notion.com/reference/errors)
+  8. **(T006용) data source ID**: DB ID와 바꿔 쓸 수 없음. `databases.retrieve({ database_id })` 응답의 `data_sources[].id`, 또는 Notion 화면 DB 설정 "Manage data sources" → "Copy data source ID"(문구는 실제 화면 확인 필요), 페이지의 `parent.data_source_id`로도 확인 가능 (https://developers.notion.com/guides/get-started/upgrade-guide-2025-09-03)
+  - 비용 참고: 10,000건 전체 조회는 요청 100회 → 3 req/s 기준 최소 약 33초. 60초 캐시가 빗나가면 이 지연이 생김. PRD 전제 "수천 건 이하"에서는 수 초 수준
+  - PRD·로드맵 정책과 충돌하는 점 없음. `@notionhq/client` 표기를 `^5.31` → `^5.35`로 갱신
 - **T014 (마스킹 형식)**: 미확정 — 기본 가정 `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`), 판별 실패 시 가림이 기본
 - **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
 - ✅ **T060 (상태 변경 메서드)**: `POST /api/payments/[id]/status` 유지 — T002에서 PATCH를 택할 문서 근거 없음

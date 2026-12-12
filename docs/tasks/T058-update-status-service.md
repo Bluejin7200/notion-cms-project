@@ -14,6 +14,7 @@
 - 참고: `src/lib/payments/transitions.ts`(T010), `src/lib/notion/payment-mapper.ts`의 `toStatusUpdateProperties`(T043)
 
 ## 착수 전 확인
+- [ ] T003 결론: `pages.update`(PATCH)는 SDK가 500·503을 재시도하지 않음(중복 쓰기 위험 없음), 429만 자동 재시도. 상태 옵션 이름은 Notion에 이미 있어야 함(없으면 `validation_error`)
 - [ ] `notion-api-docs`로 `pages.update` 속성 페이로드(status 옵션 이름, date `start`만, rich_text 2000자 제한) 확인
 - [ ] `pages.update` 응답이 갱신된 전체 페이지인지 확인 (재조회 필요 여부)
 

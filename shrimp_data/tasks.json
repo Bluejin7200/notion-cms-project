@@ -108,14 +108,14 @@
       "name": "[P0] T003 Notion API·SDK 사용법 확인",
       "description": "notion-api-docs 에이전트로 notionVersion 2026-03-11, dataSources.query 커서, pages.update 속성 형식, 속도 제한·재시도, last_edited_time 정밀도, 오류 코드를 확인해 ROADMAP 진행 메모 T003 항목 7개에 기록. 관련 기능 F009. 상세: docs/tasks/T003-verify-notion-api.md",
       "notes": "결론은 T041·T043·T045·T047·T058에서 사용.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:46:52.639Z",
-      "updatedAt": "2026-11-15T16:46:52.639Z",
+      "updatedAt": "2026-12-12T13:58:50.797Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -130,7 +130,9 @@
       ],
       "implementationGuide": "코드 작성 없음(조사). 설치된 SDK 버전 기준으로 확인, 근거 링크·경로 기록.",
       "verificationCriteria": "진행 메모 T003 항목 7개 모두 결론·근거 기록",
-      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지."
+      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지.",
+      "summary": "notion-api-docs 조사 + 설치 SDK 5.35.0 직접 재확인으로 ROADMAP 진행 메모 T003 항목 1~8 기록. notionVersion '2026-03-11' 명시 필수(SDK 기본 2025-09-03), dataSources.query 커서·page_size 100·정렬 미보장·쿼리당 10,000건 상한(request_status incomplete로 감지), pages.retrieve는 isFullPage, pages.update 형식(status name·date start·rich_text 2000자), SDK 자동 재시도(maxRetries 2, Retry-After, PATCH는 500/503 재시도 안 함)로 T047 재시도 범위를 SDK 설정만으로 축소, 오류는 APIErrorCode + error.status 병행(bad_gateway 등 enum 누락), data source ID 확인 방법. 미확인: last_edited_time 정밀도 → T006 실측 단계·T083 조건부 항목 추가. 감점: 정밀도·타 DB 페이지 조회 동작은 문서 근거 없음.",
+      "completedAt": "2026-12-12T13:58:50.796Z"
     },
     {
       "id": "4d635d78-81a4-4656-b27c-a59a9c914d25",
@@ -808,7 +810,7 @@
     {
       "id": "7d599cb7-b3fc-4954-a2ed-d1068bae7a21",
       "name": "[P3] T047+T048 Notion 전체·단건 조회 저장소",
-      "description": "queryAllPaymentRecords(): dataSources.query 100건 커서 반복, 10,000건 상한·경고 로그, 429 재시도. getPaymentRecord(id). F001·F002·F009. 상세: docs/tasks/T047-notion-payments-repository.md",
+      "description": "queryAllPaymentRecords(): dataSources.query 100건 커서 반복(직접 반복문), request_status.type === 'incomplete'면 10,000건 상한 초과 → 경고 로그. 재시도는 SDK 자동 재시도 설정만(직접 백오프 구현 안 함). getPaymentRecord(id)는 isFullPage로 확인. F001·F002·F009. 상세: docs/tasks/T047-notion-payments-repository.md",
       "notes": "[확인 필요] 10,000건 초과 정책(기본: 상한까지 반환+경고 로그)은 착수 시 사용자 확인.",
       "status": "pending",
       "dependencies": [
@@ -820,7 +822,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-11-15T16:48:16.713Z",
+      "updatedAt": "2026-12-12T13:58:43.797Z",
       "relatedFiles": [
         {
           "path": "src/lib/notion/payments-repository.ts",

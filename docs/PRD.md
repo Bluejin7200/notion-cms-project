@@ -259,7 +259,7 @@
 - **프레임워크**: Next.js 16.5.1 (App Router, `proxy.ts`, 보안 업데이트로 16.3.8에서 올림), React 19.2.8, TypeScript 5.9 이상(`^5.9`) — 페이지 구성, 로그인 보호, 서버 측 Notion 호출·태그 캐시
 - **런타임**: Node 22 이상 (`engines`에 명시) — 서버 실행 환경
 - **스타일·UI**: Tailwind CSS v4, shadcn/ui (Base UI, base-nova), lucide-react — 표, 카드, 배지, 확인창, 사이드바
-- **데이터**: Notion API `@notionhq/client` ^5.31 (추가), `notionVersion: "2026-03-11"` — 지급 요청 읽기·상태 갱신. Route Handler — 브라우저와 Notion 사이 중계. TanStack Query 5 — 목록·상세·요약 조회와 상태 변경 후 무효화
+- **데이터**: Notion API `@notionhq/client` ^5.35 (추가), `notionVersion: "2026-03-11"` — 지급 요청 읽기·상태 갱신. Route Handler — 브라우저와 Notion 사이 중계. TanStack Query 5 — 목록·상세·요약 조회와 상태 변경 후 무효화
 - **환경변수**: 서버 전용 `NOTION_TOKEN`, `NOTION_DATA_SOURCE_ID` — 서버 전용 Zod 스키마로 검증하고 `.env.example`에 추가 (`NEXT_PUBLIC_` 금지)
 - **상태·URL**: nuqs 2 — 검색어·상태 필터·연체만·페이지 URL 동기화. Zustand 5 — 표시 이름 설정(기존)
 - **폼·검증**: React Hook Form 7 + Zod 4 — 반려 사유 검증, 조회 조건·상태 전이 입력 검증

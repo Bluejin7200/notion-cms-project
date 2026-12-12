@@ -13,6 +13,8 @@
 - 참고: `src/lib/notion/client.ts`(T041), `src/lib/notion/payment-mapper.ts`(T043)
 
 ## 착수 전 확인
+- [ ] T003 결론: 재시도는 **SDK 자동 재시도 설정만 사용**(429·529 자동, `Retry-After` 존중) → 직접 백오프 구현하지 않음. 요청은 순차로
+- [ ] T003 결론: `dataSources.query` 커서 반복(`page_size: 100`), 응답 `request_status.type === "incomplete"`이면 10,000건에서 잘린 것 → 이것으로 상한 초과를 감지해 경고 로그. `collectPaginatedAPI`는 이 값을 보지 않으므로 직접 반복문 작성
 - [ ] `notion-api-docs`로 `dataSources.query` 파라미터·응답, `pages.retrieve` 응답 타입, SDK 재시도 동작 확인
 - [ ] 10,000건 초과 정책을 사용자와 확정해 ROADMAP 진행 메모 T047 항목 갱신 — T002 결과 캐시 항목 2MB 상한(목록·집계용 필드만 약 8,000건)도 함께 고려
 

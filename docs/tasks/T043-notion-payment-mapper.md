@@ -13,6 +13,7 @@
 - 참고: `src/lib/payments/types.ts`(T008), `node_modules/@notionhq/client` 타입 정의(`PageObjectResponse`)
 
 ## 착수 전 확인
+- [ ] T003 결론: `isFullPage()`로 부분 응답 제외, 쓰기 페이로드는 상태 `{ status: { name } }`(옵션은 Notion에 이미 존재해야 함)·처리일 `{ date: { start: "YYYY-MM-DD" } }`·반려 사유 rich_text 항목 1개(2000자 이하)·비우기 `[]`
 - [ ] `notion-api-docs`로 2026-03-11 버전의 속성 값 구조(title·rich_text·number·date·status·select·url) 확인
 - [ ] 부분 응답(`PartialPageObjectResponse`)과 전체 응답 판별 유틸(`isFullPage`) 확인
 
