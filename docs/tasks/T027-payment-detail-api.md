@@ -12,7 +12,7 @@
 - 참고: `src/app/api/payments/route.ts`(T025), `src/lib/payments/views.ts`의 `toDetail`
 
 ## 착수 전 확인
-- [ ] `next16-docs`로 동적 Route Handler의 두 번째 인수 `{ params }` 형태(Promise 여부) 확인 (T002 결론)
+- [ ] T002 결론(ROADMAP 진행 메모): 두 번째 인수 `{ params }`는 Promise → `const { id } = await params`, 타입은 `RouteContext<"/api/payments/[id]">`
 
 ## 구현 단계
 - [ ] 1. `getSession()` 없으면 401

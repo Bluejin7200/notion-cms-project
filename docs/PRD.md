@@ -250,7 +250,7 @@
 7. 보안 강화는 비범위로 확정 (핵심 정보의 가정 참고)
 
 **미확인 항목**
-- Next 16.5.1 로컬 문서(`npm install` 후 `node_modules/next/dist/docs/`)로 캐시 API(태그 캐시·즉시 만료) 재확인
+- ~~Next 16.5.1 로컬 문서로 캐시 API(태그 캐시·즉시 만료) 재확인~~ → 확인 완료(2026-12-12, T002): `unstable_cache` 태그 캐시 + Route Handler에서 `revalidateTag(tag, { expire: 0 })`, 정책 변경 없음. 결론은 ROADMAP 진행 메모 T002
 
 ## 🛠️ 기술 스택
 

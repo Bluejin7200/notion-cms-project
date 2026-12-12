@@ -13,7 +13,7 @@
 - 참고: `src/lib/payments/cache.ts`(T049), `src/components/payments/payments-toolbar.tsx`(T031)
 
 ## 착수 전 확인
-- [ ] `next16-docs`로 Route Handler에서 만료 API 호출 가능 여부(T002 결론) 재확인
+- [ ] T002 결론(ROADMAP 진행 메모): Route Handler에서 `revalidateTag("payments", { expire: 0 })` 호출 가능 → 대안 경로 불필요. Route Handler 만료는 클라이언트 캐시를 갱신하지 않으므로 응답 후 TanStack Query 무효화 유지
 
 ## 구현 단계
 - [ ] 1. `POST`: `getSession()` 없으면 401 → `expirePaymentsCache()` → `{ ok: true }`

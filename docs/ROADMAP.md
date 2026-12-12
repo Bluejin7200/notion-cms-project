@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001 ✅), 다음 작업 T002
+- **현재 진행**: Phase 0 진행 중 (T001·T002 ✅), 다음 작업 T003
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -118,9 +118,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 - [x] T001 의존성 설치·`package.json` 정리 — `npm install`로 `node_modules`(로컬 Next 문서 포함) 확보, `@notionhq/client@^5.31`·`server-only` 추가, `engines`·`typescript` 하한 명시. `npm audit fix --force` 금지 ✅
   - See: `docs/tasks/T001-install-dependencies.md`
-- [ ] T002 Next 16.5.1 캐시·Route Handler API 확인 — 태그 캐시 방식, Route Handler에서 즉시 만료 가능 API, 동적 `params`, 캐시 크기 상한, `server-only` 🔜 다음
+- [x] T002 Next 16.5.1 캐시·Route Handler API 확인 — 태그 캐시 방식, Route Handler에서 즉시 만료 가능 API, 동적 `params`, 캐시 크기 상한, `server-only` ✅
   - See: `docs/tasks/T002-verify-next-cache-api.md`
-- [ ] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드
+- [ ] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드 🔜 다음
   - See: `docs/tasks/T003-verify-notion-api.md`
 - [ ] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음
   - See: `docs/tasks/T004-server-env-schema.md`
@@ -549,11 +549,22 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 ### 미확인·미확정 (착수 시 기록)
 
-- **T002 (Next 캐시 API)**: 미확인 — 확인 항목 5개는 `docs/tasks/T002-verify-next-cache-api.md`
+- ✅ **T002 (Next 16.5.1 캐시 API)** [2026-12-12] 확인 완료. PRD 캐시 정책과 차이 **없음** (PRD 수정 불필요). 단 ④의 크기 상한은 T047·T049에서 결정 필요
+  1. **60초 태그 캐시 = `unstable_cache` + `cacheComponents` 끄기(현재 상태 유지)**
+     - `"use cache"`·`cacheTag`·`cacheLife`는 `cacheComponents: true`일 때만 사용 가능하고, 켜면 앱 전체가 "기본 동적 + PPR" 모델로 바뀜(Activity 내비게이션, Route Handler의 `dynamic`·`revalidate` export 불가, `partialPrefetching` 함께 설정) → 기존 정적 마케팅·`/examples`·`dashboard/loading.tsx`·`proxy.ts`까지 재검증 대상 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/cacheComponents.md`, `node_modules/next/dist/docs/app/getting-started/route-handlers.md` "With Cache Components")
+     - 결정적 이유: 기본 `use cache` 저장소는 메모리 LRU라 **서버리스(Vercel)에서는 요청 사이에 항목이 거의 유지되지 않음** → 60초 캐시 목적(Notion 호출 줄이기)을 못 이룸. `use cache: remote`는 플랫폼 비용 발생. 문서가 "배포를 넘어 유지돼야 하는 fetch 외 데이터는 `unstable_cache`"라고 명시 (`node_modules/next/dist/docs/app/api-reference/directives/use-cache.md` "Runtime caching", `node_modules/next/dist/docs/app/api-reference/directives/use-cache-remote.md`, `node_modules/next/dist/docs/app/api-reference/functions/unstable_cache.md` 상단 Note)
+     - 사용법: `unstable_cache(fn, ["payments-records"], { tags: ["payments"], revalidate: 60 })`. 캐시 함수 안에서 `cookies()`·`headers()` 읽기 금지 → `getSession()`은 캐시 밖에서 (`node_modules/next/dist/docs/app/guides/caching-without-cache-components.md`)
+     - 참고: `use cache`는 throw한 오류의 사용자 정의 속성(`code`·`status`)을 보존하지 않음 → Notion 오류 매핑(T045)과도 맞지 않음 (`use-cache.md`)
+  2. **즉시 만료 = `revalidateTag("payments", { expire: 0 })`** — Route Handler에서 호출 가능. 두 번째 인수 필수(한 인수 형태는 deprecated), `{ expire: 0 }`이면 다음 요청이 오래된 값 없이 새로 조회. 권장값 `"max"`는 오래된 값을 먼저 보여주므로 PRD "즉시 만료"와 맞지 않음. `updateTag`는 **Server Action 전용이라 Route Handler에서 사용 불가**. Route Handler의 만료는 열린 페이지의 클라이언트 캐시를 갱신하지 않음 → 클라이언트는 TanStack Query 무효화로 처리(PRD와 동일) (`node_modules/next/dist/docs/app/api-reference/functions/revalidateTag.md`, `updateTag.md`)
+  3. **Route Handler**: 기본적으로 캐시되지 않음(GET 포함), 우리 핸들러는 쿠키를 읽어 어차피 요청 시 실행. 동적 라우트의 `params`는 **Promise** → `const { id } = await params`, 타입은 전역 `RouteContext<"/api/payments/[id]">` 사용 가능(페이지는 기존 코드처럼 `PageProps<...>`). 메서드: PATCH를 택할 문서 근거 없음 → **POST 유지** (`node_modules/next/dist/docs/app/api-reference/file-conventions/route.md`, `node_modules/next/dist/docs/app/getting-started/route-handlers.md`)
+  4. **캐시 항목 크기 상한 = 2MB/항목** (`JSON.stringify` 글자 수 기준). `unstable_cache`는 fetch 캐시 저장소에 저장되어 이 제한을 받음. 넘으면 **개발 모드는 오류, 운영은 경고 후 캐시 생략**(매 요청 전체 조회) — 문서에는 없고 설치 소스로 확인 (`node_modules/next/dist/server/lib/incremental-cache/index.js` "items over 2MB", `server/web/spec-extension/unstable-cache.js`)
+     - 추정: 전체 필드 약 460자/건 → 약 4,500건, 목록·집계용 필드만(id·제목·요청자·수령처·금액·예정일·상태·분류·수정 시각) 약 260자/건 → 약 8,000건. **10,000건 상한은 한 항목에 들어가지 않음**
+     - 대응(T047·T049 착수 시 사용자와 확정): 캐시에는 목록·집계용 필드만 저장(계좌·증빙·메모·반려 사유는 캐시하지 않는 상세에서만 조회) + 2MB 초과 시 캐시 없이 동작하도록 처리. PRD 전제 "수천 건 이하"에서는 문제없음
+  5. **`server-only`**: 서버 전용 파일 맨 위에 `import "server-only"`. 클라이언트 컴포넌트에서 import하면 Next가 빌드 시 명확한 오류 메시지를 냄(npm 패키지 내용은 쓰지 않고 Next가 내부 처리), TypeScript 타입도 Next가 제공. Vitest(Node)에서는 `vi.mock("server-only", () => ({}))` 필요 여부를 T005에서 확인 (`node_modules/next/dist/docs/app/getting-started/server-and-client-components.md` "Preventing environment poisoning")
 - **T003 (Notion API)**: 미확인 — 확인 항목 7개는 `docs/tasks/T003-verify-notion-api.md`
 - **T014 (마스킹 형식)**: 미확정 — 기본 가정 `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`), 판별 실패 시 가림이 기본
 - **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
-- **T060 (상태 변경 메서드)**: 기본 `POST /api/payments/[id]/status`. T002 확인 시 PATCH가 더 적절하다는 근거가 있으면 변경
+- ✅ **T060 (상태 변경 메서드)**: `POST /api/payments/[id]/status` 유지 — T002에서 PATCH를 택할 문서 근거 없음
 - **T012 (`@date-fns/tz` 도입)**: 미정 — `Intl`만으로 충분하면 도입하지 않음
 - ✅ **T001 (`npm audit --omit=dev` 3건)** [2026-12-12]: 모두 해결, `npm audit` 0건. `npm audit fix --force`는 쓰지 않음
   - ✅ `next` 16.0.0~16.4.4 (심각): 이미지 최적화 SVG RCE, `use cache` 관련 RCE·캐시 유출 등 9건 → 사용자 승인으로 `next`·`eslint-config-next`를 `16.5.1`로 고정 업그레이드 (아래 결정 사항)
@@ -573,7 +584,6 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `next dev`가 `AGENTS.md`에 업그레이드 안내 블록(`nextjs-agent-upgrade`)을 자동 추가 — 커밋에 포함
   - 검증: 빌드·lint·`tsc --noEmit`·테스트 66개 통과, Phase 0 회귀 시나리오 1~4 통과(콘솔 오류 0건)
   - CLAUDE.md·PRD·shrimp-rules.md·T002 작업 파일의 버전 표기 갱신
-
 - [2026-12-12] **목업 우선 진행 유지 (Phase 2 목업 → Phase 3 Notion 교체)**: Notion 먼저 진행하는 안과 비교한 결과
   - Notion 먼저의 이득은 약 1일(T023·T024, T053 재실행)뿐. T051은 원래 S 크기이고 Route Handler 오류 매핑·`data.ts` 연결은 어느 순서든 필요. 화면·API는 `PaymentRecord`만 받고 Notion 응답 형태는 T043 변환기가 흡수하므로 화면을 다시 고칠 위험도 낮음
   - 목업 유지의 이점: 실행일 기준 상대 날짜로 연체·이번 주 건이 항상 존재(Notion 샘플은 날짜 고정이라 시간이 지나면 어긋남), `unknown` 상태 1건 보장, Phase 2가 토큰·네트워크·외부 준비와 무관하게 진행, 교체 지점이 `data.ts` 한 곳

@@ -5,7 +5,7 @@
 ## 명세
 - PRD F003·F004: 승인/지급완료/반려 처리, 반려 사유 필수. PRD 캐시 정책: 상태 변경 성공 시 해당 태그 즉시 만료.
 - `proxy.ts` matcher에 `/api` 없음 → 쓰기 경로도 Route Handler에서 직접 인증 확인.
-- 메서드는 기본 `POST` (ROADMAP 진행 메모). T002에서 PATCH 근거가 나오면 변경.
+- 메서드는 `POST` (T002 결론: PATCH 근거 없음).
 - 응답 코드: 200(갱신된 상세) / 400(입력) / 401 / 404 / 409(충돌) / 422(전이 불가) / 502·503(Notion).
 
 ## 관련 파일
@@ -13,7 +13,7 @@
 - 참고: `src/lib/api/response.ts`(`parseBody`), `src/lib/validations/payment-status.ts`(T010), `src/lib/payments/update-status.ts`(T058), `src/lib/payments/cache.ts`(T049)
 
 ## 착수 전 확인
-- [ ] `next16-docs`로 동적 Route Handler `params`, Route Handler에서 만료 API 호출(T002 결론) 재확인
+- [ ] T002 결론(ROADMAP 진행 메모): `params`는 Promise(`await params`, `RouteContext<"/api/payments/[id]/status">`), 성공 후 `revalidateTag("payments", { expire: 0 })` (`updateTag`는 Server Action 전용이라 불가)
 - [ ] `parseBody`의 실패 응답 형태 확인 (`src/lib/api/response.ts`)
 
 ## 구현 단계

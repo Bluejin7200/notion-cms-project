@@ -5,7 +5,8 @@
 ## 명세
 - PRD "캐시·반영 정책": 목록·집계는 태그 캐시 60초, 상태 변경 성공 시 해당 태그 즉시 만료, 상세는 캐시하지 않음.
 - 목록과 집계가 **같은 캐시 항목**을 공유해 Notion 전체 조회가 60초에 최대 1회가 되게 한다 (속도 제한 대응).
-- 구체 API(`"use cache"` + `cacheTag`/`cacheLife` 또는 `unstable_cache`, `revalidateTag`/`updateTag`)는 **T002 결론으로 결정** `[확인 필요]`.
+- 구체 API는 **T002 결론으로 확정**: `unstable_cache(fn, ["payments-records"], { tags: ["payments"], revalidate: 60 })`, 만료는 `revalidateTag("payments", { expire: 0 })`. `cacheComponents`는 켜지 않음(→ `next.config.ts` 수정 없음).
+- 캐시 항목은 **2MB(글자 수) 상한** → 목록·집계용 필드만 담은 레코드를 캐시하고, 초과 시 캐시 없이 동작하게 처리 (T047 상한 정책과 함께 사용자 확정).
 
 ## 관련 파일
 - 생성: `src/lib/payments/cache.ts`
@@ -13,7 +14,7 @@
 - 참고: `src/lib/notion/payments-repository.ts`(T047)
 
 ## 착수 전 확인
-- [ ] `next16-docs`로 T002 결론 재확인 — 캐시 지시어·설정, Route Handler에서 호출 가능한 만료 API, 캐시 항목 크기 상한
+- [ ] T002 결론(ROADMAP 진행 메모): `unstable_cache` + `revalidateTag(tag, { expire: 0 })`, `cacheComponents` 미사용, 2MB 상한 — 착수 시 로컬 문서(`unstable_cache.md`·`revalidateTag.md`) 재확인
 - [ ] `next.config.ts` 설정 변경 시 기존 정적 마케팅 페이지·`/examples` 빌드 영향 확인
 
 ## 구현 단계

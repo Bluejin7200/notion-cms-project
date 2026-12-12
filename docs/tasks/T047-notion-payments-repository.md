@@ -14,7 +14,7 @@
 
 ## 착수 전 확인
 - [ ] `notion-api-docs`로 `dataSources.query` 파라미터·응답, `pages.retrieve` 응답 타입, SDK 재시도 동작 확인
-- [ ] 10,000건 초과 정책을 사용자와 확정해 ROADMAP 진행 메모 T047 항목 갱신
+- [ ] 10,000건 초과 정책을 사용자와 확정해 ROADMAP 진행 메모 T047 항목 갱신 — T002 결과 캐시 항목 2MB 상한(목록·집계용 필드만 약 8,000건)도 함께 고려
 
 ## 구현 단계
 - [ ] 1. `import "server-only"`, `MAX_RECORDS = 10_000`, `PAGE_SIZE = 100`
