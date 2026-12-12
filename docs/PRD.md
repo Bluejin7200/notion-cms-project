@@ -250,13 +250,13 @@
 7. 보안 강화는 비범위로 확정 (핵심 정보의 가정 참고)
 
 **미확인 항목**
-- Next 16.3.8 로컬 문서(`npm install` 후 `node_modules/next/dist/docs/`)로 캐시 API(태그 캐시·즉시 만료) 재확인
+- Next 16.5.1 로컬 문서(`npm install` 후 `node_modules/next/dist/docs/`)로 캐시 API(태그 캐시·즉시 만료) 재확인
 
 ## 🛠️ 기술 스택
 
 (버전은 package.json 기준, 신규 추가분은 "추가"로 표기)
 
-- **프레임워크**: Next.js 16.3.8 (App Router, `proxy.ts`), React 19.2.8, TypeScript 5.9 이상(현재 `^5`, 하한 명시 필요) — 페이지 구성, 로그인 보호, 서버 측 Notion 호출·태그 캐시
+- **프레임워크**: Next.js 16.5.1 (App Router, `proxy.ts`, 보안 업데이트로 16.3.8에서 올림), React 19.2.8, TypeScript 5.9 이상(`^5.9`) — 페이지 구성, 로그인 보호, 서버 측 Notion 호출·태그 캐시
 - **런타임**: Node 22 이상 (`engines`에 명시) — 서버 실행 환경
 - **스타일·UI**: Tailwind CSS v4, shadcn/ui (Base UI, base-nova), lucide-react — 표, 카드, 배지, 확인창, 사이드바
 - **데이터**: Notion API `@notionhq/client` ^5.31 (추가), `notionVersion: "2026-03-11"` — 지급 요청 읽기·상태 갱신. Route Handler — 브라우저와 Notion 사이 중계. TanStack Query 5 — 목록·상세·요약 조회와 상태 변경 후 무효화

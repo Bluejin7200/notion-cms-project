@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Next.js 16 (App Router) + React 19 스타터킷. 외부 백엔드 없이 Route Handler + 목업 데이터로 동작하며, 마케팅 페이지·인증·대시보드·기능별 예제(`/examples`)를 포함한다. 상세 설명은 `README.md` 참고.
 
 - Next.js 16은 학습 데이터와 API가 다르다. 코드 작성 전 `node_modules/next/dist/docs/`의 해당 가이드를 확인할 것 (AGENTS.md)
-- 전역 CLAUDE.md에는 Next.js 15로 되어 있으나 이 프로젝트는 **Next.js 16.3.8**
+- 전역 CLAUDE.md에는 Next.js 15로 되어 있으나 이 프로젝트는 **Next.js 16.5.1** (2026-12-12 보안 업데이트로 16.3.8에서 올림)
 
 ## Project Context
 

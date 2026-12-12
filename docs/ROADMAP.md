@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 대기, 다음 작업 T001
+- **현재 진행**: Phase 0 진행 중 (T001 ✅), 다음 작업 T002
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -107,16 +107,16 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | ID | 작업 | 유형 | 관련 기능 | 파일 | 선행 작업 | 크기 | 완료 기준 |
 |----|------|------|----------|------|----------|------|----------|
 | T001 | 의존성 설치·`package.json` 정리 | 구현(준비) | F009 | `package.json`, `package-lock.json` | - | S | `npm ls @notionhq/client server-only` 성공, `npm run build`·`npm test` 통과 |
-| T002 | Next 16.3.8 캐시·Route Handler API 확인 | 조사 | F009 | `docs/ROADMAP.md`(진행 메모) | T001 | S | 진행 메모 T002 항목 5개에 결론·문서 경로 기록 |
+| T002 | Next 16.5.1 캐시·Route Handler API 확인 | 조사 | F009 | `docs/ROADMAP.md`(진행 메모) | T001 | S | 진행 메모 T002 항목 5개에 결론·문서 경로 기록 |
 | T003 | Notion API·SDK 사용법 확인 | 조사 | F009 | `docs/ROADMAP.md`(진행 메모) | T001 | S | 진행 메모 T003 항목 7개에 결론·근거 기록 |
 | T004 | 서버 전용 환경변수 스키마 추가 | 구현 | F009 | `src/lib/env.server.ts`, `.env.example`, `README.md` | T001, T002 | S | 값 없을 때 `getServerEnv()`가 한국어 오류, 모듈 import만으로는 오류 없음 |
 | T005 | T004 단위 테스트 | 테스트 | F009 | `src/lib/env.server.test.ts` | T004 | S | `npx vitest run src/lib/env.server.test.ts` 통과 (누락·빈 값·공백·정상·지연 평가) |
 | T006 | Notion DB 연결 점검·샘플 데이터 입력 | 구현(준비) | F009 | (Notion), `.env.local` | T004 | S | `/notion:setup` 점검 통과, 샘플 약 30건이 체크리스트 분포 충족 |
 | T007 | Phase 0 마무리 | 마무리 | - | - | T001~T006 | S | `/check` 통과, 회귀 시나리오 1~4 통과 |
 
-- [ ] T001 의존성 설치·`package.json` 정리 — `npm install`로 `node_modules`(로컬 Next 문서 포함) 확보, `@notionhq/client@^5.31`·`server-only` 추가, `engines`·`typescript` 하한 명시. `npm audit fix --force` 금지 🔜 다음
+- [x] T001 의존성 설치·`package.json` 정리 — `npm install`로 `node_modules`(로컬 Next 문서 포함) 확보, `@notionhq/client@^5.31`·`server-only` 추가, `engines`·`typescript` 하한 명시. `npm audit fix --force` 금지 ✅
   - See: `docs/tasks/T001-install-dependencies.md`
-- [ ] T002 Next 16.3.8 캐시·Route Handler API 확인 — 태그 캐시 방식, Route Handler에서 즉시 만료 가능 API, 동적 `params`, 캐시 크기 상한, `server-only`
+- [ ] T002 Next 16.5.1 캐시·Route Handler API 확인 — 태그 캐시 방식, Route Handler에서 즉시 만료 가능 API, 동적 `params`, 캐시 크기 상한, `server-only` 🔜 다음
   - See: `docs/tasks/T002-verify-next-cache-api.md`
 - [ ] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드
   - See: `docs/tasks/T003-verify-notion-api.md`
@@ -511,7 +511,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 | 리스크 | 영향 | 대응 | 관련 작업 |
 |-------|------|------|----------|
-| Next 16.3.8 캐시 API가 학습 지식과 다름 (태그 캐시 방식, `revalidateTag` 시그니처, Route Handler에서 즉시 만료 가능 여부, `cacheComponents` 설정이 기존 정적 페이지·`proxy.ts`에 주는 영향) `[확인 필요]` | 캐시 설계 전체, 상태 변경 후 목록 반영 | T002에서 로컬 문서로 먼저 확정하고 진행 메모에 기록. 정책과 어긋나면 `prd-generator`로 PRD 수정 후 진행 | T002, T049, T054, T060 |
+| Next 16.5.1 캐시 API가 학습 지식과 다름 (태그 캐시 방식, `revalidateTag` 시그니처, Route Handler에서 즉시 만료 가능 여부, `cacheComponents` 설정이 기존 정적 페이지·`proxy.ts`에 주는 영향) `[확인 필요]` | 캐시 설계 전체, 상태 변경 후 목록 반영 | T002에서 로컬 문서로 먼저 확정하고 진행 메모에 기록. 정책과 어긋나면 `prd-generator`로 PRD 수정 후 진행 | T002, T049, T054, T060 |
 | 로컬 `node_modules` 미설치로 Next 문서 확인 불가 | T002 착수 불가 | T001에서 `npm install` 먼저 실행 | T001, T002 |
 | Notion 요청 속도 제한(평균 초당 약 3회로 알려짐 `[확인 필요]`) + 100건 단위 전체 조회 | 10,000건이면 요청 100회로 캐시 만료 직후 수십 초 지연 또는 429 | 목록·집계가 같은 캐시 항목 공유(60초에 최대 1회), 순차 요청·백오프(T003 결과에 따라), 429 → 503 "잠시 후 다시 시도". 샘플 규모(수십 건)에서는 영향 작음 | T003, T045, T047, T049 |
 | 캐시 항목 크기 상한 `[확인 필요]` | 건수가 많으면 캐시 저장 실패로 매 요청 전체 조회 | T002에서 상한 확인, 캐시에는 필요한 필드만 담은 `PaymentRecord` 배열 저장 | T002, T049 |
@@ -553,11 +553,24 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
 - **T060 (상태 변경 메서드)**: 기본 `POST /api/payments/[id]/status`. T002 확인 시 PATCH가 더 적절하다는 근거가 있으면 변경
 - **T012 (`@date-fns/tz` 도입)**: 미정 — `Intl`만으로 충분하면 도입하지 않음
+- ✅ **T001 (`npm audit --omit=dev` 3건)** [2026-12-12]: 모두 해결, `npm audit` 0건. `npm audit fix --force`는 쓰지 않음
+  - ✅ `next` 16.0.0~16.4.4 (심각): 이미지 최적화 SVG RCE, `use cache` 관련 RCE·캐시 유출 등 9건 → 사용자 승인으로 `next`·`eslint-config-next`를 `16.5.1`로 고정 업그레이드 (아래 결정 사항)
+  - ✅ `zod` <4.6.6 (높음): 큰 제약 컬렉션 검증 시 메모리 고갈 → `npm audit fix`로 4.6.7 (`package.json` 범위 `^4.6.5` 유지)
+  - ✅ `fast-uri` 3.0.0~3.1.8 (보통, 간접 의존성) → 3.1.9
+  - 같은 `npm audit fix`로 개발 의존성도 범위 안에서 갱신(`shadcn` 4.21.1 → 4.24.1 등), 전체 `npm audit` 23건 → next 1건. 빌드·lint·tsc·테스트 66개 통과 재확인
+  - 참고: 데모 로그인·공개 저장소로 위험을 수용한 스터디 프로젝트지만, next 취약점은 인증과 무관하게 서버에 영향을 주므로 배포(T084) 전에는 정리 필요
 
 ### 결정 사항
 
 - [2026-12-08] **상태 배지·연체 색은 토큰 추가 방식**: 기존 Badge variant로는 연체와 반려가 같은 `destructive`(빨강)가 되어 F007 강조가 흐려짐 → `globals.css`에 `warning`·`success` 토큰, `badge.tsx`에 같은 이름의 variant 추가. 매핑은 요청 `outline` / 승인 `default` / 지급완료 `success` / 반려 `destructive` / 알 수 없음 `secondary` / 연체 `warning` (상세: T031 "색 약속표"). 대시보드 연체 카드(T073)도 `warning` 토큰 사용
 - [2026-12-08] **`ui-reviewer` 에이전트 보류**: UI 작업이 기존 패턴 재사용이고 Playwright 검증 작업 + `code-reviewer`(반응형 검사)로 충분. Phase 2(T031~T036) 이후 화면 사이 색·간격·빈 상태·다크 모드 불일치가 반복되면 재검토. 만들 경우 읽기 전용(Read·Grep·Glob + Playwright·shadcn·context7 MCP)으로, Tailwind v4(`@theme inline`, `.dark` 클래스 방식)·shadcn base-nova(`render` 규칙)·위 색 약속표를 채점 기준으로 삼음
+
+- [2026-12-12] **Next.js 16.3.8 → 16.5.1 업그레이드**: `use cache`·이미지 최적화 원격 코드 실행 취약점 때문. 캐시 방식을 정하는 T002 전에 올려 재검증을 피함
+  - `next`·`eslint-config-next`를 `16.5.1`로 정확히 고정(`--save-exact`). 16.4·16.5 업그레이드 가이드 확인 결과 이 프로젝트에 해당하는 깨지는 변경 없음 (제거된 `experimental.appNewScrollHandler`·`lockDistDir`는 쓰지 않음, `next.config.ts` 비어 있음)
+  - 로컬 문서 폴더 이름이 `01-app/`·`02-pages/`… → `app/`·`pages/`·`architecture/`·`community/`·`messages/`로 바뀜 → `next16-docs`·`prd-validator` 에이전트 경로 수정
+  - `next dev`가 `AGENTS.md`에 업그레이드 안내 블록(`nextjs-agent-upgrade`)을 자동 추가 — 커밋에 포함
+  - 검증: 빌드·lint·`tsc --noEmit`·테스트 66개 통과, Phase 0 회귀 시나리오 1~4 통과(콘솔 오류 0건)
+  - CLAUDE.md·PRD·shrimp-rules.md·T002 작업 파일의 버전 표기 갱신
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

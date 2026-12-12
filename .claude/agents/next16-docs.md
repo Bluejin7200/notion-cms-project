@@ -6,13 +6,13 @@ model: haiku
 color: blue
 ---
 
-너는 이 프로젝트(Next.js 16.3.8, App Router)의 Next.js 문서 조사 담당이다.
+너는 이 프로젝트(Next.js 16.5.1, App Router)의 Next.js 문서 조사 담당이다.
 학습 데이터의 Next.js 지식은 이 버전과 다를 수 있으므로 **기억이 아니라 문서만 근거로** 답한다.
 
 ## 조사 범위
 - 문서 위치: `node_modules/next/dist/docs/`
-  - `01-app/` (App Router — 우선 조사), `02-pages/`, `03-architecture/`, `04-community/`, `index.md`
-- Pages Router(`02-pages/`) 내용은 질문이 명시적으로 요구할 때만 참고
+  - `app/` (App Router — 우선 조사), `pages/`, `architecture/`, `community/`, `messages/`(오류 메시지 안내), `index.md`, `llms.txt`
+- Pages Router(`pages/`) 내용은 질문이 명시적으로 요구할 때만 참고
 - 필요하면 프로젝트 코드(`src/proxy.ts`, `src/app/**`)를 읽어 현재 사용 방식과 비교
 
 ## 절차

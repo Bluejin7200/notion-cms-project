@@ -1,9 +1,9 @@
-# T002: Next 16.3.8 로컬 문서로 캐시·Route Handler API를 확인해 캐시 설계를 확정
+# T002: Next 16.5.1 로컬 문서로 캐시·Route Handler API를 확인해 캐시 설계를 확정
 
 > Phase 0 | 관련 기능: F009 | 선행 작업: T001 | 크기: S | 상태: 대기
 
 ## 명세
-- PRD "미확인 항목": Next 16.3.8 로컬 문서로 태그 캐시·즉시 만료 API 재확인.
+- PRD "미확인 항목": Next 16.5.1 로컬 문서로 태그 캐시·즉시 만료 API 재확인.
 - PRD "캐시·반영 정책": 목록·집계는 태그 캐시 60초, 상태 변경 성공 시 해당 태그 즉시 만료, 상세는 캐시하지 않음.
 - Next 16은 학습 데이터와 API가 다르므로 기억으로 단정하지 않고 문서 경로를 근거로 기록한다. 아래 모든 항목은 `[확인 필요]`.
 
@@ -15,7 +15,7 @@
 - [ ] `next16-docs`로 아래 확인 항목 조사 (로컬 문서 우선)
 
 ## 구현 단계
-- [ ] 1. **60초 태그 캐시 방식**: `"use cache"` + `cacheTag` + `cacheLife` 와 `unstable_cache`(tags·revalidate) 중 16.3.8 권장 방식. `next.config.ts`의 `cacheComponents` 등 설정 필요 여부와 기존 정적 마케팅 페이지·`proxy.ts`·`dashboard/loading.tsx`에 미치는 영향
+- [ ] 1. **60초 태그 캐시 방식**: `"use cache"` + `cacheTag` + `cacheLife` 와 `unstable_cache`(tags·revalidate) 중 16.5.1 권장 방식. `next.config.ts`의 `cacheComponents` 등 설정 필요 여부와 기존 정적 마케팅 페이지·`proxy.ts`·`dashboard/loading.tsx`에 미치는 영향
 - [ ] 2. **즉시 만료 API**: `revalidateTag` 시그니처(두 번째 인수 프로필 필요 여부), `updateTag` 등 Server Action 전용 API 여부, **Route Handler에서 호출 가능한 API**
 - [ ] 3. **Route Handler**: GET 기본 캐시 동작, 동적 라우트 `params`가 Promise인지 (`src/app/api/payments/[id]/route.ts`, `src/app/dashboard/payments/[id]/page.tsx`에 적용)
 - [ ] 4. **캐시 항목 크기 상한**: 지급 요청 배열(최대 10,000건) 저장 가능 여부

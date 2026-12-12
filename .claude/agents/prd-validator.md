@@ -23,7 +23,7 @@ color: red
 5. "아마", "보통", "일반적으로" 같은 애매한 근거를 쓰지 않는다
 
 ### 문서 확인 순서
-1. **Next.js** → `node_modules/next/dist/docs/` (`01-app/` 우선) — Grep으로 해당 가이드 찾아 읽기
+1. **Next.js** → `node_modules/next/dist/docs/` (`app/` 우선) — Grep으로 해당 가이드 찾아 읽기
 2. **그 외 라이브러리·Notion API** → Context7 (`resolve-library-id` → `query-docs`)
 3. Context7에 없거나 부족하면 → WebFetch로 공식 문서 (Notion: developers.notion.com)
 4. 설치된 버전은 `package.json` 기준
