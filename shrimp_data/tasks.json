@@ -139,7 +139,7 @@
       "name": "[P0] T004+T005 서버 전용 환경변수 스키마와 테스트",
       "description": "src/lib/env.server.ts(import 'server-only', 지연 평가 getServerEnv())로 NOTION_TOKEN·NOTION_DATA_SOURCE_ID를 Zod 검증하고 .env.example·README에 추가. src/lib/env.ts는 수정하지 않음. T005 단위 테스트 포함. 관련 기능 F009. 상세: docs/tasks/T004-server-env-schema.md",
       "notes": "[2026-12-12 사용자 요청] 완료 보고 때 다음 작업 T006을 위한 Notion 사전 세팅 가이드를 함께 안내한다 (항목: docs/tasks/T004-server-env-schema.md '완료 보고 시 안내').",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
@@ -149,7 +149,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:46:52.639Z",
-      "updatedAt": "2026-12-12T13:40:20.749Z",
+      "updatedAt": "2026-12-13T11:43:14.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/env.server.ts",
@@ -179,7 +179,9 @@
       ],
       "implementationGuide": "getServerEnv() 호출 시점에만 검증, 누락 시 한국어 오류(값 미노출). 테스트에서 server-only는 vi.mock 처리. vitest-writer로 정상/누락/빈 문자열/공백/메시지 값 미노출/import 시점 미평가 케이스 작성.",
       "verificationCriteria": "npx vitest run src/lib/env.server.test.ts 통과, 모듈 import만으로 오류 없음, 값 없으면 getServerEnv()가 한국어 오류",
-      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지."
+      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지.",
+      "completedAt": "2026-12-13T11:43:14.000Z",
+      "summary": "T004: src/lib/env.server.ts(import 'server-only', serverEnvSchema trim·1자 이상, parseServerEnv 순수 함수, getServerEnv 지연 평가·메모이즈, 오류에 변수 이름만·값 미노출), .env.example·README 갱신, env.ts 미수정(cababf0). T005: src/lib/env.server.test.ts 10개 — 정상 trim, 다른 변수 제외, 누락·빈 문자열·공백만, 둘 다 누락, 토큰 값 미노출, import 시점 미평가, process.env 읽기·메모이즈. server-only는 Vitest에서 import 시 throw하므로 vi.mock 필요 확인. TZ=UTC 포함 통과, 전체 76개·tsc·lint 통과."
     },
     {
       "id": "e5cde83c-a97d-4b81-8918-28492e1746a8",

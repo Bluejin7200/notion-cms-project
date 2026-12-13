@@ -31,13 +31,13 @@
 
 ## 테스트 체크리스트
 **Vitest (T005)** — `npx vitest run src/lib/env.server.test.ts`
-- [ ] 준비: `vi.mock("server-only", () => ({}))` **필요** (T004에서 확인: 모킹 없이 import하면 throw)
-- [ ] 정상: 두 값이 있으면 trim된 값 반환
-- [ ] 실패: `NOTION_TOKEN` 누락 → 오류 메시지에 변수 이름 포함
-- [ ] 실패: `NOTION_DATA_SOURCE_ID` 빈 문자열·공백만 → 오류
-- [ ] 실패: 둘 다 누락 → 두 이름 모두 메시지에 포함
-- [ ] 보안: 오류 메시지에 입력 토큰 값이 포함되지 않음
-- [ ] 지연 평가: 모듈 import 시점에는 throw하지 않음 (`vi.resetModules` 후 동적 import)
+- [x] 준비: `vi.mock("server-only", () => ({}))` **필요** (T004에서 확인: 모킹 없이 import하면 throw)
+- [x] 정상: 두 값이 있으면 trim된 값 반환
+- [x] 실패: `NOTION_TOKEN` 누락 → 오류 메시지에 변수 이름 포함
+- [x] 실패: `NOTION_DATA_SOURCE_ID` 빈 문자열·공백만 → 오류
+- [x] 실패: 둘 다 누락 → 두 이름 모두 메시지에 포함
+- [x] 보안: 오류 메시지에 입력 토큰 값이 포함되지 않음
+- [x] 지연 평가: 모듈 import 시점에는 throw하지 않음 (`vi.resetModules` 후 동적 import)
 
 **Playwright MCP** — 해당 없음
 - (UI 없음: 서버 설정 모듈)
@@ -50,4 +50,5 @@
 - **수정** `.env.example`: `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 빈 값 + 서버 전용 주석
 - **수정** `README.md`: "Notion 연동 환경변수" 제목에서 "구현 예정" 제거, `env.server.ts` 검증·지연 평가 안내, 스타터킷 환경변수 절에 서버 전용 스키마 위치 추가
 - **확인**: `src/lib/env.ts`에 `NOTION_` 0건, `NEXT_PUBLIC_NOTION`은 금지 규칙 문서에만 존재(코드 0건). `tsc --noEmit`·lint·`npm test`(66개) 통과. 임시 테스트로 trim·누락 메시지·값 미노출, `server-only` 미모킹 시 import throw 확인 후 삭제(정식 테스트는 T005)
+- **T005** `src/lib/env.server.test.ts` 10개: 정상 trim, 다른 변수 제외, `NOTION_TOKEN` 누락·공백만, `NOTION_DATA_SOURCE_ID` 빈 문자열·공백만, 둘 다 누락, 토큰 값 미노출, import 시점 미평가(`vi.resetModules` 후 동적 import + `vi.stubEnv`), `process.env` 읽기·메모이즈. 기본(Asia/Seoul)·`TZ=UTC` 모두 통과, 전체 76개 통과
 - **남은 이슈**: 없음. `getServerEnv()` 사용처는 T041(Notion 클라이언트)

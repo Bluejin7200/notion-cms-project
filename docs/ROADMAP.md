@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001·T002·T003·T004 ✅), 다음 작업 T005
+- **현재 진행**: Phase 0 진행 중 (T001~T005 ✅), 다음 작업 T006 (사용자 Notion 준비 대기 중이면 Phase 1 T008 병렬 진행 가능)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -124,8 +124,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - See: `docs/tasks/T003-verify-notion-api.md`
 - [x] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음 ✅
   - See: `docs/tasks/T004-server-env-schema.md`
-- [ ] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트). `vi.mock("server-only", () => ({}))` 필요(T004에서 확인) 🔜 다음
-- [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때)
+- [x] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트). `vi.mock("server-only", () => ({}))` 사용, 10개 통과 ✅
+- [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때 안내함, 2026-12-13) 🔜 다음
   - See: `docs/tasks/T006-notion-db-sample-data.md`
 - [ ] T007 Phase 0 마무리 — `/check` 실행, 아래 회귀 시나리오
 
