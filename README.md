@@ -16,12 +16,14 @@ Notion 데이터베이스를 CMS로 사용해 **지급 요청의 승인·지급�
 - **데이터 연동**: `@notionhq/client`로 서버에서만 Notion API를 호출합니다. 목록·집계는 60초 동안 캐시하고, 상태를 바꾸면 캐시를 바로 비웁니다.
 - **진행 상황**: PRD 작성·기술 검증 완료, 구현 전 단계입니다. 요구사항은 [`docs/PRD.md`](docs/PRD.md)를 참고하세요.
 
-### Notion 연동 환경변수 (구현 예정)
+### Notion 연동 환경변수
 
 | 이름 | 설명 |
 | --- | --- |
 | `NOTION_TOKEN` | Notion 통합 토큰 (서버 전용, `NEXT_PUBLIC_` 금지) |
 | `NOTION_DATA_SOURCE_ID` | 지급 요청 데이터베이스의 data source ID (서버 전용) |
+
+두 값은 `src/lib/env.server.ts`의 서버 전용 Zod 스키마로 검증합니다. 모듈을 불러올 때가 아니라 `getServerEnv()`를 처음 호출할 때 검증하므로, 값이 없어도 빌드는 실패하지 않고 Notion을 호출하는 시점에 오류가 납니다.
 
 토큰은 `.env.local`에만 넣고 커밋하지 않습니다. (`.gitignore`가 `.env*`를 제외하고 `.env.example`만 포함합니다.)
 
@@ -84,7 +86,7 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL` | 사이트 공개 주소 (메타데이터 기준 URL) | `http://localhost:3000` |
 | `SESSION_SECRET` | 세션 쿠키 서명 키 (32자 이상, 서버 전용). **운영 환경 필수** — `openssl rand -base64 32`로 생성 | 개발 환경에서만 기본 키 사용 |
 
-환경변수는 `src/lib/env.ts`의 Zod 스키마로 검증됩니다. 새 변수를 추가할 때는 `.env.example`과 스키마를 함께 수정하세요.
+공개 환경변수는 `src/lib/env.ts`, 서버 전용 환경변수(`NOTION_*`)는 `src/lib/env.server.ts`의 Zod 스키마로 검증됩니다. 새 변수를 추가할 때는 `.env.example`과 해당 스키마를 함께 수정하세요.
 
 ### 데모 계정
 

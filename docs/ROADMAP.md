@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001·T002·T003 ✅), 다음 작업 T004
+- **현재 진행**: Phase 0 진행 중 (T001·T002·T003·T004 ✅), 다음 작업 T005
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -122,9 +122,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - See: `docs/tasks/T002-verify-next-cache-api.md`
 - [x] T003 Notion API·SDK 사용법 확인 — `notionVersion: "2026-03-11"`, `dataSources.query` 커서, `pages.update` 속성 형식, 속도 제한·재시도, `last_edited_time` 정밀도, 오류 코드 ✅
   - See: `docs/tasks/T003-verify-notion-api.md`
-- [ ] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음 🔜 다음
+- [x] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음 ✅
   - See: `docs/tasks/T004-server-env-schema.md`
-- [ ] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트)
+- [ ] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트). `vi.mock("server-only", () => ({}))` 필요(T004에서 확인) 🔜 다음
 - [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때)
   - See: `docs/tasks/T006-notion-db-sample-data.md`
 - [ ] T007 Phase 0 마무리 — `/check` 실행, 아래 회귀 시나리오
@@ -528,7 +528,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 모듈 로드 시 환경변수 검증 → 토큰 없는 환경에서 빌드 실패 | CI·로컬 빌드 실패 | 지연 평가 `getServerEnv()`로 요청 시점에만 검증 | T004, T084 |
 | Vitest 설정이 `TZ=Asia/Seoul` 고정이라 UTC 운영 환경 버그를 못 잡음 | 주/월 경계·연체 판정 오류가 배포 후 드러남 | 날짜 유틸을 프로세스 시간대 비의존으로 구현, UTC instant 입력 테스트 + `TZ=UTC` 별도 실행 확인 `[확인 필요: config의 env.TZ가 외부 TZ를 덮어쓰는지]` | T012, T013 |
 | 마스킹 형식 정규식이 PRD에 예시만 있음 | 정상 값이 가려지거나 원문 노출 | T014 착수 시 사용자와 확정, 판별 실패 시 "가림"이 기본(안전 쪽) | T014, T015 |
-| `server-only`가 Vitest에서 import 오류를 낼 수 있음 `[확인 필요]` | 서버 모듈 테스트 불가 | 테스트에서 `vi.mock("server-only", () => ({}))` 또는 Vitest alias | T005, T042, T048, T050, T059 |
+| `server-only`가 Vitest에서 import 오류를 냄 (T004에서 확인: Vitest는 `react-server` 조건이 없어 `index.js`가 throw) | 서버 모듈 테스트 불가 | 테스트에서 `vi.mock("server-only", () => ({}))` 또는 Vitest alias | T005, T042, T048, T050, T059 |
 | Route Handler 테스트에서 `next/headers`(`getSession`) 사용 | 테스트 실행 오류 | `vi.mock("@/lib/auth/get-session")`으로 세션 모킹 | T026, T028, T052, T055, T061, T070 |
 | 목업 → Notion 교체 시 필드 차이 | 목업에서 되던 화면이 실제 데이터에서 깨짐 | 목업이 `PaymentRecord` 타입을 그대로 사용, Notion 샘플을 목업과 같은 분포로 입력, T053에서 Phase 2 시나리오 재실행 | T006, T023, T053 |
 
@@ -594,6 +594,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `next dev`가 `AGENTS.md`에 업그레이드 안내 블록(`nextjs-agent-upgrade`)을 자동 추가 — 커밋에 포함
   - 검증: 빌드·lint·`tsc --noEmit`·테스트 66개 통과, Phase 0 회귀 시나리오 1~4 통과(콘솔 오류 0건)
   - CLAUDE.md·PRD·shrimp-rules.md·T002 작업 파일의 버전 표기 갱신
+- [2026-12-13] **T004 서버 전용 환경변수**: `src/lib/env.server.ts`에 `parseServerEnv(source)`(순수 함수)와 `getServerEnv()`(첫 호출 시 검증·메모이즈) 분리. 오류 메시지는 변수 이름만 담고 값은 넣지 않음. `server-only` 패키지는 `exports`에서 `react-server` 조건일 때만 빈 모듈을 주므로 Vitest(Node)에서는 import 시 throw → 서버 전용 모듈 테스트(T005·T042·T048·T050·T059)는 `vi.mock("server-only", () => ({}))` 사용 (임시 테스트로 확인)
 - [2026-12-12] **목업 우선 진행 유지 (Phase 2 목업 → Phase 3 Notion 교체)**: Notion 먼저 진행하는 안과 비교한 결과
   - Notion 먼저의 이득은 약 1일(T023·T024, T053 재실행)뿐. T051은 원래 S 크기이고 Route Handler 오류 매핑·`data.ts` 연결은 어느 순서든 필요. 화면·API는 `PaymentRecord`만 받고 Notion 응답 형태는 T043 변환기가 흡수하므로 화면을 다시 고칠 위험도 낮음
   - 목업 유지의 이점: 실행일 기준 상대 날짜로 연체·이번 주 건이 항상 존재(Notion 샘플은 날짜 고정이라 시간이 지나면 어긋남), `unknown` 상태 1건 보장, Phase 2가 토큰·네트워크·외부 준비와 무관하게 진행, 교체 지점이 `data.ts` 한 곳
