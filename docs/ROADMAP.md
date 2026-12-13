@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001~T005 ✅), 다음 작업 T006 (사용자 Notion 준비 대기 중이면 Phase 1 T008 병렬 진행 가능)
+- **현재 진행**: Phase 0 진행 중 (T001~T006 ✅), 다음 작업 T007
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -125,9 +125,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T004 서버 전용 환경변수 스키마 — `src/lib/env.server.ts`(`import "server-only"`, 지연 평가 `getServerEnv()`), `.env.example`에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID` 추가. `src/lib/env.ts`는 수정하지 않음 ✅
   - See: `docs/tasks/T004-server-env-schema.md`
 - [x] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트). `vi.mock("server-only", () => ({}))` 사용, 10개 통과 ✅
-- [ ] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때 안내함, 2026-12-13) 🔜 다음
+- [x] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때 안내함, 2026-12-13). 샘플 30건 입력·분포 검증 완료 ✅
   - See: `docs/tasks/T006-notion-db-sample-data.md`
-- [ ] T007 Phase 0 마무리 — `/check` 실행, 아래 회귀 시나리오
+- [ ] T007 Phase 0 마무리 🔜 다음 — `/check` 실행, 아래 회귀 시나리오
 
 **Playwright 회귀 시나리오 (Phase 0 완료 확인)** — 의존성 설치 후 기존 화면이 그대로 동작하는지
 
@@ -517,7 +517,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 로컬 `node_modules` 미설치로 Next 문서 확인 불가 | T002 착수 불가 | T001에서 `npm install` 먼저 실행 | T001, T002 |
 | Notion 요청 속도 제한(평균 초당 약 3회로 알려짐 `[확인 필요]`) + 100건 단위 전체 조회 | 10,000건이면 요청 100회로 캐시 만료 직후 수십 초 지연 또는 429 | 목록·집계가 같은 캐시 항목 공유(60초에 최대 1회), 순차 요청·백오프(T003 결과에 따라), 429 → 503 "잠시 후 다시 시도". 샘플 규모(수십 건)에서는 영향 작음 | T003, T045, T047, T049 |
 | 캐시 항목 크기 상한 `[확인 필요]` | 건수가 많으면 캐시 저장 실패로 매 요청 전체 조회 | T002에서 상한 확인, 캐시에는 필요한 필드만 담은 `PaymentRecord` 배열 저장 | T002, T049 |
-| `last_edited_time` 정밀도가 분 단위일 가능성 `[확인 필요]` | 같은 분 안의 두 수정은 409로 걸러지지 않음 | T003에서 확인. 분 단위면 PRD가 수용한 "남은 경합 위험"에 포함됨을 진행 메모·README에 명시(추가 기능은 만들지 않음) | T003, T058, T083 |
+| `last_edited_time` 정밀도가 **분 단위** (2026-12-13 T006 실측 확인) | 같은 분 안의 두 수정은 409로 걸러지지 않음 | T003에서 확인. 분 단위면 PRD가 수용한 "남은 경합 위험"에 포함됨을 진행 메모·README에 명시(추가 기능은 만들지 않음) | T003, T058, T083 |
 | 즉시 만료 후에도 다른 인스턴스 캐시 반영 지연 (Vercel 다중 인스턴스) `[확인 필요]` | 처리 직후 목록에 이전 상태가 잠시 보일 수 있음 | 상세는 캐시하지 않음, 클라이언트는 `setQueryData` + 무효화로 즉시 갱신, 수동 새로고침 버튼 제공, T085에서 실제 확인 | T049, T054, T062, T085 |
 | 상태 옵션 이름 불일치 (Notion에서 옵션명 변경·오타) | 모든 건이 "알 수 없음"으로 표시되고 처리 불가 | `/notion:setup`으로 옵션 점검, 변환 시 서버 경고 로그, 쓰기도 같은 상수 사용 | T006, T043 |
 | 속성 이름·타입이 Notion에서 변경됨 | 변환 실패·빈 값 표시 | 속성 이름을 `payment-schema.ts` 한 곳에 상수로, 타입 가드 실패 시 빈 값 + 경고 로그, 오류 시 `notion-debugger` | T043, T044 |
@@ -567,7 +567,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   3. **`pages.retrieve`**: `PageObjectResponse | PartialPageObjectResponse` → `isFullPage()`로 구분. 부모는 `parent: { type: "data_source_id", data_source_id, database_id }`. 같은 통합이 접근 가능한 다른 DB 페이지도 반환될 가능성이 있음(문서 명시 없음) → `parent.data_source_id` 비교는 PRD상 보안 강화(비범위)라 하지 않음 (SDK `api-endpoints/common.d.ts`, `helpers.js`)
   4. **`pages.update` 속성 형식**: 상태 `{ status: { name: "승인" } }`(옵션이 Notion에 이미 있어야 함, 새로 만들지 않음), 날짜 `{ date: { start: "YYYY-MM-DD" } }`·비우기 `{ date: null }`, rich_text는 배열 전체 교체·비우기 `[]`, 텍스트 항목당 2000자 제한(SDK는 검사 안 함) → 반려 사유 최대 2000자는 항목 1개로 충족 (https://developers.notion.com/reference/property-value-object, https://developers.notion.com/reference/request-limits)
   5. **속도 제한·재시도**: 평균 약 3 req/s(180/분), data source query도 약 3 req/s. SDK가 **자동 재시도**: 기본 `maxRetries: 2`, 지연 1초~최대 60초, `Retry-After` 우선, 429·529는 모든 메서드, 500·503은 GET·DELETE만(**`pages.update`는 재시도 안 함** → 중복 쓰기 위험 없음). 옵션 `retry: { maxRetries, ... }` 또는 `false`. 선제 쓰로틀링은 없음 → 순차 요청이면 충분 (SDK `constants.js`, `Client.js`)
-  6. **`last_edited_time` 정밀도: 확인 못 함** — 문서는 "ISO 8601"뿐이고 분 단위 반올림 여부 문구 없음. **T006에서 샘플 페이지를 짧은 간격으로 두 번 고쳐 실측**하기로 함. 분 단위면 T083에서 README에 남은 경합 위험 명시 (https://developers.notion.com/reference/page)
+  6. **`last_edited_time` 정밀도: 분 단위 (2026-12-13 T006 실측)** — 문서는 "ISO 8601"뿐이고 분 단위 반올림 여부 문구 없음 (https://developers.notion.com/reference/page). 실측: 임시 페이지를 API로 만들고 약 7초 간격으로 3번 수정 → 수정 응답·재조회 모두 `2026-12-13T13:56:00.000Z`로 초·밀리초가 항상 0, 같은 분 안의 수정은 값이 바뀌지 않음(임시 페이지는 휴지통으로 이동). 결론: F003 충돌 검사는 **같은 분 안에 일어난 다른 수정은 잡지 못함** → PRD가 수용한 "남은 경합 위험"에 포함, 추가 기능은 만들지 않고 T083에서 README에 명시
   7. **오류 판별**: export 유틸 `isNotionClientError`, `isHTTPResponseError`, `APIResponseError.isAPIResponseError`, 상수 `APIErrorCode`·`ClientErrorCode`, `RequestTimeoutError`. 공식 매핑 401 unauthorized / 403 restricted_resource / 404 object_not_found / 409 conflict_error / 429 rate_limited / 400 validation_error 등 / 5xx. **SDK `APIErrorCode`에 `bad_gateway`·`database_connection_unavailable`·`missing_version`·`invalid_grant`이 없어 `UnknownHTTPResponseError`로 옴** → T045는 코드와 함께 `error.status`로도 분기. Notion의 `conflict_error`(내부 트랜잭션 충돌)는 PRD의 "다른 곳에서 수정됨 409"와 다른 것 (SDK `errors.d.ts`, https://developers.notion.com/reference/errors)
   8. **(T006용) data source ID**: DB ID와 바꿔 쓸 수 없음. `databases.retrieve({ database_id })` 응답의 `data_sources[].id`, 또는 Notion 화면 DB 설정 "Manage data sources" → "Copy data source ID"(문구는 실제 화면 확인 필요), 페이지의 `parent.data_source_id`로도 확인 가능 (https://developers.notion.com/guides/get-started/upgrade-guide-2025-09-03)
   - 비용 참고: 10,000건 전체 조회는 요청 100회 → 3 req/s 기준 최소 약 33초. 60초 캐시가 빗나가면 이 지연이 생김. PRD 전제 "수천 건 이하"에서는 수 초 수준
@@ -595,6 +595,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 검증: 빌드·lint·`tsc --noEmit`·테스트 66개 통과, Phase 0 회귀 시나리오 1~4 통과(콘솔 오류 0건)
   - CLAUDE.md·PRD·shrimp-rules.md·T002 작업 파일의 버전 표기 갱신
 - [2026-12-13] **T004 서버 전용 환경변수**: `src/lib/env.server.ts`에 `parseServerEnv(source)`(순수 함수)와 `getServerEnv()`(첫 호출 시 검증·메모이즈) 분리. 오류 메시지는 변수 이름만 담고 값은 넣지 않음. `server-only` 패키지는 `exports`에서 `react-server` 조건일 때만 빈 모듈을 주므로 Vitest(Node)에서는 import 시 throw → 서버 전용 모듈 테스트(T005·T042·T048·T050·T059)는 `vi.mock("server-only", () => ({}))` 사용 (임시 테스트로 확인)
+- [2026-12-13] **Notion 통합 권한은 읽기·업데이트·삽입 유지** (사용자 결정): 최소 권한 권장(삽입 끄기)과 달리 샘플 데이터 입력·날짜 재조정을 통합 토큰으로 하기 위해 유지. 샘플은 Notion MCP 대신 통합 토큰으로 입력
 - [2026-12-12] **목업 우선 진행 유지 (Phase 2 목업 → Phase 3 Notion 교체)**: Notion 먼저 진행하는 안과 비교한 결과
   - Notion 먼저의 이득은 약 1일(T023·T024, T053 재실행)뿐. T051은 원래 S 크기이고 Route Handler 오류 매핑·`data.ts` 연결은 어느 순서든 필요. 화면·API는 `PaymentRecord`만 받고 Notion 응답 형태는 T043 변환기가 흡수하므로 화면을 다시 고칠 위험도 낮음
   - 목업 유지의 이점: 실행일 기준 상대 날짜로 연체·이번 주 건이 항상 존재(Notion 샘플은 날짜 고정이라 시간이 지나면 어긋남), `unknown` 상태 1건 보장, Phase 2가 토큰·네트워크·외부 준비와 무관하게 진행, 교체 지점이 `data.ts` 한 곳

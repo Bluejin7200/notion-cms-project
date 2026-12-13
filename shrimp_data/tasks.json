@@ -188,14 +188,14 @@
       "name": "[P0] T006 Notion DB 연결 점검·샘플 데이터 입력",
       "description": "/notion:setup [DB ID]로 토큰·통합 공유·12개 속성·상태 옵션 4개 점검, Notion MCP로 샘플 데이터 약 30건 입력(상태별·연체·빈 예정일·비마스킹 계좌·javascript: 증빙 포함 분포). 관련 기능 F009. 상세: docs/tasks/T006-notion-db-sample-data.md",
       "notes": "Phase 1·2와 병렬 가능. T051 착수 전까지만 완료되면 됨. [2026-12-12 사용자 요청] 착수 전에 사용자에게 Notion 사전 세팅 가이드를 먼저 안내하고 준비 완료를 기다린다(원래는 T004 완료 보고 때 안내). 샘플 날짜는 고정값이라 Notion 기반 E2E(T053·T074) 전에 오늘 기준으로 다시 맞춘다.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "4d635d78-81a4-4656-b27c-a59a9c914d25"
         }
       ],
       "createdAt": "2026-11-15T16:46:52.639Z",
-      "updatedAt": "2026-12-12T13:40:20.671Z",
+      "updatedAt": "2026-12-13T14:00:30.000Z",
       "relatedFiles": [
         {
           "path": ".env.local",
@@ -210,7 +210,9 @@
       ],
       "implementationGuide": "착수 전: 사용자에게 Notion 세팅 가이드(DB 생성·속성 12개·상태 옵션 4개와 기본값 '요청'·통합 생성과 토큰·DB 공유·data source ID 확인·.env.local 작성)를 안내했는지 확인, 안 했다면 먼저 안내. 토큰 값은 대화에 붙여 넣지 않게 안내. 사용자 준비(토큰·DB 공유)가 필요한 외부 작업. 실제 금액·계좌·수령처 입력 금지, 샘플만. .env.local은 커밋하지 않음.",
       "verificationCriteria": "/notion:setup 점검 통과, 샘플 약 30건이 체크리스트 분포 충족",
-      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지."
+      "analysisResult": "Notion 기반 지급 요청·승인 트래커 MVP를 docs/ROADMAP.md Phase 0~6 순서로 구현한다. 공통 규칙: (1) 작업마다 docs/tasks/T0XX-*.md의 '착수 전 확인'(next16-docs·notion-api-docs) → '구현 단계' → '테스트 체크리스트' 순서를 따른다. (2) shrimp-rules.md 준수: 공용 순수 모듈과 서버 전용(import 'server-only') 경계, Route Handler 첫 줄 getSession() 401, 날짜는 src/lib/date-kst.ts만, 목록·집계 60초 태그 캐시·상세 캐시 금지, 목록 응답에 계좌 제외, TypeScript strict·ESLint 0건, any 금지, 한국어 주석·테스트명. (3) 완료 시 작업 파일 체크·변경 요약, ROADMAP ✅·🔜·진행 메모 갱신. (4) 작업 하나가 끝나면 멈추고 보고, 다음 작업 자동 시작 금지. (5) T076 전까지 기존 주문 코드 수정·삭제 금지.",
+      "completedAt": "2026-12-13T14:00:30.000Z",
+      "summary": "사용자가 Notion DB '지급 요청'·통합 notion-cms-project를 준비(권한 읽기·업데이트·삽입 유지). API 조회로 토큰·DB·data source(43589e5a-e306-80d9-b1af-000b2f8ddb37)·속성 12개·상태 옵션 4개·분류 옵션 4개 점검 통과, .env.local에 NOTION_DATA_SOURCE_ID 기록(미커밋 확인). 샘플 30건(요청10/승인8/지급완료7/반려5, 연체·빈 예정일·비마스킹 계좌·javascript 증빙·영문 수령처 포함) 입력 후 재조회로 체크리스트 전부 충족. last_edited_time 정밀도 분 단위 실측(ROADMAP T003 ⑥, T083 반영). 기준일 2026-12-13 참고 합계: 이번 주 7,849,000 / 이번 달 18,639,000 / 연체 4건 5,437,000."
     },
     {
       "id": "27b7c834-4309-4223-860d-f11bb9829f6a",
