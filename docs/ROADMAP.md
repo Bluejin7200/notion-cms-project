@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008~T010 ✅), 다음 작업 T011
+- **현재 진행**: Phase 1 진행 중 (T008~T011 ✅), 다음 작업 T012
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -165,8 +165,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T009 T008 단위 테스트 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일). 33개 통과 ✅
 - [x] T010 상태 전이 규칙·상태 변경 요청 스키마 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자. `lastEditedTime`은 `z.iso.datetime()` ✅
   - See: `docs/tasks/T010-status-transition-rules.md`
-- [ ] T011 T010 단위 테스트 🔜 다음 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일)
-- [ ] T012 KST 날짜 유틸 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용)
+- [x] T011 T010 단위 테스트 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일). 55개 통과 ✅
+- [ ] T012 KST 날짜 유틸 🔜 다음 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용)
   - See: `docs/tasks/T012-kst-date-utils.md`
 - [ ] T013 T012 단위 테스트 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일)
 - [ ] T014 연체·마스킹·증빙 판별, 응답 변환 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail`

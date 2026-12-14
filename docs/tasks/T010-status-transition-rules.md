@@ -31,14 +31,14 @@
 
 ## 테스트 체크리스트
 **Vitest (T011)** — `npx vitest run src/lib/payments/transitions.test.ts src/lib/validations/payment-status.test.ts`
-- [ ] 표 기반(`it.each`): 5상태(요청·승인·지급완료·반려·unknown) × 3동작 = 15조합의 `canTransition` 기대값
-- [ ] 정상: 요청→승인, 요청→반려, 승인→지급완료, 승인→반려
-- [ ] 실패: 요청→지급완료, 지급완료→반려, 반려→승인, unknown→승인
-- [ ] `getNextStatus` 3동작 매핑
-- [ ] 스키마 정상: approve·pay(사유 없음), reject(사유 있음, 앞뒤 공백 trim됨)
-- [ ] 스키마 실패: 알 수 없는 action, `lastEditedTime` 누락·빈 문자열, reject 사유 누락
-- [ ] 경계값: 사유 공백만 → 실패, 1자 통과, 2000자 통과, 2001자 실패, 앞뒤 공백 포함 2002자이지만 trim 후 2000자 → 통과
-- [ ] 오류 메시지 한국어 문구 일치
+- [x] 표 기반(`it.each`): 5상태(요청·승인·지급완료·반려·unknown) × 3동작 = 15조합의 `canTransition` 기대값
+- [x] 정상: 요청→승인, 요청→반려, 승인→지급완료, 승인→반려
+- [x] 실패: 요청→지급완료, 지급완료→반려, 반려→승인, unknown→승인
+- [x] `getNextStatus` 3동작 매핑
+- [x] 스키마 정상: approve·pay(사유 없음), reject(사유 있음, 앞뒤 공백 trim됨)
+- [x] 스키마 실패: 알 수 없는 action, `lastEditedTime` 누락·빈 문자열, reject 사유 누락
+- [x] 경계값: 사유 공백만 → 실패, 1자 통과, 2000자 통과, 2001자 실패, 앞뒤 공백 포함 2002자이지만 trim 후 2000자 → 통과
+- [x] 오류 메시지 한국어 문구 일치
 
 **Playwright MCP** — 해당 없음
 - (UI 없음: 순수 함수·스키마. 화면 적용은 T065·T067)
@@ -51,4 +51,7 @@
   - `getAllowedActions`는 규칙 표가 바뀌지 않도록 복사본 배열을 반환
   - 반려 사유 스키마는 `rejectReasonSchema` 하나를 요청 스키마와 폼 스키마가 함께 씀 (문구·길이 규칙이 한 곳)
 - **검증**: 임시 테스트로 허용 동작 5상태, `{ action: "reject", reason: "   ", lastEditedTime: "x" }` 실패·첫 메시지 "반려 사유를 입력해 주세요.", 사유 trim, 알 수 없는 action·빈 lastEditedTime 메시지 확인 후 삭제. `tsc --noEmit`·ESLint 통과, 두 파일에 서버 전용 import 없음
-- **남은 이슈**: 없음. 정식 테스트는 T011
+- **T011 (2026-12-14)**: `src/lib/payments/transitions.test.ts`(27개) + `src/lib/validations/payment-status.test.ts`(28개) = 55개 통과
+  - 전이: 5상태 × 3동작 15조합 표(조합 수 검증 포함), 허용 동작 목록과 `canTransition` 일치, 반환 배열 수정이 규칙 표에 영향 없음, `getNextStatus` 3동작, 동작 라벨
+  - 스키마: approve·pay 사유 없이 통과(보낸 사유는 제거됨), reject 사유 trim, `lastEditedTime` 초·밀리초 형식 허용 / 누락·빈 값·"x"·분 단위·시간대 없음 거부, 알 수 없는 action 거부, 사유 누락·공백만 거부(사유 오류가 먼저), 사유 1·2000자 통과·2001자 실패·trim 후 2000자 통과, 폼 스키마 메시지가 요청 스키마와 같음
+- **남은 이슈**: 없음

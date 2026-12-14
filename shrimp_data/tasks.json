@@ -290,14 +290,14 @@
       "id": "0baf8266-5efd-4bb8-ba43-6c03ff05e859",
       "name": "[P1] T010+T011 상태 전이 규칙·상태 변경 요청 스키마",
       "description": "getAllowedActions·canTransition·getNextStatus, 상태 변경 요청 스키마(반려 사유 trim 후 1~2000자, lastEditedTime 필수). F003·F004. 상세: docs/tasks/T010-status-transition-rules.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:15:00.000Z",
+      "updatedAt": "2026-12-14T08:20:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/transitions.ts",
@@ -311,7 +311,9 @@
         }
       ],
       "implementationGuide": "요청→승인/반려, 승인→지급완료/반려, 그 외 없음. T011: it.each로 5상태×3동작 전 조합, 요청→지급완료 거부, unknown 빈 목록, 사유 공백·2000·2001자, lastEditedTime 누락.",
-      "verificationCriteria": "getAllowedActions('requested') = ['approve','reject'], transitions.test.ts·payment-status.test.ts 통과"
+      "verificationCriteria": "getAllowedActions('requested') = ['approve','reject'], transitions.test.ts·payment-status.test.ts 통과",
+      "completedAt": "2026-12-14T08:20:00.000Z",
+      "summary": "T010: src/lib/payments/transitions.ts(PAYMENT_ACTIONS·라벨, 상태별 허용 동작 표, getAllowedActions·canTransition·getNextStatus)와 src/lib/validations/payment-status.ts(action 구분 유니온 요청 스키마, 반려 사유 trim 후 1~2000자, lastEditedTime z.iso.datetime(), rejectReasonFormSchema) 생성, 커밋 da0981c. T011: transitions.test.ts 27개 + payment-status.test.ts 28개 = 55개 통과(15조합 표, 경계값, 한국어 메시지)."
     },
     {
       "id": "f5b240c6-c5b0-4daf-9a70-d10324fbc2d0",
