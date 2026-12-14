@@ -1,6 +1,6 @@
 # T014: 연체·마스킹·증빙 판별 규칙과 목록/상세 응답 변환 함수를 작성
 
-> Phase 1 | 관련 기능: F002, F007, F008 | 선행 작업: T008, T012 | 크기: M | 상태: 대기
+> Phase 1 | 관련 기능: F002, F007, F008 | 선행 작업: T008, T012 | 크기: M | 상태: 완료
 
 ## 명세
 - PRD F007: 연체 = 지급 예정일 < 오늘 && 상태 ∈ {요청, 승인}. 반려·지급완료·알 수 없음·빈 예정일 제외. 목록 "연체만" 필터와 같은 규칙.
@@ -13,20 +13,20 @@
 - 참고: `src/lib/payments/types.ts`(T008), `src/lib/date-kst.ts`(T012)
 
 ## 착수 전 확인
-- [ ] 마스킹 형식 정규식을 사용자와 확정하고 ROADMAP 진행 메모 T014 항목 갱신
+- [x] 마스킹 형식 정규식을 사용자와 확정하고 ROADMAP 진행 메모 T014 항목 갱신 → 2026-12-14 기본안 `<은행명> ***-<숫자 4자리>` 확정
 
 ## 구현 단계
-- [ ] 1. `isOverdue({ status, dueDate }, today: string): boolean`
-- [ ] 2. `ACCOUNT_MASK_PATTERN` (기본: `/^\S+ \*{3}-\d{4}$/`), `isMaskedAccount(value)`
-- [ ] 3. `toSafeAccount(value: string): { account: string; warning: boolean }` — 빈 값 → `{ account: "", warning: false }`, 형식 일치 → 그대로, 불일치 → `{ account: "(가려짐)", warning: true }`
-- [ ] 4. `toEvidenceLink(url: string | null): EvidenceLink` — 빈 값 `none`, `new URL()` 실패·프로토콜이 `http:`/`https:`가 아니면 `invalid`, 그 외 `{ kind: "valid", href }`
-- [ ] 5. `views.ts`: `toListItem(record, today): PaymentListItem` — **명시적으로 필드를 골라 담기**(스프레드 금지, 계좌가 새지 않게)
-- [ ] 6. `toDetail(record, today): PaymentDetail` — `toSafeAccount`·`toEvidenceLink`·`isOverdue` 적용
+- [x] 1. `isOverdue({ status, dueDate }, today: string): boolean`
+- [x] 2. `ACCOUNT_MASK_PATTERN` (기본: `/^\S+ \*{3}-\d{4}$/`), `isMaskedAccount(value)`
+- [x] 3. `toSafeAccount(value: string): { account: string; warning: boolean }` — 빈 값 → `{ account: "", warning: false }`, 형식 일치 → 그대로, 불일치 → `{ account: "(가려짐)", warning: true }`
+- [x] 4. `toEvidenceLink(url: string | null): EvidenceLink` — 빈 값 `none`, `new URL()` 실패·프로토콜이 `http:`/`https:`가 아니면 `invalid`, 그 외 `{ kind: "valid", url }` (T008 `EvidenceLink` 타입의 필드명 `url`을 따름)
+- [x] 5. `views.ts`: `toListItem(record, today): PaymentListItem` — **명시적으로 필드를 골라 담기**(스프레드 금지, 계좌가 새지 않게)
+- [x] 6. `toDetail(record, today): PaymentDetail` — `toSafeAccount`·`toEvidenceLink`·`isOverdue` 적용
 
 ## 완료 기준
-- [ ] `Object.keys(toListItem(record, today))`에 `account`·`evidenceUrl`·`memo`·`rejectReason`이 없음
-- [ ] `toDetail({ ...record, account: "국민 123456789012" }, today)`가 `account: "(가려짐)"`, `accountMaskWarning: true`
-- [ ] `toEvidenceLink("javascript:alert(1)")` = `{ kind: "invalid" }`
+- [x] `Object.keys(toListItem(record, today))`에 `account`·`evidenceUrl`·`memo`·`rejectReason`이 없음
+- [x] `toDetail({ ...record, account: "국민 123456789012" }, today)`가 `account: "(가려짐)"`, `accountMaskWarning: true`
+- [x] `toEvidenceLink("javascript:alert(1)")` = `{ kind: "invalid" }`
 
 ## 테스트 체크리스트
 **Vitest (T015)** — `npx vitest run src/lib/payments/rules.test.ts src/lib/payments/views.test.ts`
@@ -43,4 +43,13 @@
 - (UI 없음: 순수 함수. 화면 표시는 T036)
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+- **생성**
+  - `src/lib/payments/rules.ts` — `isOverdue`, `ACCOUNT_MASK_PATTERN`(`/^\S+ \*{3}-\d{4}$/`), `HIDDEN_ACCOUNT_TEXT`(`"(가려짐)"`), `isMaskedAccount`, `toSafeAccount`, `toEvidenceLink`
+  - `src/lib/payments/views.ts` — `toListItem`, `toDetail` (필드를 하나씩 골라 담음, 스프레드 없음)
+- **결정**
+  - 마스킹 형식: 사용자 확정(2026-12-14) 기본안 `<은행명> ***-<숫자 4자리>`. 앞뒤 공백도 불일치로 보고 가림 (trim하지 않음, 안전 쪽)
+  - 증빙: 앞뒤 공백은 trim 후 판정하고, 유효하면 `URL.href`(정규화된 주소)를 담음. 공백뿐인 값은 `none`. `//example.com`처럼 기준 주소가 필요한 상대 URL은 `new URL()`이 실패하므로 `invalid`
+  - `EvidenceLink`의 필드는 명세의 `href`가 아니라 T008 타입의 `url`을 그대로 씀
+  - 연체: `dueDate`가 `null`이거나 `""`이면 연체 아님. 비교는 KST `YYYY-MM-DD` 문자열 사전순
+- **검증**: 완료 기준 3개를 임시 Vitest로 확인한 뒤 임시 파일 삭제 (목록 행에 제외 키 4개 없음 / 비마스킹 계좌 `"(가려짐)"`+경고 / `javascript:` invalid). `tsc --noEmit`·ESLint 통과
+- **남은 이슈**: 없음. 정식 테스트는 T015

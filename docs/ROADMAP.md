@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008~T013 ✅), 다음 작업 T014
+- **현재 진행**: Phase 1 진행 중 (T008~T014 ✅), 다음 작업 T015
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -34,7 +34,7 @@
 
 - 경로: 목록 `/dashboard/payments`, 상세 `/dashboard/payments/[id]`, API `GET /api/payments`, `GET /api/payments/[id]`, `POST /api/payments/[id]/status`, `GET /api/payments/summary`, 새로고침용 `POST /api/payments/refresh`
 - URL 쿼리 키: `q`, `status`(`requested`·`approved`·`paid`·`rejected`), `overdue`(`true`), `page`. 상태 코드값은 영문, 표시·Notion 옵션명은 한국어(요청/승인/지급완료/반려)로 매핑
-- 마스킹 형식: `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`)를 기본 정규식으로 삼고 T014 착수 시 사용자와 확정 `[확인 필요]`
+- 마스킹 형식: `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`) — 2026-12-14 사용자 확정 (T014)
 - 10,000건 상한 초과: 상한까지 반환 + 서버 경고 로그 (T047 착수 시 사용자 확인) `[확인 필요]`
 - 목록 페이지 크기 기본 10, 최대 50 (기존 주문과 동일)
 - 분류(select) 값이 4개 옵션 밖이면 원문 문자열 그대로 표시 (집계·필터 대상 아님)
@@ -169,9 +169,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T012 KST 날짜 유틸 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용). `@date-fns/tz` 미도입 ✅
   - See: `docs/tasks/T012-kst-date-utils.md`
 - [x] T013 T012 단위 테스트 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일) ✅ 43개 통과
-- [ ] T014 연체·마스킹·증빙 판별, 응답 변환 🔜 다음 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail`
+- [x] T014 연체·마스킹·증빙 판별, 응답 변환 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail` ✅
   - See: `docs/tasks/T014-payment-rules-and-views.md`
-- [ ] T015 T014 단위 테스트 — 케이스: 연체 표 기반 / 마스킹 형식·비형식 / 증빙 프로토콜별 / 목록 항목 계좌 키 부재 (상세: T014 파일)
+- [ ] T015 T014 단위 테스트 🔜 다음 — 케이스: 연체 표 기반 / 마스킹 형식·비형식 / 증빙 프로토콜별 / 목록 항목 계좌 키 부재 (상세: T014 파일)
 - [ ] T016 목록 검색·필터·정렬·페이징 — NFC 정규화 + 대소문자 무시, 연체만, 예정일 오름차순·빈 값 맨 뒤
   - See: `docs/tasks/T016-payments-query.md`
 - [ ] T017 T016 단위 테스트 — 케이스: NFD 입력 일치 / 대소문자 / 상태+연체 조합 / `paid`+연체 빈 목록 / 페이지 경계 (상세: T016 파일)
@@ -573,7 +573,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   8. **(T006용) data source ID**: DB ID와 바꿔 쓸 수 없음. `databases.retrieve({ database_id })` 응답의 `data_sources[].id`, 또는 Notion 화면 DB 설정 "Manage data sources" → "Copy data source ID"(문구는 실제 화면 확인 필요), 페이지의 `parent.data_source_id`로도 확인 가능 (https://developers.notion.com/guides/get-started/upgrade-guide-2025-09-03)
   - 비용 참고: 10,000건 전체 조회는 요청 100회 → 3 req/s 기준 최소 약 33초. 60초 캐시가 빗나가면 이 지연이 생김. PRD 전제 "수천 건 이하"에서는 수 초 수준
   - PRD·로드맵 정책과 충돌하는 점 없음. `@notionhq/client` 표기를 `^5.31` → `^5.35`로 갱신
-- **T014 (마스킹 형식)**: 미확정 — 기본 가정 `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`), 판별 실패 시 가림이 기본
+- **T014 (마스킹 형식)**: 확정(2026-12-14) — `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`), 판별 실패 시 가림이 기본
 - **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
 - ✅ **T060 (상태 변경 메서드)**: `POST /api/payments/[id]/status` 유지 — T002에서 PATCH를 택할 문서 근거 없음
 - **T012 (`@date-fns/tz` 도입)**: 미정 — `Intl`만으로 충분하면 도입하지 않음
@@ -609,6 +609,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 - [2026-12-14] **T012 KST 날짜는 `Intl` + `Date.UTC`만 사용, `@date-fns/tz` 미도입**: KST는 서머타임 없는 고정 +9시간이라 라이브러리 불필요
 - [2026-12-14] **`vitest.config.mts`의 `env.TZ`가 셸 `TZ`를 덮어씀**: `TZ=UTC npx vitest run`도 테스트 안에서는 `Asia/Seoul` → 이 방법으로는 UTC 서버를 재현할 수 없음. T012는 Node 직접 실행(`TZ=UTC|America/Los_Angeles|Pacific/Kiritimati`)으로 시간대 비의존 확인. 날짜 테스트(T013·T015·T019)는 UTC instant 입력으로 검증
+- [2026-12-14] **T014 마스킹 형식 확정**: 기본안 `<은행명> ***-<숫자 4자리>`(정규식 `/^\S+ \*{3}-\d{4}$/`) 사용자 확정. 앞뒤 공백·자릿수 차이는 가림 + 경고
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
