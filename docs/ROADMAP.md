@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008~T011 ✅), 다음 작업 T012
+- **현재 진행**: Phase 1 진행 중 (T008~T012 ✅), 다음 작업 T013
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -166,9 +166,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T010 상태 전이 규칙·상태 변경 요청 스키마 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자. `lastEditedTime`은 `z.iso.datetime()` ✅
   - See: `docs/tasks/T010-status-transition-rules.md`
 - [x] T011 T010 단위 테스트 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일). 55개 통과 ✅
-- [ ] T012 KST 날짜 유틸 🔜 다음 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용)
+- [x] T012 KST 날짜 유틸 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용). `@date-fns/tz` 미도입 ✅
   - See: `docs/tasks/T012-kst-date-utils.md`
-- [ ] T013 T012 단위 테스트 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일)
+- [ ] T013 T012 단위 테스트 🔜 다음 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일)
 - [ ] T014 연체·마스킹·증빙 판별, 응답 변환 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail`
   - See: `docs/tasks/T014-payment-rules-and-views.md`
 - [ ] T015 T014 단위 테스트 — 케이스: 연체 표 기반 / 마스킹 형식·비형식 / 증빙 프로토콜별 / 목록 항목 계좌 키 부재 (상세: T014 파일)
@@ -606,6 +606,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-14] **T008 배지 variant 맵 → T031 이관, `overdue`는 `z.literal("true")`**: 색 약속표의 "매핑은 `PaymentStatusBadge` 한 곳" 규칙과 맞추고 아직 없는 `success`·`warning` variant 참조를 피함. `z.stringbool`은 "yes"·"1" 등도 통과시켜 쓰지 않음
 
 - [2026-12-14] **T010 `lastEditedTime`은 `z.iso.datetime()`으로 검사**: Notion 값(`...T13:56:00.000Z`)이 그대로 통과하고, 형식이 깨진 값은 409 대신 400으로 일찍 거부
+
+- [2026-12-14] **T012 KST 날짜는 `Intl` + `Date.UTC`만 사용, `@date-fns/tz` 미도입**: KST는 서머타임 없는 고정 +9시간이라 라이브러리 불필요
+- [2026-12-14] **`vitest.config.mts`의 `env.TZ`가 셸 `TZ`를 덮어씀**: `TZ=UTC npx vitest run`도 테스트 안에서는 `Asia/Seoul` → 이 방법으로는 UTC 서버를 재현할 수 없음. T012는 Node 직접 실행(`TZ=UTC|America/Los_Angeles|Pacific/Kiritimati`)으로 시간대 비의존 확인. 날짜 테스트(T013·T015·T019)는 UTC instant 입력으로 검증
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

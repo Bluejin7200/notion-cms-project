@@ -319,14 +319,14 @@
       "id": "f5b240c6-c5b0-4daf-9a70-d10324fbc2d0",
       "name": "[P1] T012+T013 KST 날짜 유틸",
       "description": "now 주입, Intl timeZone Asia/Seoul 기반 오늘·주(월~일)·월 범위, 프로세스 TZ 비의존. F004·F005·F007. 상세: docs/tasks/T012-kst-date-utils.md",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-11-15T16:47:16.851Z",
+      "updatedAt": "2026-12-14T08:30:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/date-kst.ts",
