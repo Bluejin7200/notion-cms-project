@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 진행 중 (T001~T006 ✅), 다음 작업 T007
+- **현재 진행**: Phase 0 완료 ✅ (T001~T007), 다음 작업 T008 (Phase 1 시작)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -101,7 +101,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 ## 📋 Phase별 작업
 
-### Phase 0: 기반 준비
+### Phase 0: 기반 준비 ✅
 
 **목표**: 구현에 필요한 라이브러리와 API 사용법을 확정하고, 서버 전용 환경변수와 Notion 샘플 데이터를 준비한다
 **완료 기준**: `npm ls @notionhq/client`에 5.31 이상 표시, `node_modules/next/dist/docs/` 존재, T002·T003 결론이 "진행 메모"에 기록됨, `npx vitest run src/lib/env.server.test.ts` 통과, `/notion:setup`이 12개 속성·상태 옵션 4개를 통과, `/check` 통과, 회귀 시나리오 통과
@@ -127,7 +127,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T005 T004 단위 테스트 — 케이스: 정상 / 누락 / 빈 문자열 / 공백만 / 메시지에 값 미노출 / import 시점 미평가 (상세: T004 파일의 테스트 체크리스트). `vi.mock("server-only", () => ({}))` 사용, 10개 통과 ✅
 - [x] T006 Notion DB 연결 점검·샘플 데이터 — `/notion:setup [DB ID]`, Notion MCP로 **샘플 데이터만** 약 30건 (외부 준비, Phase 1·2와 병렬). **착수 전 사용자에게 Notion 세팅 가이드를 먼저 안내** (T004 완료 보고 때 안내함, 2026-12-13). 샘플 30건 입력·분포 검증 완료 ✅
   - See: `docs/tasks/T006-notion-db-sample-data.md`
-- [ ] T007 Phase 0 마무리 🔜 다음 — `/check` 실행, 아래 회귀 시나리오
+- [x] T007 Phase 0 마무리 — `/check` 실행, 아래 회귀 시나리오. lint·`tsc --noEmit`·테스트 76개 통과, 규칙 위반 0건, 회귀 1~4 통과(콘솔 오류 0건) ✅
+  - 참고: 시나리오 4의 첫 페이지는 서버 프리페치로 렌더되어 `/api/orders` 요청이 없음 → 다음 페이지 이동으로 클라이언트 요청 `GET /api/orders?page=2&pageSize=10` 200 확인
 
 **Playwright 회귀 시나리오 (Phase 0 완료 확인)** — 의존성 설치 후 기존 화면이 그대로 동작하는지
 
@@ -159,7 +160,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T019 | T018 단위 테스트 | 테스트 | F005, F006, F007 | `src/lib/payments/summary.test.ts` | T018 | S | `npx vitest run src/lib/payments/summary.test.ts` 통과 |
 | T020 | Phase 1 마무리 | 마무리 | - | - | T008~T019 | S | `/check`·`code-reviewer` 지적 0건(또는 반영 완료), 회귀 시나리오 통과 |
 
-- [ ] T008 도메인 타입·상수·조회 조건 스키마 — `PAYMENT_STATUSES`, Notion 옵션명 매핑, `PaymentRecord`/`PaymentListItem`(계좌 제외)/`PaymentDetail`/`PaymentsResponse`/`PaymentsSummary`, `paymentsQuerySchema`
+- [ ] T008 도메인 타입·상수·조회 조건 스키마 🔜 다음 — `PAYMENT_STATUSES`, Notion 옵션명 매핑, `PaymentRecord`/`PaymentListItem`(계좌 제외)/`PaymentDetail`/`PaymentsResponse`/`PaymentsSummary`, `paymentsQuerySchema`
   - See: `docs/tasks/T008-payment-domain-types.md`
 - [ ] T009 T008 단위 테스트 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일)
 - [ ] T010 상태 전이 규칙·상태 변경 요청 스키마 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자
