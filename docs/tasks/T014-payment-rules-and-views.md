@@ -30,14 +30,14 @@
 
 ## 테스트 체크리스트
 **Vitest (T015)** — `npx vitest run src/lib/payments/rules.test.ts src/lib/payments/views.test.ts`
-- [ ] 연체 표 기반(`it.each`): 5상태 × (예정일 어제 / 오늘 / 내일 / 빈 값) — 요청·승인 + 어제만 `true`
-- [ ] 경계값: 예정일 = 오늘 → 연체 아님, 월말·연말을 넘는 어제
-- [ ] 마스킹 정상: `국민 ***-1234`, `카카오뱅크 ***-0001`
-- [ ] 마스킹 실패: 원문 계좌번호, `***-1234`(은행명 없음), `국민 ***-123`(3자리), `국민 ***-12345`, 앞뒤 공백 → 가림 + 경고
-- [ ] 마스킹 빈 값: `""` → 경고 없음
-- [ ] 증빙: `https://…` valid, `http://…` valid, `javascript:alert(1)`·`ftp://…`·`data:…`·`not a url`·`//example.com` invalid, `null`·`""` none
-- [ ] `toListItem`: 계좌 등 제외 키 부재, `isOverdue` 계산
-- [ ] `toDetail`: 마스킹·증빙·연체 결과 반영, `lastEditedTime` 보존
+- [x] 연체 표 기반(`it.each`): 5상태 × (예정일 어제 / 오늘 / 내일 / 빈 값) — 요청·승인 + 어제만 `true`
+- [x] 경계값: 예정일 = 오늘 → 연체 아님, 월말·연말을 넘는 어제
+- [x] 마스킹 정상: `국민 ***-1234`, `카카오뱅크 ***-0001`
+- [x] 마스킹 실패: 원문 계좌번호, `***-1234`(은행명 없음), `국민 ***-123`(3자리), `국민 ***-12345`, 앞뒤 공백 → 가림 + 경고
+- [x] 마스킹 빈 값: `""` → 경고 없음
+- [x] 증빙: `https://…` valid, `http://…` valid, `javascript:alert(1)`·`ftp://…`·`data:…`·`not a url`·`//example.com` invalid, `null`·`""` none
+- [x] `toListItem`: 계좌 등 제외 키 부재, `isOverdue` 계산
+- [x] `toDetail`: 마스킹·증빙·연체 결과 반영, `lastEditedTime` 보존
 
 **Playwright MCP** — 해당 없음
 - (UI 없음: 순수 함수. 화면 표시는 T036)
@@ -53,3 +53,6 @@
   - 연체: `dueDate`가 `null`이거나 `""`이면 연체 아님. 비교는 KST `YYYY-MM-DD` 문자열 사전순
 - **검증**: 완료 기준 3개를 임시 Vitest로 확인한 뒤 임시 파일 삭제 (목록 행에 제외 키 4개 없음 / 비마스킹 계좌 `"(가려짐)"`+경고 / `javascript:` invalid). `tsc --noEmit`·ESLint 통과
 - **남은 이슈**: 없음. 정식 테스트는 T015
+- **T015 테스트 (2026-12-14)**: `rules.test.ts` + `views.test.ts` 64개 통과
+  - 체크리스트 8개 + 추가 케이스: 마스킹 실패(하이픈 원문·별표 2개·공백 2칸·공백만), 가림 값에 원문 숫자 없음, 증빙 대문자 프로토콜 정규화·`mailto:`·상대 경로·공백만, 목록 행에 예상 밖 키(`secret`)가 새지 않음, 상세 JSON에 원문 계좌 없음, 반려 건 사유 보존·연체 아님
+  - 전체 `npm test` 271개 통과, ESLint·`tsc --noEmit` 통과

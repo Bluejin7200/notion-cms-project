@@ -349,7 +349,7 @@
       "name": "[P1] T014+T015 연체·마스킹·증빙 판별과 응답 변환",
       "description": "isOverdue, toSafeAccount, toEvidenceLink, toListItem(account 키 없음), toDetail. F002·F007·F008. 상세: docs/tasks/T014-payment-rules-and-views.md",
       "notes": "[확인 필요] 마스킹 정규식(기본 '<은행명> ***-<4자리>')은 착수 시 사용자와 확정.",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
@@ -359,7 +359,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:15:00.000Z",
+      "updatedAt": "2026-12-14T08:20:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/rules.ts",
@@ -373,7 +373,9 @@
         }
       ],
       "implementationGuide": "연체 = 예정일 < 오늘 && 상태 ∈ {요청, 승인}. 증빙 http/https만 링크. 비마스킹 계좌는 '(가려짐)'+경고. T015: 연체 표 기반/마스킹 형식·비형식/증빙 프로토콜별/계좌 키 부재.",
-      "verificationCriteria": "toListItem 결과에 account 키 없음, toDetail이 비마스킹 계좌를 '(가려짐)'+경고로 변환, rules.test.ts·views.test.ts 통과"
+      "verificationCriteria": "toListItem 결과에 account 키 없음, toDetail이 비마스킹 계좌를 '(가려짐)'+경고로 변환, rules.test.ts·views.test.ts 통과",
+      "completedAt": "2026-12-14T08:20:00.000Z",
+      "summary": "T014: src/lib/payments/rules.ts(isOverdue, ACCOUNT_MASK_PATTERN <은행명> ***-<숫자 4자리> 사용자 확정, toSafeAccount, toEvidenceLink)와 views.ts(toListItem·toDetail, 필드 명시 선택) 생성, 커밋 a6a232b. T015: rules.test.ts + views.test.ts 64개 통과(연체 5상태×4예정일 표, 월말·연말 경계, 마스킹 정상 3·실패 10·빈 값, 증빙 valid·invalid 8·none 3, 목록 제외 키·예상 밖 키 차단, 상세 전체 필드·가림·lastEditedTime 보존)."
     },
     {
       "id": "a4f9f39c-5b94-4e10-ac75-c19fa84b3312",
