@@ -290,14 +290,14 @@
       "id": "0baf8266-5efd-4bb8-ba43-6c03ff05e859",
       "name": "[P1] T010+T011 상태 전이 규칙·상태 변경 요청 스키마",
       "description": "getAllowedActions·canTransition·getNextStatus, 상태 변경 요청 스키마(반려 사유 trim 후 1~2000자, lastEditedTime 필수). F003·F004. 상세: docs/tasks/T010-status-transition-rules.md",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-11-15T16:47:16.851Z",
+      "updatedAt": "2026-12-14T08:15:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/transitions.ts",

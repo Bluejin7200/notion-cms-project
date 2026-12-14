@@ -1,6 +1,6 @@
 # T010: 상태 전이 규칙과 상태 변경 요청 스키마를 서버·클라이언트 공용으로 정의
 
-> Phase 1 | 관련 기능: F003, F004 | 선행 작업: T008 | 크기: S | 상태: 대기
+> Phase 1 | 관련 기능: F003, F004 | 선행 작업: T008 | 크기: S | 상태: 완료
 
 ## 명세
 - PRD "상태 전이 규칙": 요청 → 승인·반려, 승인 → 지급완료·반려, 지급완료·반려·알 수 없음 → 없음. 허용되지 않은 전이는 서버에서도 거부.
@@ -13,21 +13,21 @@
 - 참고: `src/lib/validations/auth.ts` (한국어 오류 메시지 패턴)
 
 ## 착수 전 확인
-- [ ] `context7`로 Zod 4 `z.discriminatedUnion` 사용법 확인
+- [x] `context7`로 Zod 4 `z.discriminatedUnion` 사용법 확인
 
 ## 구현 단계
-- [ ] 1. `PAYMENT_ACTIONS = ["approve", "pay", "reject"] as const`, `PaymentAction`, `PAYMENT_ACTION_LABELS`(승인·지급완료·반려)
-- [ ] 2. `getAllowedActions(status: PaymentStatusOrUnknown): PaymentAction[]` — 표로 정의 (`Record<PaymentStatusOrUnknown, readonly PaymentAction[]>`)
-- [ ] 3. `canTransition(status, action): boolean`, `getNextStatus(action): PaymentStatus` (approve → approved, pay → paid, reject → rejected)
-- [ ] 4. `paymentStatusRequestSchema`: `action` 구분 유니온 — `approve`·`pay`는 `{ action, lastEditedTime }`, `reject`는 `{ action, reason, lastEditedTime }`
-- [ ] 5. `reason`: `z.string().trim().min(1, "반려 사유를 입력해 주세요.").max(2000, "반려 사유는 2000자 이하로 입력해 주세요.")`
-- [ ] 6. `lastEditedTime`: 비어 있지 않은 문자열 (ISO 형식 검사 여부는 T003 결과로 결정)
-- [ ] 7. 반려 폼 전용 `rejectReasonFormSchema = z.object({ reason })` 별도 export (T066 폼에서 사용)
+- [x] 1. `PAYMENT_ACTIONS = ["approve", "pay", "reject"] as const`, `PaymentAction`, `PAYMENT_ACTION_LABELS`(승인·지급완료·반려)
+- [x] 2. `getAllowedActions(status: PaymentStatusOrUnknown): PaymentAction[]` — 표로 정의 (`Record<PaymentStatusOrUnknown, readonly PaymentAction[]>`)
+- [x] 3. `canTransition(status, action): boolean`, `getNextStatus(action): PaymentStatus` (approve → approved, pay → paid, reject → rejected)
+- [x] 4. `paymentStatusRequestSchema`: `action` 구분 유니온 — `approve`·`pay`는 `{ action, lastEditedTime }`, `reject`는 `{ action, reason, lastEditedTime }`
+- [x] 5. `reason`: `z.string().trim().min(1, "반려 사유를 입력해 주세요.").max(2000, "반려 사유는 2000자 이하로 입력해 주세요.")`
+- [x] 6. `lastEditedTime`: 비어 있지 않은 문자열 (ISO 형식 검사 여부는 T003 결과로 결정) → `z.iso.datetime()`로 결정
+- [x] 7. 반려 폼 전용 `rejectReasonFormSchema = z.object({ reason })` 별도 export (T066 폼에서 사용)
 
 ## 완료 기준
-- [ ] `getAllowedActions("requested")` = `["approve", "reject"]`, `getAllowedActions("approved")` = `["pay", "reject"]`, 나머지 3상태는 `[]`
-- [ ] `paymentStatusRequestSchema.safeParse({ action: "reject", reason: "   ", lastEditedTime: "x" }).success === false` 이고 메시지가 "반려 사유를 입력해 주세요."
-- [ ] 두 파일에 서버 전용 import 없음
+- [x] `getAllowedActions("requested")` = `["approve", "reject"]`, `getAllowedActions("approved")` = `["pay", "reject"]`, 나머지 3상태는 `[]`
+- [x] `paymentStatusRequestSchema.safeParse({ action: "reject", reason: "   ", lastEditedTime: "x" }).success === false` 이고 메시지가 "반려 사유를 입력해 주세요."
+- [x] 두 파일에 서버 전용 import 없음
 
 ## 테스트 체크리스트
 **Vitest (T011)** — `npx vitest run src/lib/payments/transitions.test.ts src/lib/validations/payment-status.test.ts`
@@ -44,4 +44,11 @@
 - (UI 없음: 순수 함수·스키마. 화면 적용은 T065·T067)
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+- **생성**: `src/lib/payments/transitions.ts` (`PAYMENT_ACTIONS`·`PAYMENT_ACTION_LABELS`, 상태별 허용 동작 표, `getAllowedActions`·`canTransition`·`getNextStatus`), `src/lib/validations/payment-status.ts` (`rejectReasonSchema`, `paymentStatusRequestSchema`, `rejectReasonFormSchema`, 타입 `PaymentStatusRequest`·`RejectReasonFormValues`)
+- **결정**
+  - `lastEditedTime`은 `z.iso.datetime()`(UTC `Z`, 초 필수, 소수점 자유)로 검사. T003·T006 실측 값이 `2026-12-13T13:56:00.000Z` 형식이라 그대로 통과하고, 형식이 깨진 값은 409가 아니라 400으로 일찍 거부됨. 메시지 "수정 시각 정보가 올바르지 않습니다. 새로고침 후 다시 시도해 주세요."
+  - 알 수 없는 `action`은 `discriminatedUnion`의 `error` 옵션으로 "올바르지 않은 처리 동작입니다."
+  - `getAllowedActions`는 규칙 표가 바뀌지 않도록 복사본 배열을 반환
+  - 반려 사유 스키마는 `rejectReasonSchema` 하나를 요청 스키마와 폼 스키마가 함께 씀 (문구·길이 규칙이 한 곳)
+- **검증**: 임시 테스트로 허용 동작 5상태, `{ action: "reject", reason: "   ", lastEditedTime: "x" }` 실패·첫 메시지 "반려 사유를 입력해 주세요.", 사유 trim, 알 수 없는 action·빈 lastEditedTime 메시지 확인 후 삭제. `tsc --noEmit`·ESLint 통과, 두 파일에 서버 전용 import 없음
+- **남은 이슈**: 없음. 정식 테스트는 T011
