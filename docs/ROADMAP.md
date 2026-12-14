@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008 ✅), 다음 작업 T009
+- **현재 진행**: Phase 1 진행 중 (T008·T009 ✅), 다음 작업 T010
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -162,8 +162,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 - [x] T008 도메인 타입·상수·조회 조건 스키마 — `PAYMENT_STATUSES`, Notion 옵션명 매핑, `PaymentRecord`/`PaymentListItem`(계좌 제외)/`PaymentDetail`/`PaymentsResponse`/`PaymentsSummary`, `paymentsQuerySchema`. 배지 variant 맵은 T031로 이관 ✅
   - See: `docs/tasks/T008-payment-domain-types.md`
-- [ ] T009 T008 단위 테스트 🔜 다음 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일)
-- [ ] T010 상태 전이 규칙·상태 변경 요청 스키마 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자
+- [x] T009 T008 단위 테스트 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일). 33개 통과 ✅
+- [ ] T010 상태 전이 규칙·상태 변경 요청 스키마 🔜 다음 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자
   - See: `docs/tasks/T010-status-transition-rules.md`
 - [ ] T011 T010 단위 테스트 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일)
 - [ ] T012 KST 날짜 유틸 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용)

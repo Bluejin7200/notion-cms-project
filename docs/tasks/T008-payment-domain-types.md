@@ -31,12 +31,12 @@
 
 ## 테스트 체크리스트
 **Vitest (T009)** — `npx vitest run src/lib/validations/payments-query.test.ts`
-- [ ] 정상: 빈 입력 → 기본값 (`q: ""`, `overdue: false`, `page: 1`, `pageSize: 10`)
-- [ ] 정상: `{ q: "  Acme  ", status: "approved", overdue: "true", page: "2" }` → trim·변환
-- [ ] 실패: `status: "unknown"`·`"요청"` → 오류
-- [ ] 실패: `overdue: "yes"` → 오류 (또는 정의한 규칙대로)
-- [ ] 경계값(`it.each`): `page` 0·-1·1.5 실패, `pageSize` 0·51 실패 / 1·50 통과, `q` 100자 통과·101자 실패
-- [ ] 라벨 맵: `PAYMENT_STATUSES` 전부와 `"unknown"`에 라벨이 존재
+- [x] 정상: 빈 입력 → 기본값 (`q: ""`, `overdue: false`, `page: 1`, `pageSize: 10`)
+- [x] 정상: `{ q: "  Acme  ", status: "approved", overdue: "true", page: "2" }` → trim·변환
+- [x] 실패: `status: "unknown"`·`"요청"` → 오류
+- [x] 실패: `overdue: "yes"` → 오류 (또는 정의한 규칙대로)
+- [x] 경계값(`it.each`): `page` 0·-1·1.5 실패, `pageSize` 0·51 실패 / 1·50 통과, `q` 100자 통과·101자 실패
+- [x] 라벨 맵: `PAYMENT_STATUSES` 전부와 `"unknown"`에 라벨이 존재
 
 **Playwright MCP** — 해당 없음
 - (UI 없음: 타입·스키마)
@@ -49,4 +49,5 @@
   - `PaymentListItem`은 `Omit<PaymentRecord, "account" | "evidenceUrl" | "memo" | "rejectReason">` + `isOverdue`. `PaymentDetail`은 `evidenceUrl` 대신 `evidence: EvidenceLink`, 계좌는 마스킹 값 + `accountMaskWarning`
   - 날짜는 `IsoDate`(= `string`, KST `YYYY-MM-DD`) 별칭으로 표시만 함 (형식 검증은 T012·T043)
 - **검증**: 임시 테스트로 `parse({ overdue: "true" })` = `{ q: "", overdue: true, page: 1, pageSize: 10 }`, `overdue: "false"` 실패, `PaymentListItem["account"]` 타입 오류 확인 후 삭제. `tsc --noEmit`·ESLint 통과, 두 파일에 `any`·`@notionhq/client`·`server-only` 없음
+- **T009 (2026-12-14)**: `src/lib/validations/payments-query.test.ts` 33개 통과 — 기본값, `overdue: "true"` 변환, trim·문자열 변환, 상태 4개 통과 / `unknown`·`요청`·대문자·빈 값 거부, `overdue` "yes"·"1"·"false"·"TRUE"·빈 값 거부, page 0·-1·1.5·문자 거부(한국어 메시지), pageSize 0·51 실패 / 1·50 통과, q 100자 통과·101자 실패·trim 후 길이, 라벨 맵(unknown 포함)·Notion 옵션명 4개 일치
 - **남은 이슈**: `?page=`(빈 문자열)는 `Number("")` = 0이라 실패 → nuqs가 기본값을 URL에서 지우므로 화면에선 생기지 않음. Route Handler에서는 400으로 응답됨(T025에서 그대로 둘지 확인)

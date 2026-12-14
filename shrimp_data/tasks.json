@@ -256,14 +256,14 @@
       "id": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62",
       "name": "[P1] T008+T009 도메인 타입·상수·조회 조건 스키마",
       "description": "PAYMENT_STATUSES·Notion 옵션명 매핑·라벨/배지 맵, PaymentRecord/PaymentListItem(계좌 제외)/PaymentDetail/PaymentsResponse/PaymentsSummary 타입, paymentsQuerySchema. 공용 순수 모듈. F001·F002·F005~F008. 상세: docs/tasks/T008-payment-domain-types.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:00:00.000Z",
+      "updatedAt": "2026-12-14T08:05:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/types.ts",
@@ -282,7 +282,9 @@
         }
       ],
       "implementationGuide": "src/lib/orders.ts 상수·라벨 맵 형식을 따름. 매핑은 types.ts에만. T009 테스트: 기본값/overdue 문자열 변환/잘못된 status/page 0·음수/pageSize 51/q trim·최대 길이.",
-      "verificationCriteria": "paymentsQuerySchema.parse({ overdue: 'true' })가 { q: '', overdue: true, page: 1, pageSize: 10 }, npx tsc --noEmit 통과, npx vitest run src/lib/validations/payments-query.test.ts 통과"
+      "verificationCriteria": "paymentsQuerySchema.parse({ overdue: 'true' })가 { q: '', overdue: true, page: 1, pageSize: 10 }, npx tsc --noEmit 통과, npx vitest run src/lib/validations/payments-query.test.ts 통과",
+      "completedAt": "2026-12-14T08:05:00.000Z",
+      "summary": "T008: src/lib/payments/types.ts(상태·분류 상수, NOTION_STATUS_NAMES·PAYMENT_STATUS_LABELS, PaymentRecord·PaymentListItem(계좌·증빙·메모·반려 사유 제외+isOverdue)·EvidenceLink·PaymentDetail·PaymentsResponse·PaymentsSummary), src/lib/validations/payments-query.ts(paymentsQuerySchema, overdue는 z.literal('true') 변환) 생성, 커밋 e64821d. 배지 variant 맵은 T031로 이관. T009: payments-query.test.ts 33개 통과(기본값·변환·status/overdue/page/pageSize/q 경계값·라벨 맵·Notion 옵션명)."
     },
     {
       "id": "0baf8266-5efd-4bb8-ba43-6c03ff05e859",
