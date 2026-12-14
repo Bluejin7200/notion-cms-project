@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008~T012 ✅), 다음 작업 T013
+- **현재 진행**: Phase 1 진행 중 (T008~T013 ✅), 다음 작업 T014
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -168,8 +168,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T011 T010 단위 테스트 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일). 55개 통과 ✅
 - [x] T012 KST 날짜 유틸 — `now` 주입, `Intl` `timeZone: "Asia/Seoul"` 기반, 프로세스 `TZ` 비의존 (처리일 기록에도 사용). `@date-fns/tz` 미도입 ✅
   - See: `docs/tasks/T012-kst-date-utils.md`
-- [ ] T013 T012 단위 테스트 🔜 다음 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일)
-- [ ] T014 연체·마스킹·증빙 판별, 응답 변환 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail`
+- [x] T013 T012 단위 테스트 — 케이스: KST 자정 경계 / 일→월 주 경계 / 월말·연말 / 윤년 / UTC 실행 (상세: T012 파일) ✅ 43개 통과
+- [ ] T014 연체·마스킹·증빙 판별, 응답 변환 🔜 다음 — `isOverdue`, `toSafeAccount`, `toEvidenceLink`, `toListItem`, `toDetail`
   - See: `docs/tasks/T014-payment-rules-and-views.md`
 - [ ] T015 T014 단위 테스트 — 케이스: 연체 표 기반 / 마스킹 형식·비형식 / 증빙 프로토콜별 / 목록 항목 계좌 키 부재 (상세: T014 파일)
 - [ ] T016 목록 검색·필터·정렬·페이징 — NFC 정규화 + 대소문자 무시, 연체만, 예정일 오름차순·빈 값 맨 뒤

@@ -319,14 +319,14 @@
       "id": "f5b240c6-c5b0-4daf-9a70-d10324fbc2d0",
       "name": "[P1] T012+T013 KST 날짜 유틸",
       "description": "now 주입, Intl timeZone Asia/Seoul 기반 오늘·주(월~일)·월 범위, 프로세스 TZ 비의존. F004·F005·F007. 상세: docs/tasks/T012-kst-date-utils.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:30:00.000Z",
+      "updatedAt": "2026-12-14T08:10:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/date-kst.ts",
@@ -340,7 +340,9 @@
         }
       ],
       "implementationGuide": "@date-fns/tz는 Intl로 충분하면 도입 안 함(진행 메모 기록). T013: KST 자정 경계/일→월 주 경계/월말·연말/윤년/TZ=UTC 실행 결과 기록.",
-      "verificationCriteria": "toKstDateString(new Date('2026-11-15T15:00:00Z')) = '2026-11-16', npx vitest run src/lib/date-kst.test.ts 통과, TZ=UTC 확인 기록"
+      "verificationCriteria": "toKstDateString(new Date('2026-11-15T15:00:00Z')) = '2026-11-16', npx vitest run src/lib/date-kst.test.ts 통과, TZ=UTC 확인 기록",
+      "completedAt": "2026-12-14T08:10:00.000Z",
+      "summary": "T012: src/lib/date-kst.ts(toKstDateString·isKstDateString·addDays·getKstWeekRange·getKstMonthRange·isDateInRange, Intl timeZone Asia/Seoul + Date.UTC, @date-fns/tz 미도입) 생성, 커밋 51445f4. T013: date-kst.test.ts 43개 통과(KST 자정·연말 경계, 요일 7개 주 시작, 연도 넘는 주, 윤년 2028·2000·2100, RangeError, UTC 서버 시나리오). vitest env.TZ가 셸 TZ를 덮어써 UTC instant 입력으로 검증."
     },
     {
       "id": "e8a1298d-cd6a-42e8-9fb7-138e796e3069",
