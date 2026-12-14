@@ -410,7 +410,7 @@
       "id": "e11a9273-fc67-4031-9008-d531ff5c1354",
       "name": "[P1] T018+T019 대시보드 집계 계산",
       "description": "summarizePayments(records, today): 상태별 건수 4종, 이번 주·이번 달 합계(요청·승인, 연체 중복 포함, 빈 예정일 제외), 연체 { count, amount }. F005~F007. 상세: docs/tasks/T018-payments-summary.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "f5b240c6-c5b0-4daf-9a70-d10324fbc2d0"
@@ -420,7 +420,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:35:00.000Z",
+      "updatedAt": "2026-12-14T08:40:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/summary.ts",
@@ -429,7 +429,9 @@
         }
       ],
       "implementationGuide": "date-kst·rules 재사용. T019: 중복 집계/반려·지급완료 제외/빈 예정일 제외/주·월 경계/빈 배열.",
-      "verificationCriteria": "npx vitest run src/lib/payments/summary.test.ts 통과"
+      "verificationCriteria": "npx vitest run src/lib/payments/summary.test.ts 통과",
+      "completedAt": "2026-12-14T08:40:00.000Z",
+      "summary": "T018: src/lib/payments/summary.ts(summarizePayments 한 번 순회, 상태별 건수·unknownCount, 주/월 합계 요청·승인 기준 연체 중복 포함, 빈 예정일 제외, 금액 null은 0) 생성, 커밋 9413328. 집계 기본값 사용자 확정. T019: summary.test.ts 19개 통과(빈 배열, 건수 4종+unknown, 중복 집계, paid·rejected·unknown 제외, 빈 예정일, 금액 null·0, 연체 0건, 입력 불변, today 월·일·다음 주 월·월말·연초 경계 표)."
     },
     {
       "id": "d35dd85b-c159-4c7f-8f63-5161e117d6bc",
