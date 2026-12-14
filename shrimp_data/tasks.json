@@ -381,14 +381,14 @@
       "id": "a4f9f39c-5b94-4e10-ac75-c19fa84b3312",
       "name": "[P1] T016+T017 목록 검색·필터·정렬·페이징",
       "description": "queryPayments: NFC 정규화+소문자 부분 일치(제목·수령처·요청자), 상태·연체만 필터, 예정일 오름차순·빈 값 맨 뒤, 페이징 { items, total, page, pageSize }. F001·F007. 상세: docs/tasks/T016-payments-query.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e8a1298d-cd6a-42e8-9fb7-138e796e3069"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-12-14T08:25:00.000Z",
+      "updatedAt": "2026-12-14T08:30:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/query.ts",
@@ -402,7 +402,9 @@
         }
       ],
       "implementationGuide": "src/lib/mock/orders.ts의 query 순수 함수 구조 재사용. T017: NFD 입력 일치/대소문자/상태+연체 조합/paid+연체 빈 목록/페이지 경계.",
-      "verificationCriteria": "npx vitest run src/lib/payments/query.test.ts 통과, 빈 예정일 맨 뒤"
+      "verificationCriteria": "npx vitest run src/lib/payments/query.test.ts 통과, 빈 예정일 맨 뒤",
+      "completedAt": "2026-12-14T08:30:00.000Z",
+      "summary": "T016: src/lib/payments/query.ts(normalizeSearchText, comparePayments 예정일 오름차순·빈 값 맨 뒤·제목 ko→id, queryPayments 검색→상태→연체만→정렬→페이징, 입력 불변) 생성, 커밋 4c2e7b3. T017: query.test.ts 28개 통과(NFD 검색어·NFD 데이터, 대소문자, 요청자, 비검색 필드 제외, 상태 4종·unknown, 연체만·paid/rejected 조합 빈 목록, 정렬 동률, 25건 페이지 경계·범위 밖, 필터 후 total, 민감 키 부재)."
     },
     {
       "id": "e11a9273-fc67-4031-9008-d531ff5c1354",
