@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 0 완료 ✅ (T001~T007), 다음 작업 T008 (Phase 1 시작)
+- **현재 진행**: Phase 1 진행 중 (T008 ✅), 다음 작업 T009
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -160,9 +160,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T019 | T018 단위 테스트 | 테스트 | F005, F006, F007 | `src/lib/payments/summary.test.ts` | T018 | S | `npx vitest run src/lib/payments/summary.test.ts` 통과 |
 | T020 | Phase 1 마무리 | 마무리 | - | - | T008~T019 | S | `/check`·`code-reviewer` 지적 0건(또는 반영 완료), 회귀 시나리오 통과 |
 
-- [ ] T008 도메인 타입·상수·조회 조건 스키마 🔜 다음 — `PAYMENT_STATUSES`, Notion 옵션명 매핑, `PaymentRecord`/`PaymentListItem`(계좌 제외)/`PaymentDetail`/`PaymentsResponse`/`PaymentsSummary`, `paymentsQuerySchema`
+- [x] T008 도메인 타입·상수·조회 조건 스키마 — `PAYMENT_STATUSES`, Notion 옵션명 매핑, `PaymentRecord`/`PaymentListItem`(계좌 제외)/`PaymentDetail`/`PaymentsResponse`/`PaymentsSummary`, `paymentsQuerySchema`. 배지 variant 맵은 T031로 이관 ✅
   - See: `docs/tasks/T008-payment-domain-types.md`
-- [ ] T009 T008 단위 테스트 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일)
+- [ ] T009 T008 단위 테스트 🔜 다음 — 케이스: 기본값 / `overdue` 문자열 변환 / 잘못된 status / page 0·음수 / pageSize 51 / q trim·최대 길이 (상세: T008 파일)
 - [ ] T010 상태 전이 규칙·상태 변경 요청 스키마 — `getAllowedActions`·`canTransition`·`getNextStatus`, 반려 사유 trim 후 1~2000자
   - See: `docs/tasks/T010-status-transition-rules.md`
 - [ ] T011 T010 단위 테스트 — 케이스: `it.each` 전 조합 / 요청 → 지급완료 거부 / unknown 빈 목록 / 사유 공백·2000자·2001자 / `lastEditedTime` 누락 (상세: T010 파일)
@@ -602,6 +602,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 목업 유지의 이점: 실행일 기준 상대 날짜로 연체·이번 주 건이 항상 존재(Notion 샘플은 날짜 고정이라 시간이 지나면 어긋남), `unknown` 상태 1건 보장, Phase 2가 토큰·네트워크·외부 준비와 무관하게 진행, 교체 지점이 `data.ts` 한 곳
   - Claude 토큰 소모도 큰 차이 없음 (목업 쪽은 작은 작업 2~3개 추가, Notion 먼저 쪽은 화면 작업 중 Notion 디버깅·샘플 날짜 맞추기 호출이 늘어남)
   - 보완 ① Notion 쪽 사용자 준비(DB 생성·통합 공유·상태 옵션)는 병행: **T006 착수 전에 Claude가 세팅 가이드를 먼저 안내**(T004 완료 보고 때). 보완 ② Notion 기반 E2E(T053·T074) 전에 샘플 날짜를 오늘 기준으로 다시 맞춤 (T051·T073 작업 파일)
+
+- [2026-12-14] **T008 배지 variant 맵 → T031 이관, `overdue`는 `z.literal("true")`**: 색 약속표의 "매핑은 `PaymentStatusBadge` 한 곳" 규칙과 맞추고 아직 없는 `success`·`warning` variant 참조를 피함. `z.stringbool`은 "yes"·"1" 등도 통과시켜 쓰지 않음
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

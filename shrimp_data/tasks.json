@@ -256,14 +256,14 @@
       "id": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62",
       "name": "[P1] T008+T009 도메인 타입·상수·조회 조건 스키마",
       "description": "PAYMENT_STATUSES·Notion 옵션명 매핑·라벨/배지 맵, PaymentRecord/PaymentListItem(계좌 제외)/PaymentDetail/PaymentsResponse/PaymentsSummary 타입, paymentsQuerySchema. 공용 순수 모듈. F001·F002·F005~F008. 상세: docs/tasks/T008-payment-domain-types.md",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-11-15T16:47:16.851Z",
+      "updatedAt": "2026-12-14T08:00:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/types.ts",

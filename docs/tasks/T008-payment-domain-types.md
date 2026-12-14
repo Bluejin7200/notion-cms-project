@@ -1,6 +1,6 @@
 # T008: 지급 요청 도메인 타입·상수와 목록 조회 조건 스키마를 정의
 
-> Phase 1 | 관련 기능: F001, F002, F005, F006, F007, F008 | 선행 작업: T001 | 크기: M | 상태: 대기
+> Phase 1 | 관련 기능: F001, F002, F005, F006, F007, F008 | 선행 작업: T001 | 크기: M | 상태: 완료
 
 ## 명세
 - PRD "데이터 모델" 12개 속성 + `last_edited_time`을 도메인 타입으로 옮긴다. 서버·클라이언트 공용이므로 `@notionhq/client`·`server-only`·`node:*` import 금지.
@@ -13,21 +13,21 @@
 - 참고: `src/lib/orders.ts` (상수·라벨 맵·조회 조건 스키마·응답 타입 구조), `src/lib/validations/common.ts`
 
 ## 착수 전 확인
-- [ ] `context7`로 Zod 4의 `z.coerce`·`z.stringbool`(또는 `z.enum(["true"])` 변환) 사용법 확인
+- [x] `context7`로 Zod 4의 `z.coerce`·`z.stringbool`(또는 `z.enum(["true"])` 변환) 사용법 확인
 
 ## 구현 단계
-- [ ] 1. `PAYMENT_STATUSES = ["requested", "approved", "paid", "rejected"] as const`, `PaymentStatus`, `PaymentStatusOrUnknown = PaymentStatus | "unknown"`
-- [ ] 2. `NOTION_STATUS_NAMES: Record<PaymentStatus, string>` = 요청·승인·지급완료·반려, `PAYMENT_STATUS_LABELS`(unknown → "알 수 없음"), 배지 variant 맵
-- [ ] 3. `PAYMENT_CATEGORIES = ["정산금", "용역비", "경비", "기타"]`, 타입은 `string | null`(옵션 밖 값은 원문 그대로 표시 — 로드맵 가정)
-- [ ] 4. `PaymentRecord`: `id, title, requester, payee, account, amount(number|null), dueDate(YYYY-MM-DD|null), status, category, evidenceUrl, rejectReason, processedDate, memo, lastEditedTime`
-- [ ] 5. `PaymentListItem`(계좌·증빙·메모·반려 사유 제외 + `isOverdue`), `EvidenceLink`(`valid`/`invalid`/`none` 구분 유니온), `PaymentDetail`(마스킹 `account` + `accountMaskWarning: boolean`, `evidence: EvidenceLink`, `isOverdue`, `lastEditedTime`)
-- [ ] 6. `PaymentsResponse = { items: PaymentListItem[]; total; page; pageSize }`, `PaymentsSummary = { counts: Record<PaymentStatus, number>; unknownCount; thisWeekAmount; thisMonthAmount; overdue: { count; amount } }`
-- [ ] 7. `paymentsQuerySchema`: `q`(trim, 최대 100자, 기본 ""), `status`(`PAYMENT_STATUSES` 선택), `overdue`(`"true"` → `true`, 없음 → `false`, 그 외 문자열 오류), `page`(정수 ≥1, 기본 1), `pageSize`(1~50, 기본 10), `PaymentsQuery = z.output<...>`
+- [x] 1. `PAYMENT_STATUSES = ["requested", "approved", "paid", "rejected"] as const`, `PaymentStatus`, `PaymentStatusOrUnknown = PaymentStatus | "unknown"`
+- [x] 2. `NOTION_STATUS_NAMES: Record<PaymentStatus, string>` = 요청·승인·지급완료·반려, `PAYMENT_STATUS_LABELS`(unknown → "알 수 없음"), ~~배지 variant 맵~~ → T031로 이관 (변경 요약 참고)
+- [x] 3. `PAYMENT_CATEGORIES = ["정산금", "용역비", "경비", "기타"]`, 타입은 `string | null`(옵션 밖 값은 원문 그대로 표시 — 로드맵 가정)
+- [x] 4. `PaymentRecord`: `id, title, requester, payee, account, amount(number|null), dueDate(YYYY-MM-DD|null), status, category, evidenceUrl, rejectReason, processedDate, memo, lastEditedTime`
+- [x] 5. `PaymentListItem`(계좌·증빙·메모·반려 사유 제외 + `isOverdue`), `EvidenceLink`(`valid`/`invalid`/`none` 구분 유니온), `PaymentDetail`(마스킹 `account` + `accountMaskWarning: boolean`, `evidence: EvidenceLink`, `isOverdue`, `lastEditedTime`)
+- [x] 6. `PaymentsResponse = { items: PaymentListItem[]; total; page; pageSize }`, `PaymentsSummary = { counts: Record<PaymentStatus, number>; unknownCount; thisWeekAmount; thisMonthAmount; overdue: { count; amount } }`
+- [x] 7. `paymentsQuerySchema`: `q`(trim, 최대 100자, 기본 ""), `status`(`PAYMENT_STATUSES` 선택), `overdue`(`"true"` → `true`, 없음 → `false`, 그 외 문자열 오류), `page`(정수 ≥1, 기본 1), `pageSize`(1~50, 기본 10), `PaymentsQuery = z.output<...>`
 
 ## 완료 기준
-- [ ] `paymentsQuerySchema.parse({ overdue: "true" })`가 `{ q: "", overdue: true, page: 1, pageSize: 10 }`(status 없음) 반환
-- [ ] `PaymentListItem` 타입에 `account` 키가 없음 (타입 수준)
-- [ ] `npx tsc --noEmit` 통과, 두 파일에 `any`·`@notionhq/client`·`server-only` 없음
+- [x] `paymentsQuerySchema.parse({ overdue: "true" })`가 `{ q: "", overdue: true, page: 1, pageSize: 10 }`(status 없음) 반환
+- [x] `PaymentListItem` 타입에 `account` 키가 없음 (타입 수준)
+- [x] `npx tsc --noEmit` 통과, 두 파일에 `any`·`@notionhq/client`·`server-only` 없음
 
 ## 테스트 체크리스트
 **Vitest (T009)** — `npx vitest run src/lib/validations/payments-query.test.ts`
@@ -42,4 +42,11 @@
 - (UI 없음: 타입·스키마)
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+- **생성**: `src/lib/payments/types.ts` (상태·분류 상수, Notion 옵션명·라벨 맵, `PaymentRecord`·`PaymentListItem`·`EvidenceLink`·`PaymentDetail`·`PaymentsResponse`·`PaymentsSummary`), `src/lib/validations/payments-query.ts` (`paymentsQuerySchema`, `PaymentsQuery`·`PaymentsQueryInput`)
+- **결정**
+  - `overdue`는 `z.literal("true").optional().transform(...)`로 구현. `z.stringbool`은 기본값으로 "yes"·"1"·"false" 등도 받아들여(context7, Zod 4.6.7 문서) "true 외 오류" 규칙과 맞지 않음
+  - 상태 배지 variant 맵은 types.ts에 두지 않고 **T031 `PaymentStatusBadge`로 이관**: T031 색 약속표(2026-12-08)가 "매핑은 `PaymentStatusBadge`의 Record 한 곳에서만"으로 정했고, `success`·`warning` variant는 T031에서 생겨 지금 두면 존재하지 않는 variant를 가리킴
+  - `PaymentListItem`은 `Omit<PaymentRecord, "account" | "evidenceUrl" | "memo" | "rejectReason">` + `isOverdue`. `PaymentDetail`은 `evidenceUrl` 대신 `evidence: EvidenceLink`, 계좌는 마스킹 값 + `accountMaskWarning`
+  - 날짜는 `IsoDate`(= `string`, KST `YYYY-MM-DD`) 별칭으로 표시만 함 (형식 검증은 T012·T043)
+- **검증**: 임시 테스트로 `parse({ overdue: "true" })` = `{ q: "", overdue: true, page: 1, pageSize: 10 }`, `overdue: "false"` 실패, `PaymentListItem["account"]` 타입 오류 확인 후 삭제. `tsc --noEmit`·ESLint 통과, 두 파일에 `any`·`@notionhq/client`·`server-only` 없음
+- **남은 이슈**: `?page=`(빈 문자열)는 `Number("")` = 0이라 실패 → nuqs가 기본값을 URL에서 지우므로 화면에선 생기지 않음. Route Handler에서는 400으로 응답됨(T025에서 그대로 둘지 확인)
