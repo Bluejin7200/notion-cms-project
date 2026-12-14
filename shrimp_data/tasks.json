@@ -381,14 +381,14 @@
       "id": "a4f9f39c-5b94-4e10-ac75-c19fa84b3312",
       "name": "[P1] T016+T017 목록 검색·필터·정렬·페이징",
       "description": "queryPayments: NFC 정규화+소문자 부분 일치(제목·수령처·요청자), 상태·연체만 필터, 예정일 오름차순·빈 값 맨 뒤, 페이징 { items, total, page, pageSize }. F001·F007. 상세: docs/tasks/T016-payments-query.md",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "e8a1298d-cd6a-42e8-9fb7-138e796e3069"
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-11-15T16:47:16.851Z",
+      "updatedAt": "2026-12-14T08:25:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/query.ts",

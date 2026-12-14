@@ -1,6 +1,6 @@
 # T016: 지급 요청 목록의 검색·상태 필터·연체만·정렬·페이징을 순수 함수로 작성
 
-> Phase 1 | 관련 기능: F001, F007 | 선행 작업: T014 | 크기: S | 상태: 대기
+> Phase 1 | 관련 기능: F001, F007 | 선행 작업: T014 | 크기: S | 상태: 완료
 
 ## 명세
 - PRD F001: 서버가 전체 데이터를 받은 뒤 검색·필터·정렬·페이징. 검색은 제목·수령처·요청자, **NFC 정규화 + 대소문자 무시 부분 일치**. 정렬은 지급 예정일 오름차순, **예정일 빈 건은 맨 뒤**. 응답 `{ items, total, page, pageSize }`.
@@ -15,17 +15,17 @@
 - (외부 API 없음)
 
 ## 구현 단계
-- [ ] 1. `normalizeSearchText(s) = s.normalize("NFC").toLowerCase()`
-- [ ] 2. `queryPayments(query: PaymentsQuery, records: PaymentRecord[], today: string): PaymentsResponse`
-- [ ] 3. 필터 순서: 검색어(정규화 후 `title`·`payee`·`requester` 중 하나라도 포함) → 상태 → `overdue`면 `isOverdue`
-- [ ] 4. 정렬: `dueDate` 오름차순, `null` 맨 뒤, 동률 시 `title` → `id` 순 (안정적인 2차 키)
-- [ ] 5. `(page - 1) * pageSize` 슬라이스 후 `toListItem` 적용, `total`은 필터 후 건수
-- [ ] 6. 입력 배열을 변경하지 않음 (복사 후 정렬)
+- [x] 1. `normalizeSearchText(s) = s.normalize("NFC").toLowerCase()`
+- [x] 2. `queryPayments(query: PaymentsQuery, records: PaymentRecord[], today: string): PaymentsResponse`
+- [x] 3. 필터 순서: 검색어(정규화 후 `title`·`payee`·`requester` 중 하나라도 포함) → 상태 → `overdue`면 `isOverdue`
+- [x] 4. 정렬: `dueDate` 오름차순, `null` 맨 뒤, 동률 시 `title` → `id` 순 (안정적인 2차 키)
+- [x] 5. `(page - 1) * pageSize` 슬라이스 후 `toListItem` 적용, `total`은 필터 후 건수
+- [x] 6. 입력 배열을 변경하지 않음 (복사 후 정렬)
 
 ## 완료 기준
-- [ ] `queryPayments({ q: "", overdue: false, page: 1, pageSize: 10 }, records, today)`가 `{ items, total, page: 1, pageSize: 10 }` 반환
-- [ ] 예정일 빈 건이 마지막 페이지 끝에 위치
-- [ ] 호출 후 원본 `records` 순서 불변
+- [x] `queryPayments({ q: "", overdue: false, page: 1, pageSize: 10 }, records, today)`가 `{ items, total, page: 1, pageSize: 10 }` 반환
+- [x] 예정일 빈 건이 마지막 페이지 끝에 위치
+- [x] 호출 후 원본 `records` 순서 불변
 
 ## 테스트 체크리스트
 **Vitest (T017)** — `npx vitest run src/lib/payments/query.test.ts`
@@ -43,4 +43,11 @@
 - (UI 없음: 순수 함수. 화면 확인은 T034)
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+- **생성**: `src/lib/payments/query.ts` — `normalizeSearchText`, `comparePayments`, `queryPayments(query, records, today)`
+- **결정**
+  - 정렬 2차 키 중 제목은 `localeCompare(…, "ko")`(가나다순), 마지막 키 `id`는 단순 문자열 비교로 결과를 항상 같게 고정
+  - 입력은 `readonly PaymentRecord[]`로 받고, `filter`가 만든 새 배열만 정렬해 원본을 바꾸지 않음
+  - 검색어는 스키마에서 이미 trim되지만 함수 단독 호출에 대비해 한 번 더 trim
+  - 상태 필터가 있으면 `unknown` 건은 비교에서 자연히 빠지고, 상태 "전체"(미지정)에서만 나타남
+- **검증**: 완료 기준 3개를 임시 Vitest로 확인 후 삭제 (25건 중 빈 예정일 5건이 3페이지에만 위치, 응답 형태, 원본 순서 불변). ESLint·`tsc --noEmit` 통과
+- **남은 이슈**: 없음. 정식 테스트는 T017
