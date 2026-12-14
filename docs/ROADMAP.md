@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 진행 중 (T008~T019 ✅), 다음 작업 T020
+- **현재 진행**: Phase 1 완료 (T008~T020 ✅, `phase-1-done`), 다음 작업 T021 (Phase 2)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -139,7 +139,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 3 | `browser_fill_form`으로 데모 로그인 → 제출 | `/dashboard` 이동, 기존 통계 카드 표시 |
 | 4 | `/dashboard/orders` 이동 | 기존 주문 목록 표시, `browser_network_requests`에서 `/api/orders` 200 |
 
-### Phase 1: 도메인 규칙
+### Phase 1: 도메인 규칙 ✅
 
 **목표**: Notion·Next와 무관한 업무 규칙을 서버·클라이언트 공용 순수 함수로 만들고 테스트로 고정한다
 **완료 기준**: `npm test` 통과(T009~T019 포함), 공용 순수 모듈(`src/lib/payments/{types,transitions,rules,views,query,summary}.ts`, `src/lib/date-kst.ts`, `src/lib/validations/payment{s-query,-status}.ts`)이 `@notionhq/client`·`server-only`·`node:*`를 import하지 않음(Grep 0건), `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
@@ -178,14 +178,14 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T018 대시보드 집계 — 상태별 건수, 이번 주·이번 달 합계(연체 중복 포함), 연체 건수·금액 ✅
   - See: `docs/tasks/T018-payments-summary.md`
 - [x] T019 T018 단위 테스트 — 케이스: 중복 집계 / 반려·지급완료 제외 / 빈 예정일 제외 / 주·월 경계 / 빈 배열 (상세: T018 파일) ✅ 19개 통과
-- [ ] T020 Phase 1 마무리 🔜 다음 — `/check`, `code-reviewer`로 서버 전용 의존성 혼입·`any` 사용 점검
+- [x] T020 Phase 1 마무리 — `/check`, `code-reviewer`로 서버 전용 의존성 혼입·`any` 사용 점검. lint·`tsc --noEmit`·테스트 318개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정·권장 0건(참고 3건은 진행 메모), 회귀 1~3 통과(콘솔 오류 0건) ✅
 
 **Playwright 회귀 시나리오 (Phase 1 완료 확인)** — UI 변경 없음, 기존 화면 무영향 확인
 
 | # | 단계 | 기대 결과 |
 |---|------|----------|
 | 1 | `/` 이동 → `browser_snapshot` | 홈 정상 렌더링, 콘솔 오류 0건 |
-| 2 | 데모 로그인 → `/dashboard/orders?status=paid` | 기존 주문 목록이 필터된 상태로 표시 |
+| 2 | 데모 로그인 → `/dashboard/orders?status=completed` | 기존 주문 목록이 필터된 상태로 표시 (주문 상태값은 `completed`·`processing`·`cancelled`. 2026-12-14 `paid`에서 정정) |
 | 3 | `/dashboard/settings`에서 표시 이름 저장 | 사이드바 이름 즉시 변경 |
 
 ### Phase 2: 목록·상세 읽기 슬라이스 (목업)
@@ -216,7 +216,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T039 | T037 화면 검증 | E2E | F011 | - (Playwright MCP) | T038 | S | T037 파일 시나리오 1~6 통과 |
 | T040 | Phase 2 마무리 | 마무리 | - | - | T021~T039 | S | `/check`·`code-reviewer`(client.ts·site.ts·dashboard-header.tsx 변경) 통과, 회귀 시나리오 통과 |
 
-- [ ] T021 API 클라이언트 오류에 HTTP 상태 포함 — `ApiRequestError extends Error { status }`, 기존 호출부 호환 (F003의 409 구분 준비)
+- [ ] T021 API 클라이언트 오류에 HTTP 상태 포함 🔜 다음 — `ApiRequestError extends Error { status }`, 기존 호출부 호환 (F003의 409 구분 준비)
   - See: `docs/tasks/T021-api-client-error-status.md`
 - [ ] T022 T021 단위 테스트 — 케이스: 성공 JSON / 서버 메시지 실패 / JSON 아닌 실패 본문 / status 보존 / `instanceof Error` (상세: T021 파일)
 - [ ] T023 개발용 목업 데이터 소스 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체)
@@ -611,6 +611,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-14] **`vitest.config.mts`의 `env.TZ`가 셸 `TZ`를 덮어씀**: `TZ=UTC npx vitest run`도 테스트 안에서는 `Asia/Seoul` → 이 방법으로는 UTC 서버를 재현할 수 없음. T012는 Node 직접 실행(`TZ=UTC|America/Los_Angeles|Pacific/Kiritimati`)으로 시간대 비의존 확인. 날짜 테스트(T013·T015·T019)는 UTC instant 입력으로 검증
 - [2026-12-14] **T014 마스킹 형식 확정**: 기본안 `<은행명> ***-<숫자 4자리>`(정규식 `/^\S+ \*{3}-\d{4}$/`) 사용자 확정. 앞뒤 공백·자릿수 차이는 가림 + 경고
 - [2026-12-14] **T018 집계 기본값 확정**: 이번 주·이번 달 합계에 범위 안 연체 건 포함(연체 카드와 중복 집계), 예정일 빈 건은 합계·연체 제외(상태별 건수에는 포함). 금액 `null`은 0으로 합산
+- [2026-12-14] **T020 `code-reviewer` 참고 사항 (선택, 이후 작업에서 판단)**
+  - `KstDate`(`date-kst.ts`)와 `IsoDate`(`payments/types.ts`)가 같은 의미의 `string` 별칭으로 중복 → 손댈 때 `IsoDate = KstDate`로 통일 고려
+  - `overdue`는 `"true"`만 허용해 `?overdue=false`는 400 → T029에서 nuqs가 `false`를 쿼리에 싣지 않게(`parseAsBoolean` 기본값 `false` + `clearOnDefault`) 하고, API 호출 시 `false`를 보내지 않을 것. `PaymentsQueryInput`의 `page`·`pageSize`는 `z.coerce` 때문에 `unknown` 타입
+  - `payment-status.ts:19` 한 줄이 약 130자 → 가독성용 줄바꿈 (기능 무관)
+- [2026-12-14] **Phase 1 회귀 시나리오 2 정정**: 주문에는 `paid` 상태가 없어 `status=paid`는 필터가 무시됨 → `status=completed`로 확인하고 시나리오 문구 수정
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
