@@ -410,7 +410,7 @@
       "id": "e11a9273-fc67-4031-9008-d531ff5c1354",
       "name": "[P1] T018+T019 대시보드 집계 계산",
       "description": "summarizePayments(records, today): 상태별 건수 4종, 이번 주·이번 달 합계(요청·승인, 연체 중복 포함, 빈 예정일 제외), 연체 { count, amount }. F005~F007. 상세: docs/tasks/T018-payments-summary.md",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "f5b240c6-c5b0-4daf-9a70-d10324fbc2d0"
@@ -420,7 +420,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:16.851Z",
-      "updatedAt": "2026-11-15T16:47:16.851Z",
+      "updatedAt": "2026-12-14T08:35:00.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/summary.ts",

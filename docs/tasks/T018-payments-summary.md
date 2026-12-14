@@ -1,6 +1,6 @@
 # T018: 대시보드용 상태별 건수·주/월 지급 예정 금액·연체 집계를 순수 함수로 작성
 
-> Phase 1 | 관련 기능: F005, F006, F007 | 선행 작업: T012, T014 | 크기: S | 상태: 대기
+> Phase 1 | 관련 기능: F005, F006, F007 | 선행 작업: T012, T014 | 크기: S | 상태: 완료
 
 ## 명세
 - PRD F005: 이번 주(월~일)·이번 달 지급 예정 금액 합계, 상태 요청·승인 건 기준. 범위 안 연체 건도 포함 → 연체 카드와 **중복 집계**. 예정일 빈 건 제외.
@@ -14,18 +14,19 @@
 
 ## 착수 전 확인
 - (외부 API 없음)
+- [x] 합계·연체 기본값 사용자 확정 (2026-12-14): 주/월 합계에 범위 안 연체 건 포함(연체 카드와 중복 집계), 예정일 빈 건은 합계·연체 제외
 
 ## 구현 단계
-- [ ] 1. `summarizePayments(records: PaymentRecord[], today: string): PaymentsSummary`
-- [ ] 2. 상태별 건수(4종 + `unknownCount`)
-- [ ] 3. `getKstWeekRange(today)`·`getKstMonthRange(today)` 범위에 `dueDate`가 들어가고 상태가 요청·승인인 건의 `amount` 합
-- [ ] 4. 연체: `isOverdue` 통과 건의 수와 금액 합
-- [ ] 5. 한 번의 순회로 계산
+- [x] 1. `summarizePayments(records: PaymentRecord[], today: string): PaymentsSummary`
+- [x] 2. 상태별 건수(4종 + `unknownCount`)
+- [x] 3. `getKstWeekRange(today)`·`getKstMonthRange(today)` 범위에 `dueDate`가 들어가고 상태가 요청·승인인 건의 `amount` 합
+- [x] 4. 연체: `isOverdue` 통과 건의 수와 금액 합
+- [x] 5. 한 번의 순회로 계산
 
 ## 완료 기준
-- [ ] 빈 배열 → 모든 값 0
-- [ ] 이번 주 범위 안의 어제 예정 요청 건(연체)이 `thisWeekAmount`와 `overdue.amount`에 모두 포함됨
-- [ ] 반환 타입이 T008의 `PaymentsSummary`와 일치
+- [x] 빈 배열 → 모든 값 0
+- [x] 이번 주 범위 안의 어제 예정 요청 건(연체)이 `thisWeekAmount`와 `overdue.amount`에 모두 포함됨
+- [x] 반환 타입이 T008의 `PaymentsSummary`와 일치
 
 ## 테스트 체크리스트
 **Vitest (T019)** — `npx vitest run src/lib/payments/summary.test.ts`
@@ -41,4 +42,10 @@
 - (UI 없음: 순수 함수. 화면 확인은 T074)
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+- **생성**: `src/lib/payments/summary.ts` — `summarizePayments(records, today): PaymentsSummary`
+- **결정**
+  - PRD 기본값 2개를 사용자가 확정(2026-12-14): 주/월 합계에 연체 건 포함(중복 집계), 예정일 빈 건은 합계·연체 제외·건수에는 포함
+  - `unknown` 상태는 `unknownCount`만 올리고 합계·연체 계산을 건너뜀 (`isOverdue`도 false라 결과는 같지만 의도를 드러내려고 먼저 분기)
+  - 한 번의 `for…of` 순회. 주/월 범위는 순회 전에 한 번만 계산
+- **검증**: 완료 기준 3개를 임시 Vitest로 확인 후 삭제 (빈 배열 → 모두 0, 화요일 기준 어제(월) 요청 건이 주·월 합계와 연체에 모두 포함, 반환값을 `PaymentsSummary`로 타입 지정). ESLint·`tsc --noEmit` 통과
+- **남은 이슈**: 없음. 정식 테스트는 T019
