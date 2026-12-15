@@ -1,6 +1,27 @@
 import type { ApiError } from "@/lib/api/response"
 
-// 클라이언트용 fetch 래퍼: JSON 요청/응답 처리, 실패 시 서버 메시지로 Error 발생
+const DEFAULT_ERROR_MESSAGE = "요청을 처리하지 못했습니다."
+
+/**
+ * API 요청 실패 오류. HTTP 상태 코드를 함께 담아 409(수정 충돌)·404(없는 건) 등을 구분한다.
+ * Error를 상속하므로 `error.message`만 쓰는 기존 호출부와 호환된다.
+ */
+export class ApiRequestError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = "ApiRequestError"
+    this.status = status
+  }
+}
+
+/** unknown 오류가 ApiRequestError인지 판별 */
+export function isApiRequestError(error: unknown): error is ApiRequestError {
+  return error instanceof ApiRequestError
+}
+
+// 클라이언트용 fetch 래퍼: JSON 요청/응답 처리, 실패 시 서버 메시지와 상태 코드로 ApiRequestError 발생
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
@@ -9,7 +30,7 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiError | null
-    throw new Error(body?.message ?? "요청을 처리하지 못했습니다.")
+    throw new ApiRequestError(body?.message ?? DEFAULT_ERROR_MESSAGE, response.status)
   }
 
   return (await response.json()) as T

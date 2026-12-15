@@ -460,14 +460,14 @@
       "id": "47385c2b-db92-46bd-9627-629b47ffafd4",
       "name": "[P2] T021+T022 API 클라이언트 오류에 HTTP 상태 포함",
       "description": "apiFetch/apiPost 실패 시 ApiRequestError extends Error { status } 던지기, 기존 호출부 호환. F003(409 구분 준비)·F009. 상세: docs/tasks/T021-api-client-error-status.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "df42e1aa-e5f2-4d64-9d0d-76909e136669"
         }
       ],
       "createdAt": "2026-11-15T16:47:33.945Z",
-      "updatedAt": "2026-11-15T16:47:33.945Z",
+      "updatedAt": "2026-12-15T14:39:50.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/api/client.ts",
@@ -476,7 +476,9 @@
         }
       ],
       "implementationGuide": "기존 로그인 오류 메시지 표시 유지. T022: 성공 JSON/서버 메시지 실패/JSON 아닌 실패 본문/status 보존/instanceof Error.",
-      "verificationCriteria": "409 응답 시 status === 409, npx vitest run src/lib/api/client.test.ts 통과"
+      "verificationCriteria": "409 응답 시 status === 409, npx vitest run src/lib/api/client.test.ts 통과",
+      "completedAt": "2026-12-15T14:39:50.000Z",
+      "summary": "ApiRequestError(status)·isApiRequestError 추가, apiFetch 실패 시 상태 코드 포함. client.test.ts 13개 통과(전체 331개), 기존 폼 호환"
     },
     {
       "id": "edf06372-24d1-48e9-be5c-38c579cb33e2",

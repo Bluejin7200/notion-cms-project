@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 1 완료 (T008~T020 ✅, `phase-1-done`), 다음 작업 T021 (Phase 2)
+- **현재 진행**: Phase 2 진행 중 (T021·T022 ✅), 다음 작업 T023
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -216,10 +216,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T039 | T037 화면 검증 | E2E | F011 | - (Playwright MCP) | T038 | S | T037 파일 시나리오 1~6 통과 |
 | T040 | Phase 2 마무리 | 마무리 | - | - | T021~T039 | S | `/check`·`code-reviewer`(client.ts·site.ts·dashboard-header.tsx 변경) 통과, 회귀 시나리오 통과 |
 
-- [ ] T021 API 클라이언트 오류에 HTTP 상태 포함 🔜 다음 — `ApiRequestError extends Error { status }`, 기존 호출부 호환 (F003의 409 구분 준비)
+- [x] T021 API 클라이언트 오류에 HTTP 상태 포함 — `ApiRequestError extends Error { status }`, 기존 호출부 호환 (F003의 409 구분 준비) ✅
   - See: `docs/tasks/T021-api-client-error-status.md`
-- [ ] T022 T021 단위 테스트 — 케이스: 성공 JSON / 서버 메시지 실패 / JSON 아닌 실패 본문 / status 보존 / `instanceof Error` (상세: T021 파일)
-- [ ] T023 개발용 목업 데이터 소스 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체)
+- [x] T022 T021 단위 테스트 — 케이스: 성공 JSON / 서버 메시지 실패 / JSON 아닌 실패 본문 / status 보존 / `instanceof Error` (상세: T021 파일) ✅ 13개 통과
+- [ ] T023 개발용 목업 데이터 소스 🔜 다음 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체)
   - See: `docs/tasks/T023-mock-payments-data-source.md`
 - [ ] T024 T023 단위 테스트 — 케이스: 30건 / 상태별·연체·빈 예정일·비마스킹 계좌·`javascript:` 증빙 포함 / 같은 `today`면 같은 결과 / 없는 ID null (상세: T023 파일)
 - [ ] T025 목록 API — `getSession()` 401 → `paymentsQuerySchema.safeParse` 400 → `queryPayments` → `toListItem`. `proxy.ts` matcher에 `/api` 없음 → Route Handler 자체 인증 필수
