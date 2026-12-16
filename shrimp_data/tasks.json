@@ -983,7 +983,7 @@
       "id": "1b674695-5b06-4ce0-988b-55e1c304b3d9",
       "name": "[P3] T054+T055+T056 새로고침 API POST /api/payments/refresh",
       "description": "getSession() 401 → expirePaymentsCache() → 200, 클라이언트 refreshPayments가 ['payments'] 무효화. F009. 상세: docs/tasks/T054-payments-refresh-api.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "6e24cda3-2c3e-41dc-ace3-9e2db9a3b8f7"
@@ -999,7 +999,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-12-16T17:57:25.000Z",
+      "updatedAt": "2026-12-16T18:01:11.000Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/refresh/route.ts",
@@ -1014,7 +1014,9 @@
       ],
       "implementationGuide": "T055: 401/200+만료 호출/만료 오류/refreshPayments 호출 순서·실패 시 무효화 미호출. T056 Playwright: Notion 직접 수정 → 새로고침 버튼으로 즉시 반영(시나리오 1~6).",
       "verificationCriteria": "버튼 → POST refresh 200 → 목록 재조회, 테스트 2파일 통과, 시나리오 1~6 통과",
-      "notes": "T056 E2E가 'Notion 직접 수정 → 새로고침 반영'을 검증하므로 목록이 Notion 데이터 소스를 써야 함 → T051 선행 추가(ROADMAP 선행 열에는 없음). [2026-12-17] T054·T055 완료(refresh 라우트·refreshPayments POST 후 무효화, 테스트 전체 573개, 브라우저 POST→GET·Notion 재조회 확인). 남은 것: T056(Notion 제목 임시 수정 후 원복)."
+      "notes": "T056 E2E가 'Notion 직접 수정 → 새로고침 반영'을 검증하므로 목록이 Notion 데이터 소스를 써야 함 → T051 선행 추가(ROADMAP 선행 열에는 없음). [2026-12-17] T054·T055 완료(refresh 라우트·refreshPayments POST 후 무효화, 테스트 전체 573개, 브라우저 POST→GET·Notion 재조회 확인). 남은 것: T056(Notion 제목 임시 수정 후 원복).",
+      "completedAt": "2026-12-16T18:01:11.000Z",
+      "summary": "T054: POST /api/payments/refresh(세션 401, expirePaymentsCache, 실패 500), refreshPayments = POST 후 ['payments'] 무효화(실패 시 무효화 안 함). T055: 라우트 3·refreshPayments 4개(전체 573). T056: Notion 제목 임시 수정(사용자 승인) → F5 이전 값(캐시) → 버튼 POST 200·GET 200·새 값·토스트·버튼 비활성화, 원복 완료, 콘솔 오류 0건."
     },
     {
       "id": "7f74be15-87fa-4eee-ae53-191ee5b0fc2e",

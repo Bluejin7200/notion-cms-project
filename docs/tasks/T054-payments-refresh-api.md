@@ -1,6 +1,6 @@
 # T054: 새로고침 API `POST /api/payments/refresh`를 만들어 목록·대시보드 새로고침 버튼이 서버 캐시까지 비우게 함
 
-> Phase 3 | 관련 기능: F009 | 선행 작업: T029, T031, T049 (T056 E2E는 T051 필요) | 크기: S | 상태: 진행 중 (T054·T055 완료, T056 남음)
+> Phase 3 | 관련 기능: F009 | 선행 작업: T029, T031, T049 (T056 E2E는 T051 필요) | 크기: S | 상태: 완료
 
 ## 명세
 - PRD "캐시·반영 정책": Notion에서 직접 고친 내용은 최대 60초 늦게 반영, 목록·대시보드의 **새로고침 버튼**으로 수동 갱신 ("캐시 무시 재조회").
@@ -24,7 +24,7 @@
 ## 완료 기준
 - [x] 새로고침 버튼 클릭 → `POST /api/payments/refresh` 200 → `GET /api/payments` 재요청
 - [x] 미인증 `POST /api/payments/refresh` → 401
-- [ ] Notion 직접 수정 후 60초 안이라도 버튼 클릭으로 새 값 표시 (T056에서 확인)
+- [x] Notion 직접 수정 후 60초 안이라도 버튼 클릭으로 새 값 표시 (T056에서 확인)
 
 ## 테스트 체크리스트
 **Vitest (T055)** — `npx vitest run src/app/api/payments/refresh/route.test.ts`
@@ -43,7 +43,7 @@
 | 4 | 새로고침 버튼 클릭 | `POST /api/payments/refresh` 200, 이어서 `GET /api/payments` 200, 새 제목 표시, 성공 토스트 |
 | 5 | 버튼 클릭 중 | 버튼 비활성화(중복 클릭 방지) |
 | 6 | 테스트 후 Notion 제목 원복 | - |
-- [ ] 콘솔 오류 0건
+- [x] 콘솔 오류 0건
 
 ## 변경 요약
 - 생성: `src/app/api/payments/refresh/route.ts`(POST만: 세션 없으면 401 → `expirePaymentsCache()` → `{ ok: true }`, 만료 실패 시 500 "새로고침하지 못했습니다. 잠시 후 다시 시도해주세요." + 오류 이름만 로그), `src/app/api/payments/refresh/route.test.ts`(T055, 3개)
@@ -52,4 +52,9 @@
 - T002 결론대로 Route Handler에서 `revalidateTag` 호출 가능 → 대안 경로 불필요
 - 개발 서버 확인: 미인증 POST 401, GET 405(Next 기본). 브라우저 새로고침 버튼 → `POST /api/payments/refresh` 200 → `GET /api/payments` 200, 새로고침 직후 GET만 약 330ms(Notion 재조회)·나머지는 약 4ms(캐시), 성공 토스트, 요청 중 버튼 비활성화, 실제 더블클릭 시 POST 1회. 콘솔 오류 0건
 - 참고: 같은 JS 실행 안에서 `click()`을 연달아 호출하면 React가 다시 그리기 전이라 POST가 2회 나감(실제 사용자 클릭에서는 재현 안 됨). 서버 만료는 멱등이라 영향 없음
-- 남은 것: Notion 직접 수정 → 버튼으로 즉시 반영 확인은 T056
+
+### T056 (Playwright MCP, 2026-12-17)
+- 대상(사용자 승인): "사무용품 구매 경비"(2페이지 첫 행) 제목을 통합 토큰 `pages.update`로 임시 변경 → 확인 후 원복. 변경 전 현재 제목을 검사한 뒤 쓰고, 쓴 뒤 재조회로 확인
+- 1: 목록 2페이지에 원래 제목 ✅ / 2: 제목 → "사무용품 구매 경비 (새로고침 테스트)" (03:00:30) / 3: 5초 뒤 F5 → 이전 제목 그대로(60초 캐시) ✅ / 4: 새로고침 버튼 → `POST /api/payments/refresh` 200 → `GET /api/payments?page=2` 200, 새 제목·성공 토스트 ✅ / 5: 요청 중 버튼 비활성화(true → false) ✅ / 6: Notion 제목 원복 후 버튼으로 원래 제목 확인 ✅
+- 콘솔 오류 0건 (T056 구간)
+- 참고: `browser_console_messages`의 `all: true`는 세션 전체(이전 작업·개발 서버 재시작 중 HMR 연결 실패 포함)를 돌려주므로 구간 확인은 기본값으로
