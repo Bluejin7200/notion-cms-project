@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). 다음 작업 T089 — `phase-3-done` push 직후 Vercel Production에 Notion 변수 추가·Redeploy
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090 완료 ✅(Production Notion 연동·캐시 실측), 다음 작업 T058
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -354,10 +354,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T067 | T066 화면 검증 | E2E | F003, F004 | - (Playwright MCP) | T066 | S | T066 파일 시나리오 1~8 통과 (샘플 데이터) |
 | T068 | Phase 4 마무리 | 마무리 | - | - | T058~T067, T090 | S | `/check`·`code-reviewer`(서버 측 전이 거부·쓰기 인증) 통과, 회귀 시나리오 통과 |
 
-- [ ] T089 배포 환경 Notion 변수·캐시 확인 🔜 다음 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장
+- [x] T089 배포 환경 Notion 변수·캐시 확인 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장. `total` 30, 캐시 적중 약 0.25초(401 기준선과 같음), 만료 후 첫 조회 0.68초, 두 세션 동시 20건으로 인스턴스 간 캐시 공유·즉시 만료 확인, 태그 접두사는 불필요(캐시 키에 data source ID) ✅
   - See: `docs/tasks/T089-vercel-notion-cache-check.md`
-- [ ] T090 Playwright MCP 배포 스모크 — 60초 캐시 적중, Notion 직접 수정 → 새로고침 버튼 즉시 반영, 다른 세션에도 반영, 응답에 토큰·원문 계좌 없음 (상세: T089 파일)
-- [ ] T058 상태 변경 서버 로직 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입
+- [x] T090 Playwright MCP 배포 스모크 — 60초 캐시 적중, Notion 직접 수정 → 새로고침 버튼 즉시 반영, 다른 세션에도 반영, 응답에 토큰·원문 계좌 없음 (상세: T089 파일). 시나리오 1~7 통과(제목 임시 수정 후 원복, 사용자 승인), 콘솔 오류 0건 ✅
+- [ ] T058 상태 변경 서버 로직 🔜 다음 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입
   - See: `docs/tasks/T058-update-status-service.md`
 - [ ] T059 T058 단위 테스트 — 케이스: 허용 4전이 성공 / 불허 전이·unknown 422 / 충돌 409 / 없음 404 / 처리일 KST 경계 / 반려 사유 trim / Notion 오류 전파 (상세: T058 파일)
 - [ ] T060 상태 변경 API — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`
@@ -534,7 +534,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | Notion 요청 속도 제한(평균 초당 약 3회로 알려짐 `[확인 필요]`) + 100건 단위 전체 조회 | 10,000건이면 요청 100회로 캐시 만료 직후 수십 초 지연 또는 429 | 목록·집계가 같은 캐시 항목 공유(60초에 최대 1회), 순차 요청·백오프(T003 결과에 따라), 429 → 503 "잠시 후 다시 시도". 샘플 규모(수십 건)에서는 영향 작음 | T003, T045, T047, T049 |
 | 캐시 항목 크기 상한 `[확인 필요]` | 건수가 많으면 캐시 저장 실패로 매 요청 전체 조회 | T002에서 상한 확인, 캐시에는 필요한 필드만 담은 `PaymentRecord` 배열 저장 | T002, T049 |
 | `last_edited_time` 정밀도가 **분 단위** (2026-12-13 T006 실측 확인) | 같은 분 안의 두 수정은 409로 걸러지지 않음 | T003에서 확인. 분 단위면 PRD가 수용한 "남은 경합 위험"에 포함됨을 진행 메모·README에 명시(추가 기능은 만들지 않음) | T003, T058, T083 |
-| 즉시 만료 후에도 다른 인스턴스 캐시 반영 지연 (Vercel 다중 인스턴스) `[확인 필요]` | 처리 직후 목록에 이전 상태가 잠시 보일 수 있음 | Vercel 문서상 Data Cache는 리전별 공유이고 태그 만료가 모든 리전에 300ms 안에 전파됨(2026-12-16 Context7 확인). 상세는 캐시하지 않음, 클라이언트는 `setQueryData` + 무효화로 즉시 갱신, 수동 새로고침 버튼 제공. **T089·T090에서 Phase 4 전에 실측** | T049, T054, T062, T089, T090 |
+| 즉시 만료 후에도 다른 인스턴스 캐시 반영 지연 (Vercel 다중 인스턴스) ✅ 해소(T089 실측: 두 세션 동시 20건, 만료 1초 뒤 모두 새 캐시) | 처리 직후 목록에 이전 상태가 잠시 보일 수 있음 | Vercel 문서상 Data Cache는 리전별 공유이고 태그 만료가 모든 리전에 300ms 안에 전파됨(2026-12-16 Context7 확인). 상세는 캐시하지 않음, 클라이언트는 `setQueryData` + 무효화로 즉시 갱신, 수동 새로고침 버튼 제공. **T089·T090에서 Phase 4 전에 실측** | T049, T054, T062, T089, T090 |
 | `engines.node` `">=22"`가 Vercel에서 최신 26.x로 배포됨 (로컬 24.15) | 로컬에서 안 보이던 런타임 차이(fetch 동작 등)가 배포에서만 발생 | T087에서 `"24.x"`로 고정, 빌드 로그로 확인 | T087, T084 |
 | Vercel Data Cache가 배포를 넘어 유지됨, Hobby·Pro는 팀 내 프로젝트가 캐시 공유 | `PaymentRecord` 형태를 바꾼 배포 직후 최대 60초 이전 형태 캐시 응답, 태그 이름 충돌 가능 | 배포 직후 새로고침 버튼으로 만료, 형태 변경 시 캐시 키에 버전 포함 검토, T089에서 태그 고유성 확인 | T049, T089 |
 | Vercel 함수가 UTC로 실행 (`TZ`는 예약 변수라 설정 불가) | KST 날짜 판정 오류가 배포에서만 드러남 | 날짜 유틸이 프로세스 시간대 비의존(T012·T013), T088에서 배포 주소 연체 건 수를 로컬과 비교 | T012, T013, T088 |

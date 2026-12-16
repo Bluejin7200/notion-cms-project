@@ -1045,7 +1045,7 @@
       "id": "8d6aa032-065f-439a-9d45-2b93592f59d9",
       "name": "[P4] T089+T090 배포 환경 Notion 변수·캐시 확인",
       "description": "phase-3-done 푸시 후 Vercel Production에 NOTION_TOKEN·NOTION_DATA_SOURCE_ID(Sensitive, NEXT_PUBLIC_ 금지) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지·태그 고유성 확인. T090: 배포 주소에서 Playwright 스모크(시나리오 1~7). T062 착수 전 완료 권장. F009. 상세: docs/tasks/T089-vercel-notion-cache-check.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "7f74be15-87fa-4eee-ae53-191ee5b0fc2e"
@@ -1055,9 +1055,11 @@
         }
       ],
       "createdAt": "2026-12-16T00:00:00.000Z",
-      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-16T21:40:50.000Z",
       "implementationGuide": "배포 Notion DB도 샘플 데이터만. 다중 인스턴스 지연 관찰 결과를 ROADMAP 리스크 표·진행 메모에 기록.",
-      "verificationCriteria": "배포 주소 /api/payments total이 샘플 건수와 일치, 새로고침 버튼으로 즉시 반영, T089 파일 시나리오 1~7 통과"
+      "verificationCriteria": "배포 주소 /api/payments total이 샘플 건수와 일치, 새로고침 버튼으로 즉시 반영, T089 파일 시나리오 1~7 통과",
+      "completedAt": "2026-12-16T21:40:50.000Z",
+      "summary": "Production Notion 변수(Secret) 추가·Redeploy, total 30, 캐시 적중·만료·인스턴스 간 공유 실측, 태그 접두사 불필요"
     },
     {
       "id": "0ba691ad-0d04-4baa-b6a6-f337749b1d79",
