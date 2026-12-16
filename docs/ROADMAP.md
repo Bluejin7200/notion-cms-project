@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T050 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T051
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T052 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T053
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -311,15 +311,15 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T049 60초 태그 캐시 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유. 캐시에는 목록·집계용 필드만(`PaymentListRecord`), 개발 서버에서 적중·즉시 만료 확인, `next.config.ts` 변경 없음 ✅
   - See: `docs/tasks/T049-payments-tag-cache.md`
 - [x] T050 T049 단위 테스트 — 케이스: 태그·수명 지정 / 만료 API 호출 / 저장소 오류 전파 (상세: T049 파일). 6개 + `toListRecord` 3개 통과(전체 555개) ✅
-- [ ] T051 목업 → Notion 교체 🔜 다음 — `data.ts` 내부만 교체(목록은 캐시, 상세는 캐시 없음), Route Handler에 Notion 오류 매핑 적용. 목업 파일은 T076에서 제거
+- [x] T051 목업 → Notion 교체 — `data.ts` 내부만 교체(목록은 캐시, 상세는 캐시 없음), Route Handler에 Notion 오류 매핑 적용. 목업 파일은 T076에서 제거. 개발 서버에서 `total` 30건 일치, 틀린 토큰 → 502 확인 ✅
   - See: `docs/tasks/T051-switch-to-notion-source.md`
-- [ ] T052 T051 테스트 갱신 — 케이스: 404·502·503 매핑 / 목록이 캐시 함수 사용 / 상세가 캐시 미사용 / 오류 본문에 원문 없음 (상세: T051 파일)
-- [ ] T053 Playwright MCP 검증 — Notion 샘플로 Phase 2 회귀 시나리오 재실행, 비마스킹 계좌 경고 (상세: T051 파일)
+- [x] T052 T051 테스트 갱신 — 케이스: 404·502·503 매핑 / 목록이 캐시 함수 사용 / 상세가 캐시 미사용 / 오류 본문에 원문 없음 (상세: T051 파일). 목록 6·상세 4·`data.test.ts` 5개 추가, 목업 테스트의 `data.ts` 케이스 2개 이동(전체 568개) ✅
+- [ ] T053 Playwright MCP 검증 🔜 다음 — Notion 샘플로 Phase 2 회귀 시나리오 재실행, 비마스킹 계좌 경고 (상세: T051 파일)
 - [ ] T054 새로고침 API 연결 — 로그인 확인 → `expirePaymentsCache()` → 클라이언트 `["payments"]` 무효화
   - See: `docs/tasks/T054-payments-refresh-api.md`
 - [ ] T055 T054 테스트 — 케이스: 401 / 200 + 만료 호출 / 만료 오류 / `refreshPayments` 호출 순서·실패 시 무효화 미호출 (상세: T054 파일)
 - [ ] T056 Playwright MCP 검증 — Notion에서 제목 수정 → 목록 이전 값 → 새로고침 버튼 → 새 값 (상세: T054 파일)
-- [ ] T057 Phase 3 마무리 — `/check`, `code-reviewer`로 `NEXT_PUBLIC_` 없음·`server-only` 적용·토큰 로그 없음 점검
+- [ ] T057 Phase 3 마무리 — `/check`, `code-reviewer`로 `NEXT_PUBLIC_` 없음·`server-only` 적용·토큰 로그 없음 점검. `phase-3-done` push 직후 Vercel Production에 Notion 변수 2개만 먼저 추가하고 Redeploy(아래 결정 사항 2026-12-17)
 
 **Playwright 회귀 시나리오 (Phase 3 완료 확인)** — Notion 샘플 데이터 기준
 
@@ -604,6 +604,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 ### 결정 사항
 
+- [2026-12-17] **Phase 3 push 직후 Vercel에 Notion 변수 먼저 추가 (사용자 결정)**: T051부터 지급 요청 API가 Notion을 쓰므로, Notion 변수 없이 `phase-3-done`을 push하면 Production 지급 요청 화면이 502가 된다. push 직후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive)만 먼저 추가하고 Redeploy한다(Vercel 환경변수는 새 배포부터 적용). 캐시 전파·배포 간 유지 확인과 스모크는 그대로 T089·T090에서
 - [2026-12-17] **캐시 항목은 목록·집계용 필드만 (T049, 사용자 확정)**: `PaymentListRecord`(= `PaymentRecord`에서 계좌·증빙·메모·반려 사유 제외)를 캐시에 저장해 2MB 상한 안에 약 8,000건까지 담는다. 넘으면 Next가 저장만 건너뛰어(운영은 경고 로그) 매 요청 전체 조회로 동작하며 별도 처리는 하지 않음. `queryPayments`·`summarizePayments`·`toListItem`은 `PaymentListRecord`를 받도록 넓힘(전체 레코드도 그대로 전달 가능)
 - [2026-12-17] **60초 캐시는 stale-while-revalidate (T049, 설치 소스 확인)**: `unstable_cache`의 `revalidate: 60`은 60초가 지난 뒤 첫 요청에 이전 값을 돌려주고 백그라운드에서 다시 조회한다. 그래서 Notion에서 직접 고친 내용은 "60초 경과 후 두 번째 요청"부터 보이며, 요청이 뜸하면 60초보다 늦게 보일 수 있다. 백그라운드 재조회가 실패하면 이전 값을 계속 쓴다. PRD의 수동 새로고침 버튼(T054, `{ expire: 0 }` 만료)으로 즉시 반영 가능하므로 정책은 바꾸지 않음 (`node_modules/next/dist/server/web/spec-extension/unstable-cache.js`)
 

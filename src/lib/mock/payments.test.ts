@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest"
 
 import { getKstMonthRange, getKstWeekRange, isDateInRange, isKstDateString } from "@/lib/date-kst"
 import { createMockPaymentRecords } from "@/lib/mock/payments"
-import { findPaymentRecord, listPaymentRecords } from "@/lib/payments/data"
 import { isMaskedAccount, isOverdue } from "@/lib/payments/rules"
 
 // server-only는 react-server 조건이 없는 Vitest(Node)에서 import 시 오류를 던지므로 빈 모듈로 대체
@@ -116,18 +115,5 @@ describe("createMockPaymentRecords", () => {
     for (const record of records) {
       expect(new Date(record.lastEditedTime).toISOString()).toBe(record.lastEditedTime)
     }
-  })
-})
-
-describe("payments data.ts", () => {
-  it("listPaymentRecords는 30건을 반환한다", async () => {
-    await expect(listPaymentRecords()).resolves.toHaveLength(30)
-  })
-
-  it("findPaymentRecord는 존재 ID면 레코드, 없는 ID면 null", async () => {
-    const [first] = await listPaymentRecords()
-
-    await expect(findPaymentRecord(first?.id ?? "")).resolves.toEqual(first)
-    await expect(findPaymentRecord("없는-ID")).resolves.toBeNull()
   })
 })

@@ -1,3 +1,4 @@
+import { APIErrorCode, APIResponseError } from "@notionhq/client"
 import { NextRequest } from "next/server"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -56,6 +57,21 @@ async function getJson(query = "") {
   return { status: response.status, body: (await response.json()) as PaymentsResponse }
 }
 
+// Notion 오류 대역 (원문 메시지에 토큰·ID가 섞여도 응답 본문에 나오면 안 됨)
+const RAW_MESSAGE = "token ntn_secret_value_123 id 1f2e3d4c-0000-4000-8000-000000000000"
+
+function notionError(code: APIErrorCode, status: number) {
+  return new APIResponseError({
+    code,
+    status,
+    message: RAW_MESSAGE,
+    headers: {},
+    rawBodyText: RAW_MESSAGE,
+    additional_data: undefined,
+    request_id: undefined,
+  })
+}
+
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] })
   vi.setSystemTime(NOW)
@@ -67,6 +83,7 @@ afterAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.spyOn(console, "error").mockImplementation(() => {})
   getSessionMock.mockResolvedValue({ email: "demo@example.com", name: "데모" })
   listPaymentRecordsMock.mockResolvedValue(FIXTURES)
 })
@@ -156,5 +173,26 @@ describe("GET /api/payments 정상 조회", () => {
       expect(item).not.toHaveProperty("memo")
       expect(item).not.toHaveProperty("rejectReason")
     }
+  })
+})
+
+describe("GET /api/payments Notion 오류", () => {
+  it.each([
+    ["429 rate_limited", notionError(APIErrorCode.RateLimited, 429), 503, "요청이 많아 잠시 후 다시 시도해 주세요."],
+    ["401 unauthorized", notionError(APIErrorCode.Unauthorized, 401), 502, "Notion 연결을 확인해 주세요."],
+    ["403 restricted_resource", notionError(APIErrorCode.RestrictedResource, 403), 502, "Notion 연결을 확인해 주세요."],
+    ["404 object_not_found (data source 없음)", notionError(APIErrorCode.ObjectNotFound, 404), 404, "지급 요청을 찾을 수 없습니다."],
+    ["500", notionError(APIErrorCode.InternalServerError, 500), 502, "Notion 조회에 실패했습니다."],
+    ["일반 Error", new Error(RAW_MESSAGE), 502, "Notion 조회에 실패했습니다."],
+  ])("%s → %i", async (_label, error, status, message) => {
+    listPaymentRecordsMock.mockRejectedValue(error)
+
+    const response = await get()
+    const text = await response.text()
+
+    expect(response.status).toBe(status)
+    expect(JSON.parse(text)).toEqual({ message })
+    expect(text).not.toContain("ntn_secret_value_123")
+    expect(text).not.toContain("1f2e3d4c-0000-4000-8000-000000000000")
   })
 })

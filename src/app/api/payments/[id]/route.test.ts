@@ -1,3 +1,4 @@
+import { APIErrorCode, APIResponseError } from "@notionhq/client"
 import { NextRequest } from "next/server"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -50,6 +51,21 @@ async function getJson(id = ID) {
   return { status: response.status, text, body: JSON.parse(text) as PaymentDetail }
 }
 
+// Notion 오류 대역 (원문 메시지에 토큰·ID가 섞여도 응답 본문에 나오면 안 됨)
+const RAW_MESSAGE = "token ntn_secret_value_123 id 1f2e3d4c-0000-4000-8000-000000000000"
+
+function notionError(code: APIErrorCode, status: number) {
+  return new APIResponseError({
+    code,
+    status,
+    message: RAW_MESSAGE,
+    headers: {},
+    rawBodyText: RAW_MESSAGE,
+    additional_data: undefined,
+    request_id: undefined,
+  })
+}
+
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] })
   vi.setSystemTime(NOW)
@@ -61,6 +77,7 @@ afterAll(() => {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.spyOn(console, "error").mockImplementation(() => {})
   getSessionMock.mockResolvedValue({ email: "demo@example.com", name: "데모" })
   findPaymentRecordMock.mockResolvedValue(record())
 })
@@ -196,5 +213,24 @@ describe("GET /api/payments/[id] 연체 (KST 오늘 2026-11-15)", () => {
 
     expect((await getJson()).body.isOverdue).toBe(true)
     vi.setSystemTime(NOW)
+  })
+})
+
+describe("GET /api/payments/[id] Notion 오류", () => {
+  it.each([
+    ["403 restricted_resource", notionError(APIErrorCode.RestrictedResource, 403), 502, "Notion 연결을 확인해 주세요."],
+    ["400 validation_error (잘못된 ID 형식)", notionError(APIErrorCode.ValidationError, 400), 404, "지급 요청을 찾을 수 없습니다."],
+    ["429 rate_limited", notionError(APIErrorCode.RateLimited, 429), 503, "요청이 많아 잠시 후 다시 시도해 주세요."],
+    ["일반 Error", new Error(RAW_MESSAGE), 502, "Notion 조회에 실패했습니다."],
+  ])("%s → %i", async (_label, error, status, message) => {
+    findPaymentRecordMock.mockRejectedValue(error)
+
+    const response = await get()
+    const text = await response.text()
+
+    expect(response.status).toBe(status)
+    expect(JSON.parse(text)).toEqual({ message })
+    expect(text).not.toContain("ntn_secret_value_123")
+    expect(text).not.toContain("1f2e3d4c-0000-4000-8000-000000000000")
   })
 })
