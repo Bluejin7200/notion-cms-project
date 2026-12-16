@@ -579,7 +579,7 @@
       "id": "6e24cda3-2c3e-41dc-ace3-9e2db9a3b8f7",
       "name": "[P2] T029+T030 클라이언트 호출 함수·URL 조건 훅",
       "description": "fetchPayments·paymentsQueryOptions(키 ['payments','list',query]), paymentDetailQueryOptions, refreshPayments(쿼리 무효화만), usePaymentsParams(nuqs, history replace, 키 q·status·overdue·page). F001·F002. 상세: docs/tasks/T029-payments-client-and-url-params.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
@@ -589,7 +589,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:33.945Z",
-      "updatedAt": "2026-11-15T16:47:33.945Z",
+      "updatedAt": "2026-12-16T12:15:06.770Z",
       "relatedFiles": [
         {
           "path": "src/lib/api/payments.ts",
@@ -603,7 +603,9 @@
         }
       ],
       "implementationGuide": "src/lib/api/orders.ts·use-orders-params.ts 패턴 재사용. T030: 검색 파라미터 직렬화/쿼리 키/fetch URL/404 ApiRequestError 전달.",
-      "verificationCriteria": "toPaymentsSearchParams({ q: '', overdue: true, page: 2, pageSize: 10 }) = 'page=2&pageSize=10&overdue=true', payments.test.ts 통과"
+      "verificationCriteria": "toPaymentsSearchParams({ q: '', overdue: true, page: 2, pageSize: 10 }) = 'page=2&pageSize=10&overdue=true', payments.test.ts 통과",
+      "summary": "src/lib/api/payments.ts(paymentsKeys 'payments' 접두, toPaymentsSearchParams — overdue는 true일 때만, fetchPayments·paymentsQueryOptions keepPreviousData, fetchPaymentDetail encodeURIComponent·paymentDetailQueryOptions, refreshPayments는 invalidateQueries(['payments'])만)와 src/hooks/use-payments-params.ts(nuqs q·status·overdue·page, history replace, clearOnDefault 기본 true로 기본값 URL 제거 — createSerializer로 확인) 추가. 완료 기준 예시 'page=2&pageSize=10&overdue=true' 일치. payments.test.ts 22개 통과(전체 404개), ESLint·tsc 통과.",
+      "completedAt": "2026-12-16T12:15:06.769Z"
     },
     {
       "id": "e784766f-8ecb-429b-9075-bb8dd5bdd4fd",

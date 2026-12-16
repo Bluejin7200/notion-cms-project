@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T028 ✅), 다음 작업 T029
+- **현재 진행**: Phase 2 진행 중 (T021~T030 ✅), 다음 작업 T031
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -228,10 +228,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T027 상세 API — 동적 `params` 형태는 T002 결론 적용, 캐시 없음 ✅
   - See: `docs/tasks/T027-payment-detail-api.md`
 - [x] T028 T027 Route Handler 테스트 — 케이스: 401 / 404 / 200 마스킹 계좌·경고 플래그 / 증빙 판정 (상세: T027 파일) ✅ 13개 통과
-- [ ] T029 클라이언트 호출 함수·URL 훅 🔜 다음 — `fetchPayments`·`paymentsQueryOptions`(키 `["payments","list",query]`), `paymentDetailQueryOptions`, `refreshPayments`(이 단계에서는 쿼리 무효화만), `usePaymentsParams`
+- [x] T029 클라이언트 호출 함수·URL 훅 — `fetchPayments`·`paymentsQueryOptions`(키 `["payments","list",query]`), `paymentDetailQueryOptions`, `refreshPayments`(이 단계에서는 쿼리 무효화만), `usePaymentsParams` ✅
   - See: `docs/tasks/T029-payments-client-and-url-params.md`
-- [ ] T030 T029 단위 테스트 — 케이스: 검색 파라미터 직렬화 / 쿼리 키 / fetch URL / 404 `ApiRequestError` 전달 (상세: T029 파일)
-- [ ] T031 목록 페이지 셸·툴바·배지 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화
+- [x] T030 T029 단위 테스트 — 케이스: 검색 파라미터 직렬화 / 쿼리 키 / fetch URL / 404 `ApiRequestError` 전달 (상세: T029 파일) ✅ 22개 통과
+- [ ] T031 목록 페이지 셸·툴바·배지 🔜 다음 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화
   - See: `docs/tasks/T031-payments-toolbar-and-badges.md`
 - [ ] T032 Playwright MCP 검증 — 검색 입력 → URL `q` 반영, 연체만 토글 → `overdue=true`, 새로고침 후 유지, 375px 세로 배치 (상세: T031 파일)
 - [ ] T033 목록 테이블 연결 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정
