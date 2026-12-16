@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { LayoutDashboard, Settings, ShoppingCart } from "lucide-react"
+import { Banknote, LayoutDashboard, Settings } from "lucide-react"
 
 import { env } from "@/lib/env"
 
@@ -25,10 +25,10 @@ export const siteConfig = {
     { title: "예제", href: "/examples" },
     { title: "FAQ", href: "/#faq" },
   ] satisfies NavItem[],
-  // 대시보드 사이드바 메뉴
+  // 대시보드 사이드바 메뉴 (사이드바·커맨드 팔레트·breadcrumb 공용)
   dashboardNav: [
     { title: "대시보드", href: "/dashboard", icon: LayoutDashboard },
-    { title: "주문", href: "/dashboard/orders", icon: ShoppingCart },
+    { title: "지급 요청", href: "/dashboard/payments", icon: Banknote },
     { title: "설정", href: "/dashboard/settings", icon: Settings },
   ] satisfies SidebarNavItem[],
   links: {

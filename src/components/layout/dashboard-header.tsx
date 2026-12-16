@@ -17,17 +17,11 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { siteConfig } from "@/config/site"
+import { buildBreadcrumbs } from "@/lib/breadcrumbs"
 
-// 경로를 breadcrumb 항목으로 변환 (제목은 dashboardNav에서 찾음)
+// 현재 경로를 breadcrumb 항목으로 변환 (제목은 dashboardNav, 상세 ID는 "상세" — src/lib/breadcrumbs.ts)
 function useBreadcrumbs() {
-  const pathname = usePathname()
-  const segments = pathname.split("/").filter(Boolean)
-
-  return segments.map((_, index) => {
-    const href = `/${segments.slice(0, index + 1).join("/")}`
-    const navItem = siteConfig.dashboardNav.find((item) => item.href === href)
-    return { href, title: navItem?.title ?? segments[index] }
-  })
+  return buildBreadcrumbs(usePathname(), siteConfig.dashboardNav)
 }
 
 // 대시보드 상단 바: 사이드바 토글 + breadcrumb + 커맨드 팔레트 + 테마 토글

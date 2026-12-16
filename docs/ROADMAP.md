@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T036 ✅), 다음 작업 T037
+- **현재 진행**: Phase 2 진행 중 (T021~T039 ✅), 다음 작업 T040 (Phase 2 마무리)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -240,11 +240,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T035 상세 페이지 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert ✅
   - See: `docs/tasks/T035-payment-detail-page.md`
 - [x] T036 Playwright MCP 검증 — 증빙 새 탭 링크·"유효하지 않은 링크"·"증빙 없음", 비마스킹 경고, 없는 ID 안내 (상세: T035 파일) ✅ 시나리오 1~10 통과
-- [ ] T037 사이드바 메뉴·breadcrumb 🔜 다음 — "주문" → "지급 요청"(`Banknote`), breadcrumb 계산을 `src/lib/breadcrumbs.ts` 순수 함수로 분리해 ID 세그먼트를 "상세"로
+- [x] T037 사이드바 메뉴·breadcrumb — "주문" → "지급 요청"(`Banknote`), breadcrumb 계산을 `src/lib/breadcrumbs.ts` 순수 함수로 분리해 ID 세그먼트를 "상세"로 ✅
   - See: `docs/tasks/T037-nav-and-breadcrumbs.md`
-- [ ] T038 T037 단위 테스트 — 케이스: 메뉴 경로 / 상세 ID → "상세" / 알 수 없는 세그먼트 / 루트 (상세: T037 파일)
-- [ ] T039 Playwright MCP 검증 — 사이드바·커맨드 팔레트 "지급 요청", 상세 breadcrumb "상세" 클릭 이동 (상세: T037 파일)
-- [ ] T040 Phase 2 마무리 — `/check`, `code-reviewer`(`client.ts`·`site.ts`·`dashboard-header.tsx` 변경 점검)
+- [x] T038 T037 단위 테스트 — 케이스: 메뉴 경로 / 상세 ID → "상세" / 알 수 없는 세그먼트 / 루트 (상세: T037 파일) ✅ 24개 통과
+- [x] T039 Playwright MCP 검증 — 사이드바·커맨드 팔레트 "지급 요청", 상세 breadcrumb "상세" 클릭 이동 (상세: T037 파일) ✅ 시나리오 1~6 통과
+- [ ] T040 Phase 2 마무리 🔜 다음 — `/check`, `code-reviewer`(`client.ts`·`site.ts`·`dashboard-header.tsx` 변경 점검)
 
 **Playwright 회귀 시나리오 (Phase 2 완료 확인)** — 목업 데이터 기준
 
@@ -633,6 +633,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-16] **4xx는 재시도하지 않음 (사용자 결정, T035)**: `src/lib/query-client.ts`의 `shouldRetryQuery`를 앱 전체 쿼리 기본 `retry`로 지정 — `ApiRequestError` 4xx(404·400·401·409 등)는 즉시 오류, 5xx·네트워크 오류만 최대 3번 재시도. 실측: 없는 ID 404는 요청 1번·약 0.2초, 503은 요청 4번·약 7초
 - [2026-12-16] **상세 쿼리만 `staleTime: 0`** (`paymentDetailQueryOptions`): 앱 기본 60초를 덮어써 다시 열 때 캐시를 먼저 보이고 곧바로 재조회 → PRD "상세는 항상 최신", 상태 변경(T058) 시 `lastEditedTime` 충돌 감소
 - [2026-12-16] **T035 "목록으로" 링크는 `/dashboard/payments` 고정**: `router.back()`은 상세로 바로 들어온 경우(링크 공유) 앱 밖으로 나갈 수 있어 쓰지 않음. 이전 검색 조건은 브라우저 뒤로 가기로 유지(T034 시나리오 8 확인)
+
+- [2026-12-16] **T037 사이드바 활성 메뉴는 "가장 긴 일치 하나"** (`findActiveNavHref`, `src/lib/breadcrumbs.ts`): 기존 `pathname === href`로는 상세(`/dashboard/payments/<id>`)에서 활성 메뉴가 없었음. 단순 접두사 비교는 `/dashboard`가 항상 함께 켜져서, 일치하는 메뉴 중 가장 긴 href 하나만 활성. 메뉴에 없는 `/dashboard/*`(예: 제거 전 `/dashboard/orders`)는 "대시보드"가 활성
+- [2026-12-16] **(기존 동작, 미수정) 모바일 사이드바 시트가 메뉴 클릭 후 닫히지 않음**: `app-sidebar.tsx`에 `setOpenMobile(false)` 처리가 처음부터 없음 → 페이지는 이동하지만 시트가 화면을 가린 채 남음. T037 범위 밖이라 보고만 함, 처리 여부는 사용자 판단
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
