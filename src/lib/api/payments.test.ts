@@ -148,6 +148,8 @@ describe("paymentDetailQueryOptions", () => {
     const options = paymentDetailQueryOptions("abc")
 
     expect(options.queryKey).toEqual(["payments", "detail", "abc"])
+    // 상세는 항상 최신 조회: 앱 기본 staleTime(60초)을 덮어씀
+    expect(options.staleTime).toBe(0)
 
     await expect(new QueryClient().fetchQuery(options)).resolves.toEqual({ id: "abc" })
     expect(calledUrl()).toBe("/api/payments/abc")
