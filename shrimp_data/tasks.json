@@ -517,7 +517,7 @@
       "id": "add04896-1b5d-401c-914c-2f3ba18a203c",
       "name": "[P2] T025+T026 목록 API GET /api/payments",
       "description": "getSession() 401 → paymentsQuerySchema.safeParse 400 → queryPayments → toListItem. F001·F007. 상세: docs/tasks/T025-payments-list-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e8a1298d-cd6a-42e8-9fb7-138e796e3069"
@@ -530,7 +530,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:33.945Z",
-      "updatedAt": "2026-11-15T16:47:33.945Z",
+      "updatedAt": "2026-12-16T02:06:59.000Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/route.ts",
@@ -544,7 +544,9 @@
         }
       ],
       "implementationGuide": "src/app/api/orders/route.ts 패턴 재사용(수정 금지). data.ts만 사용, 목업 직접 import 금지. T026: get-session vi.mock, 401/400/200 형태/계좌 키 부재/overdue=true 필터.",
-      "verificationCriteria": "?status=approved 시 승인 건만 { items, total, page, pageSize }, 미인증 401, route.test.ts 통과"
+      "verificationCriteria": "?status=approved 시 승인 건만 { items, total, page, pageSize }, 미인증 401, route.test.ts 통과",
+      "completedAt": "2026-12-16T02:06:59.000Z",
+      "summary": "GET /api/payments(세션 401·쿼리 검증 400·queryPayments) 추가. route.test.ts 16개 통과(전체 369개), dev 서버로 완료 기준 확인"
     },
     {
       "id": "2842fd9e-cdc3-498d-a106-7e11c5307de7",

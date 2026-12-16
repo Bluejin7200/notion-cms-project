@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T024 ✅), 다음 작업 T025
+- **현재 진행**: Phase 2 진행 중 (T021~T026 ✅), 다음 작업 T027
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -222,10 +222,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T023 개발용 목업 데이터 소스 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체) ✅
   - See: `docs/tasks/T023-mock-payments-data-source.md`
 - [x] T024 T023 단위 테스트 — 케이스: 30건 / 상태별·연체·빈 예정일·비마스킹 계좌·`javascript:` 증빙 포함 / 같은 `today`면 같은 결과 / 없는 ID null (상세: T023 파일) ✅ 22개 통과
-- [ ] T025 목록 API 🔜 다음 — `getSession()` 401 → `paymentsQuerySchema.safeParse` 400 → `queryPayments` → `toListItem`. `proxy.ts` matcher에 `/api` 없음 → Route Handler 자체 인증 필수
+- [x] T025 목록 API — `getSession()` 401 → `paymentsQuerySchema.safeParse` 400 → `queryPayments` → `toListItem`. `proxy.ts` matcher에 `/api` 없음 → Route Handler 자체 인증 필수 ✅
   - See: `docs/tasks/T025-payments-list-api.md`
-- [ ] T026 T025 Route Handler 테스트 — 케이스: 401 / 400 / 200 형태 / 계좌 키 부재 / `overdue=true` 필터 (상세: T025 파일)
-- [ ] T027 상세 API — 동적 `params` 형태는 T002 결론 적용, 캐시 없음
+- [x] T026 T025 Route Handler 테스트 — 케이스: 401 / 400 / 200 형태 / 계좌 키 부재 / `overdue=true` 필터 (상세: T025 파일) ✅ 16개 통과
+- [ ] T027 상세 API 🔜 다음 — 동적 `params` 형태는 T002 결론 적용, 캐시 없음
   - See: `docs/tasks/T027-payment-detail-api.md`
 - [ ] T028 T027 Route Handler 테스트 — 케이스: 401 / 404 / 200 마스킹 계좌·경고 플래그 / 증빙 판정 (상세: T027 파일)
 - [ ] T029 클라이언트 호출 함수·URL 훅 — `fetchPayments`·`paymentsQueryOptions`(키 `["payments","list",query]`), `paymentDetailQueryOptions`, `refreshPayments`(이 단계에서는 쿼리 무효화만), `usePaymentsParams`
