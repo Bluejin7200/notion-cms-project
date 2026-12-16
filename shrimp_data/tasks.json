@@ -552,7 +552,7 @@
       "id": "2842fd9e-cdc3-498d-a106-7e11c5307de7",
       "name": "[P2] T027+T028 상세 API GET /api/payments/[id]",
       "description": "401 → findPaymentRecord → 없으면 404 '지급 요청을 찾을 수 없습니다.' → toDetail(마스킹 계좌). 캐시 없음. F002·F008. 상세: docs/tasks/T027-payment-detail-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e8a1298d-cd6a-42e8-9fb7-138e796e3069"
@@ -562,7 +562,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:33.945Z",
-      "updatedAt": "2026-11-15T16:47:33.945Z",
+      "updatedAt": "2026-12-16T12:07:08.314Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/[id]/route.ts",
@@ -571,7 +571,9 @@
         }
       ],
       "implementationGuide": "동적 params 형태는 T002 결론(진행 메모) 적용. T028: 401/404/200 마스킹 계좌·경고 플래그/증빙 판정.",
-      "verificationCriteria": "존재 ID 200 + 마스킹 계좌, 없는 ID 404, [id]/route.test.ts 통과"
+      "verificationCriteria": "존재 ID 200 + 마스킹 계좌, 없는 ID 404, [id]/route.test.ts 통과",
+      "summary": "GET /api/payments/[id] 추가: 세션 없으면 401, await params, findPaymentRecord null이면 404 '지급 요청을 찾을 수 없습니다.', toDetail(KST 오늘)로 마스킹 계좌·경고·증빙 판정·연체 반환, 캐시 없음. [id]/route.test.ts 13개 통과(전체 382개), dev 서버 확인 결과 30건 모두 200, 비마스킹 1건 (가려짐), 없는 ID 404. ESLint·tsc 통과.",
+      "completedAt": "2026-12-16T12:07:08.313Z"
     },
     {
       "id": "6e24cda3-2c3e-41dc-ace3-9e2db9a3b8f7",
