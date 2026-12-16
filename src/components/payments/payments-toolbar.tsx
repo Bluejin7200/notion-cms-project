@@ -19,6 +19,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { usePaymentsParams } from "@/hooks/use-payments-params"
 import { refreshPayments } from "@/lib/api/payments"
+import { PAYMENTS_QUERY_MAX_LENGTH } from "@/lib/validations/payments-query"
 import { PAYMENT_STATUS_LABELS, PAYMENT_STATUSES, type PaymentStatus } from "@/lib/payments/types"
 import { cn } from "@/lib/utils"
 
@@ -76,6 +77,7 @@ export function PaymentsToolbar() {
           type="search"
           placeholder="제목·수령처·요청자 검색"
           aria-label="지급 요청 검색"
+          maxLength={PAYMENTS_QUERY_MAX_LENGTH}
           value={search}
           onChange={(event) => {
             setSearch(event.target.value)

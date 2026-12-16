@@ -21,6 +21,11 @@ export function isApiRequestError(error: unknown): error is ApiRequestError {
   return error instanceof ApiRequestError
 }
 
+/** 세션 만료·미인증(401) 오류인지 판별 → 재시도 대신 로그인 안내에 사용 */
+export function isUnauthorizedError(error: unknown): boolean {
+  return isApiRequestError(error) && error.status === 401
+}
+
 // 클라이언트용 fetch 래퍼: JSON 요청/응답 처리, 실패 시 서버 메시지와 상태 코드로 ApiRequestError 발생
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {

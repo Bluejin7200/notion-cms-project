@@ -5,13 +5,14 @@ import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowLeft, ExternalLink, ShieldAlert, TriangleAlert } from "lucide-react"
 
+import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { isApiRequestError } from "@/lib/api/client"
+import { isApiRequestError, isUnauthorizedError } from "@/lib/api/client"
 import { paymentDetailQueryOptions } from "@/lib/api/payments"
 import { formatCurrency, formatIsoDate } from "@/lib/format"
 import type { EvidenceLink, PaymentDetail as PaymentDetailData } from "@/lib/payments/types"
@@ -152,6 +153,8 @@ export function PaymentDetail({ id }: { id: string }) {
   )
 
   if (isError) {
+    // 401은 다시 시도해도 같은 결과 → 로그인 안내 (로그인 후 이 상세로 복귀)
+    if (isUnauthorizedError(error)) return <SessionExpiredAlert />
     const notFound = isApiRequestError(error) && error.status === 404
     return (
       <div className="flex flex-col gap-4">

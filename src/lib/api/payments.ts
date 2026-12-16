@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/reac
 
 import { apiFetch } from "@/lib/api/client"
 import type { PaymentDetail, PaymentsResponse } from "@/lib/payments/types"
-import type { PaymentsQuery } from "@/lib/validations/payments-query"
+import { PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
 
 // 지급 요청 API 호출과 TanStack Query 설정 (클라이언트 공용)
 // 모든 쿼리 키는 "payments" 접두 → 상태 변경·새로고침 시 한 번에 무효화
@@ -25,6 +25,19 @@ export function toPaymentsSearchParams({ q, status, overdue, page, pageSize }: P
   if (status) params.set("status", status)
   if (overdue) params.set("overdue", "true")
   return params.toString()
+}
+
+/**
+ * URL에서 읽은 검색어·페이지를 API 검증 범위로 보정한다.
+ * 손으로 고친 주소(`?page=0`, 너무 긴 `q`)가 400 오류 화면에 갇히지 않게 하기 위함
+ * - page: 1 미만·정수 아님 → 1 (마지막 페이지 초과는 응답 건수를 알아야 해서 테이블에서 보정)
+ * - q: 최대 길이까지 자름 (서버는 trim 후 길이를 검사하므로 자른 값은 항상 통과)
+ */
+export function normalizePaymentsParams({ q, page }: { q: string; page: number }) {
+  return {
+    q: q.slice(0, PAYMENTS_QUERY_MAX_LENGTH),
+    page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
+  }
 }
 
 export function fetchPayments(query: PaymentsQuery) {

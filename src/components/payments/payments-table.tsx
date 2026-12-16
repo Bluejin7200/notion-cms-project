@@ -7,6 +7,7 @@ import { FileSearch, TriangleAlert } from "lucide-react"
 
 import { DataPagination } from "@/components/common/data-pagination"
 import { EmptyState } from "@/components/common/empty-state"
+import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -21,7 +22,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { usePaymentsParams } from "@/hooks/use-payments-params"
-import { paymentsQueryOptions } from "@/lib/api/payments"
+import { isUnauthorizedError } from "@/lib/api/client"
+import { normalizePaymentsParams, paymentsQueryOptions } from "@/lib/api/payments"
 import { formatCurrency, formatIsoDate } from "@/lib/format"
 import { PAYMENTS_PAGE_SIZE } from "@/lib/payments/types"
 import { cn } from "@/lib/utils"
@@ -35,7 +37,10 @@ const CATEGORY_CELL_CLASS = "hidden md:table-cell"
 // 지급 요청 목록: URL 조건 → TanStack Query 조회 → 테이블/로딩/빈 상태/오류 표시
 // 계좌는 목록 응답에 없고 화면에도 표시하지 않음 (F008)
 export function PaymentsTable() {
-  const [{ q, status, overdue, page }, setParams] = usePaymentsParams()
+  const [params, setParams] = usePaymentsParams()
+  const { status, overdue } = params
+  // 범위 밖 URL 값은 보정한 값으로 조회 (URL 자체는 아래 effect에서 고침)
+  const { q, page } = normalizePaymentsParams(params)
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery(
     paymentsQueryOptions({
       q,
@@ -49,12 +54,21 @@ export function PaymentsTable() {
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0
   const hasFilters = q !== "" || status !== null || overdue
 
+  // URL의 page·q가 API 검증 범위 밖이면 보정한 값으로 URL을 고친다 (page 1은 URL에서 제거)
+  useEffect(() => {
+    if (params.page !== page || params.q !== q) {
+      void setParams({ q: q || null, page: page === 1 ? null : page })
+    }
+  }, [params.page, params.q, page, q, setParams])
+
   // URL의 페이지 번호가 범위를 벗어나면(예: 다른 곳에서 처리돼 건수 감소, 잘못된 링크) 마지막 페이지로 보정
   useEffect(() => {
     if (totalPages > 0 && page > totalPages) void setParams({ page: totalPages })
   }, [page, totalPages, setParams])
 
   if (isError) {
+    // 401은 다시 시도해도 같은 결과(4xx는 자동 재시도도 안 함) → 로그인 안내
+    if (isUnauthorizedError(error)) return <SessionExpiredAlert />
     return (
       <Alert variant="destructive">
         <TriangleAlert />
