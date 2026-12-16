@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T046 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T047
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T048 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T049
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -305,10 +305,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T045 Notion 오류 매핑 — `APIResponseError` 코드 → `{ status, message }`. `toNotionHttpError`·`notionErrorResponse`, 도메인 오류 확장 포인트 `HttpMappedError`(T058이 상속), 로그는 코드·상태만 ✅
   - See: `docs/tasks/T045-notion-error-mapping.md`
 - [x] T046 T045 단위 테스트 — 케이스: 401·403·404·400·409·429·5xx·타임아웃·일반 Error (상세: T045 파일). 29개 통과(전체 526개) ✅
-- [ ] T047 저장소 🔜 다음 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`
+- [x] T047 저장소 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`. 재시도는 SDK 자동 재시도만(직접 백오프 없음), 실제 샘플 30건 조회 확인 ✅
   - See: `docs/tasks/T047-notion-payments-repository.md`
-- [ ] T048 T047 단위 테스트 — 케이스: SDK 모킹 3회 커서 / `has_more` 종료 / 상한 / 429 재시도·상한 / 오류 전파 / 단건 null (상세: T047 파일)
-- [ ] T049 60초 태그 캐시 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유
+- [x] T048 T047 단위 테스트 — 케이스: SDK 모킹 3회 커서 / `has_more` 종료 / 상한 / 429 재시도·상한 / 오류 전파 / 단건 null (상세: T047 파일). 20개 통과(전체 546개) ✅
+- [ ] T049 60초 태그 캐시 🔜 다음 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유
   - See: `docs/tasks/T049-payments-tag-cache.md`
 - [ ] T050 T049 단위 테스트 — 케이스: 태그·수명 지정 / 만료 API 호출 / 저장소 오류 전파 (상세: T049 파일)
 - [ ] T051 목업 → Notion 교체 — `data.ts` 내부만 교체(목록은 캐시, 상세는 캐시 없음), Route Handler에 Notion 오류 매핑 적용. 목업 파일은 T076에서 제거
@@ -592,7 +592,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 비용 참고: 10,000건 전체 조회는 요청 100회 → 3 req/s 기준 최소 약 33초. 60초 캐시가 빗나가면 이 지연이 생김. PRD 전제 "수천 건 이하"에서는 수 초 수준
   - PRD·로드맵 정책과 충돌하는 점 없음. `@notionhq/client` 표기를 `^5.31` → `^5.35`로 갱신
 - **T014 (마스킹 형식)**: 확정(2026-12-14) — `<은행명> ***-<숫자 4자리>` (예: `국민 ***-1234`), 판별 실패 시 가림이 기본
-- **T047 (10,000건 상한 초과 정책)**: 미확정 — 기본 가정 상한까지 반환 + 서버 경고 로그
+- ✅ **T047 (10,000건 상한 초과 정책)**: 확정(2026-12-17, 사용자) — 기본안대로 상한까지 반환 + 서버 경고 로그(`request_status.type === "incomplete"` 또는 직접 반복 상한 도달 시). 캐시 항목 2MB 상한 대응은 T049에서 확정
 - ✅ **T060 (상태 변경 메서드)**: `POST /api/payments/[id]/status` 유지 — T002에서 PATCH를 택할 문서 근거 없음
 - **T012 (`@date-fns/tz` 도입)**: 미정 — `Intl`만으로 충분하면 도입하지 않음
 - ✅ **T001 (`npm audit --omit=dev` 3건)** [2026-12-12]: 모두 해결, `npm audit` 0건. `npm audit fix --force`는 쓰지 않음

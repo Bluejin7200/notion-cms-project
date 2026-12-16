@@ -882,7 +882,7 @@
       "name": "[P3] T047+T048 Notion 전체·단건 조회 저장소",
       "description": "queryAllPaymentRecords(): dataSources.query 100건 커서 반복(직접 반복문), request_status.type === 'incomplete'면 10,000건 상한 초과 → 경고 로그. 재시도는 SDK 자동 재시도 설정만(직접 백오프 구현 안 함). getPaymentRecord(id)는 isFullPage로 확인. F001·F002·F009. 상세: docs/tasks/T047-notion-payments-repository.md",
       "notes": "[확인 필요] 10,000건 초과 정책(기본: 상한까지 반환+경고 로그)은 착수 시 사용자 확인.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "83a8baaa-d62c-4af7-82c0-34d62f1c429b"
@@ -892,7 +892,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-12-12T13:58:43.797Z",
+      "updatedAt": "2026-12-16T17:34:18.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/notion/payments-repository.ts",
@@ -901,7 +901,9 @@
         }
       ],
       "implementationGuide": "순차 요청·백오프(T003 결론). Notion or 필터 사용 금지. T048: SDK 모킹 3회 커서/has_more 종료/상한/429 재시도·상한/오류 전파/단건 null.",
-      "verificationCriteria": "모킹 250건에서 커서 3회 후 250건 반환, payments-repository.test.ts 통과"
+      "verificationCriteria": "모킹 250건에서 커서 3회 후 250건 반환, payments-repository.test.ts 통과",
+      "completedAt": "2026-12-16T17:34:18.000Z",
+      "summary": "src/lib/notion/payments-repository.ts(server-only): queryAllPaymentRecords(100건 순차 커서 반복, isFullPage만 변환, request_status incomplete 또는 상한 도달 시 10,000건까지 반환+경고 1회 — 사용자 확정 기본안), getPaymentRecord(object_not_found·부분 응답 null, 그 외 전파). 재시도는 SDK 자동 재시도만. T048 테스트 20개(전체 546) 통과, lint·tsc 통과. 실제 샘플 30건 조회·단건·없는 ID null 확인."
     },
     {
       "id": "6be933aa-0925-41d5-8dec-a2518068d618",
