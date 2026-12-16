@@ -1,0 +1,184 @@
+import { keepPreviousData, QueryClient } from "@tanstack/react-query"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { ApiRequestError } from "@/lib/api/client"
+import {
+  fetchPaymentDetail,
+  fetchPayments,
+  paymentDetailQueryOptions,
+  paymentsKeys,
+  paymentsQueryOptions,
+  refreshPayments,
+  toPaymentsSearchParams,
+} from "@/lib/api/payments"
+import type { PaymentsQuery } from "@/lib/validations/payments-query"
+
+const fetchMock = vi.fn<typeof fetch>()
+
+// JSON 응답 스텁
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  })
+}
+
+// 마지막 fetch 호출의 URL
+function calledUrl() {
+  return String(fetchMock.mock.calls.at(-1)?.[0])
+}
+
+const BASE: PaymentsQuery = { q: "", overdue: false, page: 1, pageSize: 10 }
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal("fetch", fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe("toPaymentsSearchParams", () => {
+  it.each<[string, PaymentsQuery, string]>([
+    ["기본값만", BASE, "page=1&pageSize=10"],
+    ["완료 기준 예시", { q: "", overdue: true, page: 2, pageSize: 10 }, "page=2&pageSize=10&overdue=true"],
+    ["q 한글·공백 인코딩", { ...BASE, q: "한빛 출판" }, "page=1&pageSize=10&q=%ED%95%9C%EB%B9%9B+%EC%B6%9C%ED%8C%90"],
+    ["q 특수문자 인코딩", { ...BASE, q: "a&b=c" }, "page=1&pageSize=10&q=a%26b%3Dc"],
+    ["status 포함", { ...BASE, status: "approved" }, "page=1&pageSize=10&status=approved"],
+    ["overdue false는 생략", { ...BASE, overdue: false }, "page=1&pageSize=10"],
+    [
+      "전체 조합",
+      { q: "acme", status: "requested", overdue: true, page: 3, pageSize: 20 },
+      "page=3&pageSize=20&q=acme&status=requested&overdue=true",
+    ],
+  ])("%s", (_, query, expected) => {
+    expect(toPaymentsSearchParams(query)).toBe(expected)
+  })
+
+  it("결과를 URLSearchParams로 다시 읽으면 overdue=false가 없다", () => {
+    const params = new URLSearchParams(toPaymentsSearchParams(BASE))
+
+    expect(params.has("overdue")).toBe(false)
+    expect(params.has("q")).toBe(false)
+    expect(params.has("status")).toBe(false)
+  })
+})
+
+describe("paymentsKeys", () => {
+  it("all은 ['payments']", () => {
+    expect(paymentsKeys.all).toEqual(["payments"])
+  })
+
+  it.each([
+    ["list", paymentsKeys.list(BASE), ["payments", "list", BASE]],
+    ["detail", paymentsKeys.detail("abc"), ["payments", "detail", "abc"]],
+    ["summary", paymentsKeys.summary, ["payments", "summary"]],
+  ])("%s 키는 paymentsKeys.all 접두를 가진다", (_, key, expected) => {
+    expect(key).toEqual(expected)
+    expect(key.slice(0, paymentsKeys.all.length)).toEqual(paymentsKeys.all)
+  })
+
+  it("조건이 다르면 list 키도 다르다", () => {
+    expect(paymentsKeys.list(BASE)).not.toEqual(paymentsKeys.list({ ...BASE, page: 2 }))
+  })
+})
+
+describe("fetchPayments", () => {
+  it("직렬화한 조건으로 /api/payments를 호출하고 본문을 반환한다", async () => {
+    const body = { items: [], total: 0, page: 2, pageSize: 10 }
+    fetchMock.mockResolvedValue(jsonResponse(body))
+
+    await expect(fetchPayments({ ...BASE, overdue: true, page: 2 })).resolves.toEqual(body)
+    expect(calledUrl()).toBe("/api/payments?page=2&pageSize=10&overdue=true")
+  })
+
+  it("400 응답은 서버 메시지와 상태를 담은 ApiRequestError", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: "페이지는 1 이상이어야 합니다." }, 400))
+
+    const error = await fetchPayments(BASE).catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({ status: 400, message: "페이지는 1 이상이어야 합니다." })
+  })
+})
+
+describe("paymentsQueryOptions", () => {
+  it("list 키·keepPreviousData를 쓰고 queryFn이 목록을 조회한다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ items: [], total: 0, page: 1, pageSize: 10 }))
+    const options = paymentsQueryOptions(BASE)
+
+    expect(options.queryKey).toEqual(["payments", "list", BASE])
+    expect(options.placeholderData).toBe(keepPreviousData)
+
+    await new QueryClient().fetchQuery(options)
+    expect(calledUrl()).toBe("/api/payments?page=1&pageSize=10")
+  })
+})
+
+describe("fetchPaymentDetail", () => {
+  it("ID를 경로에 넣어 상세를 호출한다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ id: "abc" }))
+
+    await expect(fetchPaymentDetail("abc")).resolves.toEqual({ id: "abc" })
+    expect(calledUrl()).toBe("/api/payments/abc")
+  })
+
+  it("특수문자 ID는 인코딩해 다른 경로로 새지 않는다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}))
+
+    await fetchPaymentDetail("a/b?c=1#d 한")
+
+    expect(calledUrl()).toBe("/api/payments/a%2Fb%3Fc%3D1%23d%20%ED%95%9C")
+  })
+
+  it("404 응답은 status 404인 ApiRequestError", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: "지급 요청을 찾을 수 없습니다." }, 404))
+
+    const error = await fetchPaymentDetail("missing").catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({ status: 404, message: "지급 요청을 찾을 수 없습니다." })
+  })
+})
+
+describe("paymentDetailQueryOptions", () => {
+  it("detail 키를 쓰고 queryFn이 상세를 조회한다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ id: "abc" }))
+    const options = paymentDetailQueryOptions("abc")
+
+    expect(options.queryKey).toEqual(["payments", "detail", "abc"])
+
+    await expect(new QueryClient().fetchQuery(options)).resolves.toEqual({ id: "abc" })
+    expect(calledUrl()).toBe("/api/payments/abc")
+  })
+})
+
+describe("refreshPayments", () => {
+  it("invalidateQueries를 ['payments'] 키로 호출한다", async () => {
+    const queryClient = new QueryClient()
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+
+    await refreshPayments(queryClient)
+
+    expect(invalidate).toHaveBeenCalledTimes(1)
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["payments"] })
+  })
+
+  it("목록·상세·요약 쿼리는 무효화하고 다른 접두 쿼리는 그대로 둔다", async () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(paymentsKeys.list(BASE), { items: [] })
+    queryClient.setQueryData(paymentsKeys.detail("abc"), { id: "abc" })
+    queryClient.setQueryData(paymentsKeys.summary, {})
+    queryClient.setQueryData(["orders", {}], {})
+
+    await refreshPayments(queryClient)
+
+    const isInvalidated = (key: readonly unknown[]) =>
+      queryClient.getQueryState(key)?.isInvalidated
+    expect(isInvalidated(paymentsKeys.list(BASE))).toBe(true)
+    expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(true)
+    expect(isInvalidated(paymentsKeys.summary)).toBe(true)
+    expect(isInvalidated(["orders", {}])).toBe(false)
+  })
+})
