@@ -684,7 +684,7 @@
       "id": "f3d985e3-4f77-498d-95eb-d12639ecbade",
       "name": "[P2] T035+T036 상세 페이지(읽기 전용)",
       "description": "/dashboard/payments/[id]: paymentDetailQueryOptions로 클라이언트 조회, 9개 표시 항목+상태·연체 배지, 증빙 3분기, 마스킹 경고 Alert, 없는 ID는 상세 안 Alert+목록으로 돌아가기. F002·F007·F008·F011. 상세: docs/tasks/T035-payment-detail-page.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "2842fd9e-cdc3-498d-a106-7e11c5307de7"
@@ -697,7 +697,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:50.919Z",
-      "updatedAt": "2026-11-15T16:47:50.919Z",
+      "updatedAt": "2026-12-16T12:37:46.052Z",
       "relatedFiles": [
         {
           "path": "src/app/dashboard/payments/[id]/page.tsx",
@@ -711,7 +711,9 @@
         }
       ],
       "implementationGuide": "동적 params는 T002 결론 적용. T036 Playwright: 시나리오 1~10(증빙 새 탭·유효하지 않은 링크·증빙 없음, 비마스킹 경고, 없는 ID).",
-      "verificationCriteria": "9개 항목·배지 표시, 없는 ID Alert, 시나리오 1~10 통과, 콘솔 오류 0건"
+      "verificationCriteria": "9개 항목·배지 표시, 없는 ID Alert, 시나리오 1~10 통과, 콘솔 오류 0건",
+      "summary": "/dashboard/payments/[id] 페이지와 PaymentDetail(클라이언트 조회, 9개 항목+상태·연체 배지, 증빙 3분기, 마스킹 경고 Alert, 404는 상세 안 안내+목록으로 돌아가기, 그 외 오류는 다시 시도) 추가. 사용자 결정으로 query-client에 shouldRetryQuery(4xx 즉시 오류, 5xx만 3회 재시도) + 테스트 13개, 상세 쿼리 staleTime 0. T036 Playwright 시나리오 1~10 통과(404 요청 1번·0.2초, 503 재시도 후 회복, 375px 1열·1280px 2열), 콘솔 경고 0건·오류는 의도한 404/503만. 전체 테스트 423개 통과. 남은 이슈: breadcrumb ID 표기는 T037.",
+      "completedAt": "2026-12-16T12:37:46.051Z"
     },
     {
       "id": "4e11940f-8c20-4875-95e5-cc1121ced0d1",

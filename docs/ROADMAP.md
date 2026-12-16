@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T034 ✅), 다음 작업 T035
+- **현재 진행**: Phase 2 진행 중 (T021~T036 ✅), 다음 작업 T037
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -237,10 +237,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T033 목록 테이블 연결 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정 ✅
   - See: `docs/tasks/T033-payments-table.md`
 - [x] T034 Playwright MCP 검증 — 필터별 행 수, 빈 결과 안내, 페이지 이동, 행 클릭 → 상세 URL (상세: T033 파일) ✅ 시나리오 1~10 통과
-- [ ] T035 상세 페이지 🔜 다음 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert
+- [x] T035 상세 페이지 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert ✅
   - See: `docs/tasks/T035-payment-detail-page.md`
-- [ ] T036 Playwright MCP 검증 — 증빙 새 탭 링크·"유효하지 않은 링크"·"증빙 없음", 비마스킹 경고, 없는 ID 안내 (상세: T035 파일)
-- [ ] T037 사이드바 메뉴·breadcrumb — "주문" → "지급 요청"(`Banknote`), breadcrumb 계산을 `src/lib/breadcrumbs.ts` 순수 함수로 분리해 ID 세그먼트를 "상세"로
+- [x] T036 Playwright MCP 검증 — 증빙 새 탭 링크·"유효하지 않은 링크"·"증빙 없음", 비마스킹 경고, 없는 ID 안내 (상세: T035 파일) ✅ 시나리오 1~10 통과
+- [ ] T037 사이드바 메뉴·breadcrumb 🔜 다음 — "주문" → "지급 요청"(`Banknote`), breadcrumb 계산을 `src/lib/breadcrumbs.ts` 순수 함수로 분리해 ID 세그먼트를 "상세"로
   - See: `docs/tasks/T037-nav-and-breadcrumbs.md`
 - [ ] T038 T037 단위 테스트 — 케이스: 메뉴 경로 / 상세 ID → "상세" / 알 수 없는 세그먼트 / 루트 (상세: T037 파일)
 - [ ] T039 Playwright MCP 검증 — 사이드바·커맨드 팔레트 "지급 요청", 상세 breadcrumb "상세" 클릭 이동 (상세: T037 파일)
@@ -628,7 +628,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-16] **T031 툴바 검색창 외부 URL 동기화**: 주문 툴바는 URL `q`가 링크 이동 등으로 바뀌어도 입력값이 남음 → 지급 요청 툴바는 렌더 중 상태 조정으로 `q`가 입력값(trim)과 다를 때만 맞춤 (대시보드 카드 링크 T073 대비)
 
 - [2026-12-16] **T033 날짜만 있는 값은 `formatIsoDate`로 표시**: 기존 `formatDate`는 `new Date("YYYY-MM-DD")`(UTC 자정)를 거쳐 UTC보다 늦은 시간대 브라우저에서 하루 전으로 보임 → `src/lib/format.ts`에 문자열만 바꾸는 `formatIsoDate` 추가(테스트 6개). 지급 예정일·처리일 표시(T035 상세 포함)는 이 함수 사용
-- [2026-12-16] **T033 확인: TanStack Query 기본 재시도 3회** (`src/lib/query-client.ts`에 `retry` 설정 없음) → 오류 응답 시 첫 요청 + 재시도 3회(약 7초) 뒤 오류 화면. **T035 상세는 404(없는 ID)에도 같은 지연이 생기므로 `retry`에서 4xx는 재시도하지 않게 할지 착수 시 결정**
+- [2026-12-16] **T033 확인: TanStack Query 기본 재시도 3회** (`src/lib/query-client.ts`에 `retry` 설정 없음) → 오류 응답 시 첫 요청 + 재시도 3회(약 7초) 뒤 오류 화면. → T035에서 결정·적용 (아래)
+
+- [2026-12-16] **4xx는 재시도하지 않음 (사용자 결정, T035)**: `src/lib/query-client.ts`의 `shouldRetryQuery`를 앱 전체 쿼리 기본 `retry`로 지정 — `ApiRequestError` 4xx(404·400·401·409 등)는 즉시 오류, 5xx·네트워크 오류만 최대 3번 재시도. 실측: 없는 ID 404는 요청 1번·약 0.2초, 503은 요청 4번·약 7초
+- [2026-12-16] **상세 쿼리만 `staleTime: 0`** (`paymentDetailQueryOptions`): 앱 기본 60초를 덮어써 다시 열 때 캐시를 먼저 보이고 곧바로 재조회 → PRD "상세는 항상 최신", 상태 변경(T058) 시 `lastEditedTime` 충돌 감소
+- [2026-12-16] **T035 "목록으로" 링크는 `/dashboard/payments` 고정**: `router.back()`은 상세로 바로 들어온 경우(링크 공유) 앱 밖으로 나갈 수 있어 쓰지 않음. 이전 검색 조건은 브라우저 뒤로 가기로 유지(T034 시나리오 8 확인)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

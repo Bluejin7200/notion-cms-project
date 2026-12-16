@@ -48,6 +48,9 @@ export function paymentDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: paymentsKeys.detail(id),
     queryFn: () => fetchPaymentDetail(id),
+    // 상세는 항상 최신 조회 (PRD 캐시·반영 정책). 앱 기본 staleTime 60초를 덮어써
+    // 다시 열 때 캐시를 먼저 보여주고 곧바로 재조회 → 상태 변경 시 lastEditedTime 충돌 감소
+    staleTime: 0,
   })
 }
 
