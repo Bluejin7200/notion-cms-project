@@ -757,16 +757,18 @@
       "id": "c52574a4-7cd9-4657-96bc-04e4656883ba",
       "name": "[P2] T040 Phase 2 마무리",
       "description": "/check, code-reviewer(client.ts·site.ts·dashboard-header.tsx 변경), ROADMAP Phase 2 회귀 시나리오 1~10(목업 기준) 통과 후 Phase 2 ✅.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "4e11940f-8c20-4875-95e5-cc1121ced0d1"
         }
       ],
       "createdAt": "2026-11-15T16:47:50.919Z",
-      "updatedAt": "2026-11-15T16:47:50.919Z",
+      "updatedAt": "2026-12-16T13:25:00.000Z",
       "implementationGuide": "npm run dev 후 Playwright MCP로 회귀 표 순서대로 실행.",
-      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~10 통과, 하이드레이션 경고 0건"
+      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~10 통과, 하이드레이션 경고 0건",
+      "completedAt": "2026-12-16T13:25:00.000Z",
+      "summary": "/check 통과(lint·tsc·테스트 461개, 규칙 위반 0건), code-reviewer 반드시 수정 0건. 권장 3건 중 401 세션 만료 로그인 안내(SessionExpiredAlert·buildLoginHref·isUnauthorizedError)와 URL page·q 보정(normalizePaymentsParams)은 사용자 결정으로 반영·테스트 14개 추가, 대시보드 주문 바로가기는 T073·T076에서 정리. Playwright 회귀 1~10 통과(하이드레이션 경고 0건). Phase 2 ✅."
     },
     {
       "id": "566ca252-60ee-4a88-814a-734be0227607",

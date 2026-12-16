@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T039 ✅), 다음 작업 T040 (Phase 2 마무리)
+- **현재 진행**: Phase 2 완료 ✅ (T021~T040), 다음 작업 T087 (Phase 3 첫 작업: Vercel 첫 배포, `phase-2-done` 푸시 후). Vercel 준비가 늦어지면 T041부터 진행
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -193,7 +193,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 2 | 데모 로그인 → `/dashboard/orders?status=completed` | 기존 주문 목록이 필터된 상태로 표시 (주문 상태값은 `completed`·`processing`·`cancelled`. 2026-12-14 `paid`에서 정정) |
 | 3 | `/dashboard/settings`에서 표시 이름 저장 | 사이드바 이름 즉시 변경 |
 
-### Phase 2: 목록·상세 읽기 슬라이스 (목업)
+### Phase 2: 목록·상세 읽기 슬라이스 (목업) ✅
 
 **목표**: Notion 준비 여부와 관계없이 목업 데이터로 지급 요청 목록·상세 화면 흐름 전체를 확인할 수 있다
 **완료 기준**: 로그인 후 사이드바 "지급 요청"에서 목업 30건이 검색·상태 필터·연체만·페이지 이동되고 조건이 URL에 남음, 행 클릭 → 상세에 증빙·마스킹 계좌·연체 배지 표시, 없는 ID는 상세 안에서 오류 안내, breadcrumb에 "상세" 표시, `npm test` 통과, `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
@@ -249,7 +249,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - See: `docs/tasks/T037-nav-and-breadcrumbs.md`
 - [x] T038 T037 단위 테스트 — 케이스: 메뉴 경로 / 상세 ID → "상세" / 알 수 없는 세그먼트 / 루트 (상세: T037 파일) ✅ 24개 통과
 - [x] T039 Playwright MCP 검증 — 사이드바·커맨드 팔레트 "지급 요청", 상세 breadcrumb "상세" 클릭 이동 (상세: T037 파일) ✅ 시나리오 1~6 통과
-- [ ] T040 Phase 2 마무리 🔜 다음 — `/check`, `code-reviewer`(`client.ts`·`site.ts`·`dashboard-header.tsx` 변경 점검)
+- [x] T040 Phase 2 마무리 — `/check`, `code-reviewer`(`client.ts`·`site.ts`·`dashboard-header.tsx` 변경 점검). lint·`tsc --noEmit`·테스트 447개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정 0건(권장 3건 중 401 로그인 안내·page·q 보정 2건 반영, 1건은 T073·T076에서), 회귀 1~10 통과(콘솔 오류는 시나리오 9의 의도된 404 리소스 로그뿐, 하이드레이션 경고 0건) ✅
 
 **Playwright 회귀 시나리오 (Phase 2 완료 확인)** — 목업 데이터 기준
 
@@ -293,7 +293,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T056 | T054 화면 검증 | E2E | F009 | - (Playwright MCP) | T051, T055 | S | Notion 직접 수정 → 새로고침 버튼으로 즉시 반영 (T054 파일 시나리오 1~6) |
 | T057 | Phase 3 마무리 | 마무리 | - | - | T041~T056, T088 | S | `/check`·`code-reviewer`(토큰 경계) 통과, 회귀 시나리오 통과 |
 
-- [ ] T087 Vercel 첫 배포 (목업) — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행
+- [ ] T087 Vercel 첫 배포 (목업) 🔜 다음 — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행
   - See: `docs/tasks/T087-vercel-first-deploy.md`
 - [ ] T088 Playwright MCP 배포 스모크 — 보호 리다이렉트, `Secure` 세션 쿠키, 연체 건 수 로컬과 일치(UTC 실행 확인), 상세·404 (상세: T087 파일)
 - [ ] T041 Notion 클라이언트 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지
@@ -633,6 +633,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `KstDate`(`date-kst.ts`)와 `IsoDate`(`payments/types.ts`)가 같은 의미의 `string` 별칭으로 중복 → 손댈 때 `IsoDate = KstDate`로 통일 고려
   - `overdue`는 `"true"`만 허용해 `?overdue=false`는 400 → T029에서 nuqs가 `false`를 쿼리에 싣지 않게(`parseAsBoolean` 기본값 `false` + `clearOnDefault`) 하고, API 호출 시 `false`를 보내지 않을 것. `PaymentsQueryInput`의 `page`·`pageSize`는 `z.coerce` 때문에 `unknown` 타입
   - `payment-status.ts:19` 한 줄이 약 130자 → 가독성용 줄바꿈 (기능 무관)
+- [2026-12-16] **T040 `code-reviewer` 권장 사항 (반드시 수정 0건)**
+  - `src/app/dashboard/page.tsx:79` 대시보드 "주문" 바로가기가 `/dashboard/orders`를 가리킴 → 대시보드 교체(T073)·주문 제거(T076)에서 정리 (미반영)
+  - ✅ 반영 (사용자 결정): 목록·상세에서 401(세션 만료) 시 "다시 시도"만 보이고 반복 실패 → `isUnauthorizedError`(`client.ts`) + `SessionExpiredAlert`(`src/components/common/session-expired-alert.tsx`)로 "다시 로그인" 안내, `buildLoginHref`(`src/lib/auth/login-href.ts`)가 현재 경로·쿼리를 `next`에 담아 로그인 후 복귀. 전역 `QueryCache.onError` 대신 화면별 처리(오류 위치에서 안내, 목록·상세 2곳뿐). T060 이후 상태 변경 mutation의 401도 같은 판별 함수로 처리할 것
+  - ✅ 반영 (사용자 결정): `?page=0`·`?page=-1`·100자 초과 `q`가 API 400에 갇힘 → `normalizePaymentsParams`(`src/lib/api/payments.ts`)로 page 1 미만·정수 아님은 1, q는 최대 길이로 잘라 조회하고 URL도 보정. 검색 입력에 `maxLength` 추가. 단위 테스트 14개 추가(전체 461개), Playwright로 `?page=0`·`?page=-1&q=<150자>`·목록/상세 401 → 로그인 → 원래 URL 복귀 확인
+  - 참고: `payments-table.tsx:97` 행 `animate-in fade-in` 직접 지정(`<tr>`에 motion 래퍼가 어려워 타당), `badge.tsx` `warning`·`success` variant는 `shadcn add --overwrite` 시 사라짐(파일 내 주석 있음)
 - [2026-12-14] **Phase 1 회귀 시나리오 2 정정**: 주문에는 `paid` 상태가 없어 `status=paid`는 필터가 무시됨 → `status=completed`로 확인하고 시나리오 문구 수정
 - [2026-12-16] **T023 목업 상태 분포 요청 10 / 승인 8 / 지급완료 6 / 반려 5 / 알 수 없음 1**: 명세 분포(10·8·7·5)에 unknown 1건을 더하면 31건이라 30건 기준과 충돌 → 지급완료를 1건 줄임. Notion 샘플(T006)은 unknown 없이 지급완료 7 유지 → T053 재실행 시 상태별 건수만 다름. 이번 주·이번 달 건은 오늘·주의 마지막 날·월말에 고정해 실행 요일과 무관하게 존재
 
