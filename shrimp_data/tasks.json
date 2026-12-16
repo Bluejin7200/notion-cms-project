@@ -857,14 +857,14 @@
       "id": "b0c42f09-f9e4-484f-b512-6e01b0f8f4ee",
       "name": "[P3] T045+T046 Notion 오류 → HTTP 응답 매핑",
       "description": "src/lib/notion/errors.ts: APIResponseError 코드 → { status, message }. object_not_found 404, rate_limited 503, 그 외 502, 메시지에 토큰·내부 ID 없음. F009. 상세: docs/tasks/T045-notion-error-mapping.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "a6bedefd-d33b-4e30-88a0-c10ea71c2021"
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-11-15T16:48:16.713Z",
+      "updatedAt": "2026-12-16T17:26:12.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/notion/errors.ts",
@@ -873,7 +873,9 @@
         }
       ],
       "implementationGuide": "T046: 401·403·404·400·409·429·5xx·타임아웃·일반 Error.",
-      "verificationCriteria": "npx vitest run src/lib/notion/errors.test.ts 통과"
+      "verificationCriteria": "npx vitest run src/lib/notion/errors.test.ts 통과",
+      "completedAt": "2026-12-16T17:26:12.000Z",
+      "summary": "src/lib/notion/errors.ts(server-only): toNotionHttpError(error: unknown) → { status, message }, notionErrorResponse = apiError 편의 함수, 도메인 오류 확장 포인트 abstract HttpMappedError(T058 상속). 매핑: object_not_found·validation_error·InvalidPathParameter 404 / rate_limited 503 / unauthorized·restricted_resource 502(로그에 통합 공유·NOTION_TOKEN 점검 안내) / conflict_error 409 / 5xx·타임아웃·UnknownHTTPResponseError·일반 값 502. 메시지는 고정 문구만, 로그는 코드·상태(비 Notion 오류는 이름)만. 설치 SDK 5.35 errors.d.ts로 판별 유틸 확인. T046 테스트 29개(전체 526) 통과, lint·tsc 통과."
     },
     {
       "id": "7d599cb7-b3fc-4954-a2ed-d1068bae7a21",

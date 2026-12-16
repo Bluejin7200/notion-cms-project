@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T044 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T045
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T046 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T047
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -302,10 +302,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T043 속성 상수·변환 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더. 실제 샘플 30건 경고 0건 변환 ✅
   - See: `docs/tasks/T043-notion-payment-mapper.md`
 - [x] T044 T043 단위 테스트 — 케이스: 정상 / 속성 누락 / 빈 값 / 예상 밖 타입 / 알 수 없는 상태·분류 옵션 / datetime → 날짜 / 쓰기 페이로드 (상세: T043 파일). 28개 통과(전체 497개) ✅
-- [ ] T045 Notion 오류 매핑 🔜 다음 — `APIResponseError` 코드 → `{ status, message }`
+- [x] T045 Notion 오류 매핑 — `APIResponseError` 코드 → `{ status, message }`. `toNotionHttpError`·`notionErrorResponse`, 도메인 오류 확장 포인트 `HttpMappedError`(T058이 상속), 로그는 코드·상태만 ✅
   - See: `docs/tasks/T045-notion-error-mapping.md`
-- [ ] T046 T045 단위 테스트 — 케이스: 401·403·404·400·409·429·5xx·타임아웃·일반 Error (상세: T045 파일)
-- [ ] T047 저장소 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`
+- [x] T046 T045 단위 테스트 — 케이스: 401·403·404·400·409·429·5xx·타임아웃·일반 Error (상세: T045 파일). 29개 통과(전체 526개) ✅
+- [ ] T047 저장소 🔜 다음 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`
   - See: `docs/tasks/T047-notion-payments-repository.md`
 - [ ] T048 T047 단위 테스트 — 케이스: SDK 모킹 3회 커서 / `has_more` 종료 / 상한 / 429 재시도·상한 / 오류 전파 / 단건 null (상세: T047 파일)
 - [ ] T049 60초 태그 캐시 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유
