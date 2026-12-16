@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T030 ✅), 다음 작업 T031
+- **현재 진행**: Phase 2 진행 중 (T021~T032 ✅), 다음 작업 T033
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -231,10 +231,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T029 클라이언트 호출 함수·URL 훅 — `fetchPayments`·`paymentsQueryOptions`(키 `["payments","list",query]`), `paymentDetailQueryOptions`, `refreshPayments`(이 단계에서는 쿼리 무효화만), `usePaymentsParams` ✅
   - See: `docs/tasks/T029-payments-client-and-url-params.md`
 - [x] T030 T029 단위 테스트 — 케이스: 검색 파라미터 직렬화 / 쿼리 키 / fetch URL / 404 `ApiRequestError` 전달 (상세: T029 파일) ✅ 22개 통과
-- [ ] T031 목록 페이지 셸·툴바·배지 🔜 다음 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화
+- [x] T031 목록 페이지 셸·툴바·배지 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화 ✅
   - See: `docs/tasks/T031-payments-toolbar-and-badges.md`
-- [ ] T032 Playwright MCP 검증 — 검색 입력 → URL `q` 반영, 연체만 토글 → `overdue=true`, 새로고침 후 유지, 375px 세로 배치 (상세: T031 파일)
-- [ ] T033 목록 테이블 연결 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정
+- [x] T032 Playwright MCP 검증 — 검색 입력 → URL `q` 반영, 연체만 토글 → `overdue=true`, 새로고침 후 유지, 375px 세로 배치 (상세: T031 파일) ✅ 시나리오 1~9 통과
+- [ ] T033 목록 테이블 연결 🔜 다음 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정
   - See: `docs/tasks/T033-payments-table.md`
 - [ ] T034 Playwright MCP 검증 — 필터별 행 수, 빈 결과 안내, 페이지 이동, 행 클릭 → 상세 URL (상세: T033 파일)
 - [ ] T035 상세 페이지 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert
@@ -617,6 +617,15 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `payment-status.ts:19` 한 줄이 약 130자 → 가독성용 줄바꿈 (기능 무관)
 - [2026-12-14] **Phase 1 회귀 시나리오 2 정정**: 주문에는 `paid` 상태가 없어 `status=paid`는 필터가 무시됨 → `status=completed`로 확인하고 시나리오 문구 수정
 - [2026-12-16] **T023 목업 상태 분포 요청 10 / 승인 8 / 지급완료 6 / 반려 5 / 알 수 없음 1**: 명세 분포(10·8·7·5)에 unknown 1건을 더하면 31건이라 30건 기준과 충돌 → 지급완료를 1건 줄임. Notion 샘플(T006)은 unknown 없이 지급완료 7 유지 → T053 재실행 시 상태별 건수만 다름. 이번 주·이번 달 건은 오늘·주의 마지막 날·월말에 고정해 실행 요일과 무관하게 존재
+
+- [2026-12-16] **T031 warning·success 토큰 oklch 값 확정** (`globals.css`, 배지는 `bg-<색>/10`·다크 `/20` 위에 `text-<색>`)
+  - 라이트: `--warning: oklch(0.51 0.155 52)` / `--success: oklch(0.48 0.13 150.5)`, `-foreground`는 `oklch(0.985 0 0)`
+  - 다크: `--warning: oklch(0.828 0.189 84.429)` / `--success: oklch(0.792 0.209 151.711)`, `-foreground`는 `oklch(0.205 0 0)`
+  - 배지 글자 대비(브라우저 렌더 실측, 카드 위): 라이트 지급완료 5.30·연체 5.20, 다크 지급완료 6.67·연체 6.74. 꽉 찬 배경(`bg-<색>` + `-foreground`)은 라이트 5.4·5.8 이상, 다크 10 이상
+  - 처음 후보(라이트 amber-700·green-700 계열)는 4.39·4.31로 미달 → 명도를 낮춤
+  - **기존 `destructive`(반려) 배지는 라이트에서 3.97로 4.5:1 미달** (다크 4.64). shadcn 기본 토큰이고 버튼·오류 문구 등 앱 전체가 공용으로 씀 → **사용자 결정(2026-12-16): 그대로 둠** (스터디용 데모, 다크 4.64·흰 배경 위 글자 4.76은 기준 충족)
+- [2026-12-16] **T031 `/dashboard/payments`에 Suspense 경계 없음**: 대시보드 레이아웃이 `getSession()`으로 쿠키를 읽어 요청 시 렌더링 → `useSearchParams` 미리 렌더링 문제 없음 (`node_modules/next/dist/docs/app/api-reference/functions/use-search-params.md`). 기존 주문 페이지와 같은 구조
+- [2026-12-16] **T031 툴바 검색창 외부 URL 동기화**: 주문 툴바는 URL `q`가 링크 이동 등으로 바뀌어도 입력값이 남음 → 지급 요청 툴바는 렌더 중 상태 조정으로 `q`가 입력값(trim)과 다를 때만 맞춤 (대시보드 카드 링크 T073 대비)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
