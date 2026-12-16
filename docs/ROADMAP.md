@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041·T042 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T043
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T044 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T045
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -299,10 +299,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T041 Notion 클라이언트 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지. SDK 기본값(재시도 2회·타임아웃 60초·로그 WARN) 유지, 실제 API 조회 확인 ✅
   - See: `docs/tasks/T041-notion-client.md`
 - [x] T042 T041 단위 테스트 — 케이스: 싱글톤 / `auth`·`notionVersion` 전달 / import 시 미생성 / env 누락 시 오류 (상세: T041 파일). 8개 통과(전체 469개) ✅
-- [ ] T043 속성 상수·변환 🔜 다음 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더
+- [x] T043 속성 상수·변환 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더. 실제 샘플 30건 경고 0건 변환 ✅
   - See: `docs/tasks/T043-notion-payment-mapper.md`
-- [ ] T044 T043 단위 테스트 — 케이스: 정상 / 속성 누락 / 빈 값 / 예상 밖 타입 / 알 수 없는 상태·분류 옵션 / datetime → 날짜 / 쓰기 페이로드 (상세: T043 파일)
-- [ ] T045 Notion 오류 매핑 — `APIResponseError` 코드 → `{ status, message }`
+- [x] T044 T043 단위 테스트 — 케이스: 정상 / 속성 누락 / 빈 값 / 예상 밖 타입 / 알 수 없는 상태·분류 옵션 / datetime → 날짜 / 쓰기 페이로드 (상세: T043 파일). 28개 통과(전체 497개) ✅
+- [ ] T045 Notion 오류 매핑 🔜 다음 — `APIResponseError` 코드 → `{ status, message }`
   - See: `docs/tasks/T045-notion-error-mapping.md`
 - [ ] T046 T045 단위 테스트 — 케이스: 401·403·404·400·409·429·5xx·타임아웃·일반 Error (상세: T045 파일)
 - [ ] T047 저장소 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`
@@ -669,6 +669,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 수용한 위험: PRD 가정대로 주소를 아는 누구나 데모 로그인 후 Notion 샘플 데이터를 조회·상태 변경 가능 → 샘플 데이터만 사용, 오염 시 Notion에서 복구
 - [2026-12-17] **T087 첫 배포 전 `engines` 커밋만 먼저 푸시 (사용자 결정, 푸시 규칙 1회 예외)**: 원격 `main`(`phase-2-done`)의 `engines`가 `>=22`라 그대로 Import하면 첫 배포가 Node 26.x로 빌드됨 → T087 커밋(`db53154`)을 Phase 끝 전에 푸시해 첫 배포부터 24.x. 이후 푸시는 다시 Phase 끝에만
 - [2026-12-17] **Vercel 프로젝트 설정 (T087)**: Team Hermes-blue(Hobby), Production 도메인 `notion-cms-project-xi.vercel.app`(이름 충돌로 `-xi` 접미사), Function Region `iad1` 유지(Notion API도 미국 → 이후 Notion 호출에 유리), `SESSION_SECRET`은 Secret 타입·Production and Preview, `NEXT_PUBLIC_SITE_URL`은 Config 타입·Production만(Preview는 기본값 localhost, `metadataBase`에만 쓰여 동작 영향 없음)
+- [2026-12-17] **T043 변환 규칙 (`[확인 필요]` 2건 기본안으로 확정)**: ① 금액이 정수가 아니면 반올림 + 경고(PRD 원 단위 정수), 유한수 아니면 null ② 날짜는 날짜만 → 그대로, 오프셋 있는 시각(`+09:00`·`Z` 등) → 그 순간의 KST 날짜, 오프셋 없는 시각(`time_zone` 지정 응답) → 앞 10자리, 존재하지 않는 날짜 → null + 경고. 경고 로그는 속성 이름·페이지 ID만(값 금지). 쓰기 페이로드 반려 사유는 생략 시 미변경, 빈 문자열이면 `[]`로 비움
 - [2026-12-17] **Vercel 미리보기 썸네일의 한글 □ 표시는 앱 문제 아님**: 폰트가 Geist `latin` 서브셋이라 한글은 기기 시스템 폰트로 표시되고, Vercel 썸네일 렌더러에는 한글 폰트가 없음. 실제 브라우저(Playwright 375·1280px)는 정상. 기기 간 일관성이 필요하면 한글 웹폰트 추가를 별도 작업으로 검토 (MVP 범위 밖)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
