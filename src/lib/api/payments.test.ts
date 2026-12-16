@@ -186,17 +186,29 @@ describe("paymentDetailQueryOptions", () => {
 })
 
 describe("refreshPayments", () => {
-  it("invalidateQueries를 ['payments'] 키로 호출한다", async () => {
+  it("POST /api/payments/refresh로 서버 캐시를 비운 뒤 ['payments'] 쿼리를 무효화한다", async () => {
+    const order: string[] = []
+    fetchMock.mockImplementation(async () => {
+      order.push("post")
+      return jsonResponse({ ok: true })
+    })
     const queryClient = new QueryClient()
-    const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockImplementation(async () => {
+      order.push("invalidate")
+    })
 
     await refreshPayments(queryClient)
 
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(calledUrl()).toBe("/api/payments/refresh")
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST")
     expect(invalidate).toHaveBeenCalledTimes(1)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["payments"] })
+    expect(order).toEqual(["post", "invalidate"])
   })
 
   it("목록·상세·요약 쿼리는 무효화하고 다른 접두 쿼리는 그대로 둔다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
     const queryClient = new QueryClient()
     queryClient.setQueryData(paymentsKeys.list(BASE), { items: [] })
     queryClient.setQueryData(paymentsKeys.detail("abc"), { id: "abc" })
@@ -211,5 +223,17 @@ describe("refreshPayments", () => {
     expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(true)
     expect(isInvalidated(paymentsKeys.summary)).toBe(true)
     expect(isInvalidated(["orders", {}])).toBe(false)
+  })
+
+  it.each([
+    [401, "로그인이 필요합니다."],
+    [500, "새로고침하지 못했습니다. 잠시 후 다시 시도해주세요."],
+  ])("POST가 %i이면 무효화하지 않고 상태·메시지를 담은 오류를 던진다", async (status, message) => {
+    fetchMock.mockResolvedValue(jsonResponse({ message }, status))
+    const queryClient = new QueryClient()
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries")
+
+    await expect(refreshPayments(queryClient)).rejects.toMatchObject({ status, message })
+    expect(invalidate).not.toHaveBeenCalled()
   })
 })

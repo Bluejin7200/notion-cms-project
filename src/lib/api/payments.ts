@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query"
 
-import { apiFetch } from "@/lib/api/client"
+import { apiFetch, apiPost } from "@/lib/api/client"
 import type { PaymentDetail, PaymentsResponse } from "@/lib/payments/types"
 import { PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
 
@@ -68,9 +68,10 @@ export function paymentDetailQueryOptions(id: string) {
 }
 
 /**
- * 지급 요청 관련 쿼리(목록·상세·요약)를 모두 무효화해 다시 조회한다.
- * 서버 캐시 만료(POST /api/payments/refresh) 호출은 T054에서 추가
+ * 새로고침: 서버 캐시(목록·집계 60초)를 먼저 비운 뒤 지급 요청 쿼리(목록·상세·요약)를 모두 무효화해 다시 조회한다.
+ * 서버 만료가 실패하면 무효화하지 않고 오류를 그대로 던진다 (오래된 캐시를 다시 받아 "갱신됨"으로 보이지 않게)
  */
-export function refreshPayments(queryClient: QueryClient) {
-  return queryClient.invalidateQueries({ queryKey: paymentsKeys.all })
+export async function refreshPayments(queryClient: QueryClient) {
+  await apiPost<{ ok: true }>("/api/payments/refresh")
+  await queryClient.invalidateQueries({ queryKey: paymentsKeys.all })
 }

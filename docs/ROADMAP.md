@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T053 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T054
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T055 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T056
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -315,10 +315,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - See: `docs/tasks/T051-switch-to-notion-source.md`
 - [x] T052 T051 테스트 갱신 — 케이스: 404·502·503 매핑 / 목록이 캐시 함수 사용 / 상세가 캐시 미사용 / 오류 본문에 원문 없음 (상세: T051 파일). 목록 6·상세 4·`data.test.ts` 5개 추가, 목업 테스트의 `data.ts` 케이스 2개 이동(전체 568개) ✅
 - [x] T053 Playwright MCP 검증 — Notion 샘플로 Phase 2 회귀 시나리오 재실행, 비마스킹 계좌 경고 (상세: T051 파일). 샘플 예정일 3건을 2026-12-17 기준으로 재조정 후 시나리오 1~4 통과(5는 unknown 샘플 없어 생략), 375·1280px, 앱 콘솔 오류 0건 ✅
-- [ ] T054 새로고침 API 연결 🔜 다음 — 로그인 확인 → `expirePaymentsCache()` → 클라이언트 `["payments"]` 무효화
+- [x] T054 새로고침 API 연결 — 로그인 확인 → `expirePaymentsCache()` → 클라이언트 `["payments"]` 무효화. 버튼 → POST 200 → GET 재조회(Notion 재조회 확인), 미인증 401·GET 405 ✅
   - See: `docs/tasks/T054-payments-refresh-api.md`
-- [ ] T055 T054 테스트 — 케이스: 401 / 200 + 만료 호출 / 만료 오류 / `refreshPayments` 호출 순서·실패 시 무효화 미호출 (상세: T054 파일)
-- [ ] T056 Playwright MCP 검증 — Notion에서 제목 수정 → 목록 이전 값 → 새로고침 버튼 → 새 값 (상세: T054 파일)
+- [x] T055 T054 테스트 — 케이스: 401 / 200 + 만료 호출 / 만료 오류 / `refreshPayments` 호출 순서·실패 시 무효화 미호출 (상세: T054 파일). 라우트 3개·`refreshPayments` 4개(전체 573개) ✅
+- [ ] T056 Playwright MCP 검증 🔜 다음 — Notion에서 제목 수정 → 목록 이전 값 → 새로고침 버튼 → 새 값 (상세: T054 파일)
 - [ ] T057 Phase 3 마무리 — `/check`, `code-reviewer`로 `NEXT_PUBLIC_` 없음·`server-only` 적용·토큰 로그 없음 점검. `phase-3-done` push 직후 Vercel Production에 Notion 변수 2개만 먼저 추가하고 Redeploy(아래 결정 사항 2026-12-17)
 
 **Playwright 회귀 시나리오 (Phase 3 완료 확인)** — Notion 샘플 데이터 기준
