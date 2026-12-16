@@ -5,13 +5,14 @@ import { ApiRequestError } from "@/lib/api/client"
 import {
   fetchPaymentDetail,
   fetchPayments,
+  normalizePaymentsParams,
   paymentDetailQueryOptions,
   paymentsKeys,
   paymentsQueryOptions,
   refreshPayments,
   toPaymentsSearchParams,
 } from "@/lib/api/payments"
-import type { PaymentsQuery } from "@/lib/validations/payments-query"
+import { paymentsQuerySchema, PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -62,6 +63,34 @@ describe("toPaymentsSearchParams", () => {
     expect(params.has("overdue")).toBe(false)
     expect(params.has("q")).toBe(false)
     expect(params.has("status")).toBe(false)
+  })
+})
+
+describe("normalizePaymentsParams", () => {
+  it("범위 안의 값은 그대로 둔다", () => {
+    expect(normalizePaymentsParams({ q: "acme", page: 3 })).toEqual({ q: "acme", page: 3 })
+  })
+
+  it.each([0, -1, -100, 1.5, Number.NaN, Number.POSITIVE_INFINITY])("page %s → 1", (page) => {
+    expect(normalizePaymentsParams({ q: "", page }).page).toBe(1)
+  })
+
+  it("q가 최대 길이를 넘으면 최대 길이까지 자른다", () => {
+    const long = "가".repeat(PAYMENTS_QUERY_MAX_LENGTH + 20)
+    const { q } = normalizePaymentsParams({ q: long, page: 1 })
+
+    expect(q).toHaveLength(PAYMENTS_QUERY_MAX_LENGTH)
+    expect(long.startsWith(q)).toBe(true)
+  })
+
+  it("보정한 값은 API 조회 조건 스키마를 통과한다 (400 화면에 갇히지 않음)", () => {
+    const normalized = normalizePaymentsParams({ q: ` ${"a".repeat(150)} `, page: -3 })
+    const parsed = paymentsQuerySchema.safeParse({
+      q: normalized.q,
+      page: String(normalized.page),
+    })
+
+    expect(parsed.success).toBe(true)
   })
 })
 

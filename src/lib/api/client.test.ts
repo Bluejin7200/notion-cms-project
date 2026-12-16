@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { apiFetch, apiPost, ApiRequestError, isApiRequestError } from "@/lib/api/client"
+import {
+  apiFetch,
+  apiPost,
+  ApiRequestError,
+  isApiRequestError,
+  isUnauthorizedError,
+} from "@/lib/api/client"
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -97,6 +103,14 @@ describe("ApiRequestError 호환·판별", () => {
     expect(isApiRequestError(new Error("실패"))).toBe(false)
     expect(isApiRequestError({ status: 409, message: "실패" })).toBe(false)
     expect(isApiRequestError(null)).toBe(false)
+  })
+
+  it("isUnauthorizedError는 401 ApiRequestError만 true", () => {
+    expect(isUnauthorizedError(new ApiRequestError("로그인이 필요합니다.", 401))).toBe(true)
+    expect(isUnauthorizedError(new ApiRequestError("권한 없음", 403))).toBe(false)
+    expect(isUnauthorizedError(new ApiRequestError("없음", 404))).toBe(false)
+    expect(isUnauthorizedError({ status: 401, message: "실패" })).toBe(false)
+    expect(isUnauthorizedError(new Error("401"))).toBe(false)
   })
 })
 
