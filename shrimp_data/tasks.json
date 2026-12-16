@@ -774,14 +774,14 @@
       "id": "566ca252-60ee-4a88-814a-734be0227607",
       "name": "[P3] T087+T088 Vercel 첫 배포(목업)·배포 스모크",
       "description": "phase-2-done 푸시 후 Vercel에 GitHub 저장소 연결, package.json engines.node를 24.x로 고정(>=22는 Vercel에서 최신 26.x로 배포됨), Production에 SESSION_SECRET·NEXT_PUBLIC_SITE_URL만 설정(Notion 변수는 T089). T088: 배포 주소에서 Playwright 스모크(시나리오 1~7, UTC 실행에서도 연체 판정 로컬과 일치). F010·F011. 상세: docs/tasks/T087-vercel-first-deploy.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "c52574a4-7cd9-4657-96bc-04e4656883ba"
         }
       ],
       "createdAt": "2026-12-16T00:00:00.000Z",
-      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-16T16:38:23.194Z",
       "relatedFiles": [
         {
           "path": "package.json",
@@ -790,7 +790,9 @@
         }
       ],
       "implementationGuide": "Vercel 계정·저장소 연결 등 외부 설정은 사용자 확인 후 진행. NEXT_PUBLIC_SITE_URL은 첫 배포 주소 확정 후 재배포. Deployment Protection은 Standard 유지(Production 도메인 공개, 코치 공유용 — 2026-12-16 사용자 결정). 공유 주소는 Production 도메인.",
-      "verificationCriteria": "Vercel 빌드 성공(Node 24.x), 배포 주소 / 200, npm test 통과, T087 파일 시나리오 1~7 통과"
+      "verificationCriteria": "Vercel 빌드 성공(Node 24.x), 배포 주소 / 200, npm test 통과, T087 파일 시나리오 1~7 통과",
+      "summary": "T087: engines.node 24.x 고정(package.json·lock 루트), 커밋 db53154를 사용자 결정으로 첫 배포 전 푸시. Vercel GitHub Import(Hermes-blue Hobby), Production https://notion-cms-project-xi.vercel.app, SESSION_SECRET(Secret)·NEXT_PUBLIC_SITE_URL(Config, Production) 설정 후 Redeploy, Standard Protection·Node 24.x·iad1 확인. npm test 461개 통과. T088 Playwright 스모크 1~7 통과: 홈 200·콘솔 0건, 보호 리다이렉트 next 유지, session Secure·HttpOnly, 연체 4건 로컬과 ID까지 일치(KST 자정 직후 UTC 전날 구간), 상세·404, 375/1280px 넘침·하이드레이션 경고 0. 남은 이슈: Build Logs 경고 3건 내용 미확인(빌드 성공).",
+      "completedAt": "2026-12-16T16:38:23.193Z"
     },
     {
       "id": "83a8baaa-d62c-4af7-82c0-34d62f1c429b",

@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 완료 ✅ (T021~T040), 다음 작업 T087 (Phase 3 첫 작업: Vercel 첫 배포, `phase-2-done` 푸시 후). Vercel 준비가 늦어지면 T041부터 진행
+- **현재 진행**: Phase 3 진행 중 — T087·T088 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T041
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -293,10 +293,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T056 | T054 화면 검증 | E2E | F009 | - (Playwright MCP) | T051, T055 | S | Notion 직접 수정 → 새로고침 버튼으로 즉시 반영 (T054 파일 시나리오 1~6) |
 | T057 | Phase 3 마무리 | 마무리 | - | - | T041~T056, T088 | S | `/check`·`code-reviewer`(토큰 경계) 통과, 회귀 시나리오 통과 |
 
-- [ ] T087 Vercel 첫 배포 (목업) 🔜 다음 — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행
+- [x] T087 Vercel 첫 배포 (목업) — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행. Production `notion-cms-project-xi.vercel.app`, Node 24.x·Standard Protection 확인 ✅
   - See: `docs/tasks/T087-vercel-first-deploy.md`
-- [ ] T088 Playwright MCP 배포 스모크 — 보호 리다이렉트, `Secure` 세션 쿠키, 연체 건 수 로컬과 일치(UTC 실행 확인), 상세·404 (상세: T087 파일)
-- [ ] T041 Notion 클라이언트 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지
+- [x] T088 Playwright MCP 배포 스모크 — 보호 리다이렉트, `Secure` 세션 쿠키, 연체 건 수 로컬과 일치(UTC 실행 확인), 상세·404 (상세: T087 파일). 시나리오 1~7 통과, KST 자정 직후(UTC 전날) 구간에서도 연체 4건 로컬과 일치 ✅
+- [ ] T041 Notion 클라이언트 🔜 다음 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지
   - See: `docs/tasks/T041-notion-client.md`
 - [ ] T042 T041 단위 테스트 — 케이스: 싱글톤 / `auth`·`notionVersion` 전달 / import 시 미생성 / env 누락 시 오류 (상세: T041 파일)
 - [ ] T043 속성 상수·변환 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더
@@ -667,6 +667,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-16] **배포 주소 공개 (사용자 결정)**: 스터디 결과물을 담당 코치에게 공유하므로 Production 도메인을 공개로 둔다
   - 방법: Vercel 기본값 Standard Protection 유지 → Production 도메인(`<프로젝트>.vercel.app`)은 공개, 배포별 URL·Preview는 Vercel 로그인 필요. 공유는 Production 도메인으로 (T087)
   - 수용한 위험: PRD 가정대로 주소를 아는 누구나 데모 로그인 후 Notion 샘플 데이터를 조회·상태 변경 가능 → 샘플 데이터만 사용, 오염 시 Notion에서 복구
+- [2026-12-17] **T087 첫 배포 전 `engines` 커밋만 먼저 푸시 (사용자 결정, 푸시 규칙 1회 예외)**: 원격 `main`(`phase-2-done`)의 `engines`가 `>=22`라 그대로 Import하면 첫 배포가 Node 26.x로 빌드됨 → T087 커밋(`db53154`)을 Phase 끝 전에 푸시해 첫 배포부터 24.x. 이후 푸시는 다시 Phase 끝에만
+- [2026-12-17] **Vercel 프로젝트 설정 (T087)**: Team Hermes-blue(Hobby), Production 도메인 `notion-cms-project-xi.vercel.app`(이름 충돌로 `-xi` 접미사), Function Region `iad1` 유지(Notion API도 미국 → 이후 Notion 호출에 유리), `SESSION_SECRET`은 Secret 타입·Production and Preview, `NEXT_PUBLIC_SITE_URL`은 Config 타입·Production만(Preview는 기본값 localhost, `metadataBase`에만 쓰여 동작 영향 없음)
+- [2026-12-17] **Vercel 미리보기 썸네일의 한글 □ 표시는 앱 문제 아님**: 폰트가 Geist `latin` 서브셋이라 한글은 기기 시스템 폰트로 표시되고, Vercel 썸네일 렌더러에는 한글 폰트가 없음. 실제 브라우저(Playwright 375·1280px)는 정상. 기기 간 일관성이 필요하면 한글 웹폰트 추가를 별도 작업으로 검토 (MVP 범위 밖)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
