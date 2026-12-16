@@ -181,7 +181,8 @@ describe("GET /api/payments Notion 오류", () => {
     ["429 rate_limited", notionError(APIErrorCode.RateLimited, 429), 503, "요청이 많아 잠시 후 다시 시도해 주세요."],
     ["401 unauthorized", notionError(APIErrorCode.Unauthorized, 401), 502, "Notion 연결을 확인해 주세요."],
     ["403 restricted_resource", notionError(APIErrorCode.RestrictedResource, 403), 502, "Notion 연결을 확인해 주세요."],
-    ["404 object_not_found (data source 없음)", notionError(APIErrorCode.ObjectNotFound, 404), 404, "지급 요청을 찾을 수 없습니다."],
+    ["404 object_not_found (data source 없음·미공유)", notionError(APIErrorCode.ObjectNotFound, 404), 502, "Notion 연결을 확인해 주세요."],
+    ["400 validation_error (data source ID 형식 오류)", notionError(APIErrorCode.ValidationError, 400), 502, "Notion 연결을 확인해 주세요."],
     ["500", notionError(APIErrorCode.InternalServerError, 500), 502, "Notion 조회에 실패했습니다."],
     ["일반 Error", new Error(RAW_MESSAGE), 502, "Notion 조회에 실패했습니다."],
   ])("%s → %i", async (_label, error, status, message) => {

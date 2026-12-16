@@ -107,6 +107,14 @@ describe("queryAllPaymentRecords — 페이지네이션", () => {
     expect(consoleWarn).not.toHaveBeenCalled()
   })
 
+  it("dataSourceId를 넘기면 환경변수 대신 그 값으로 조회한다", async () => {
+    query.mockResolvedValueOnce(listResponse(pages(0, 1), null))
+
+    await queryAllPaymentRecords("ds-explicit")
+
+    expect(query).toHaveBeenCalledWith(expect.objectContaining({ data_source_id: "ds-explicit" }))
+  })
+
   it("has_more: false면 1회로 끝난다", async () => {
     query.mockResolvedValueOnce(listResponse(pages(0, 30), null))
 

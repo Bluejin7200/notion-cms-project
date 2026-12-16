@@ -7,7 +7,8 @@ vi.mock("server-only", () => ({}))
 
 // unstable_cache는 Next 런타임 밖에서 동작하지 않으므로, 감싼 함수를 그대로 돌려주는 대역으로 바꿔
 // 호출 인수(키·태그·수명)와 감싼 함수의 동작만 검증한다. 실제 캐시 적중은 개발 서버·T056에서 확인
-const { unstableCache, revalidateTag, queryAllPaymentRecords } = vi.hoisted(() => ({
+const { unstableCache, revalidateTag, queryAllPaymentRecords, getDataSourceId } = vi.hoisted(() => ({
+  getDataSourceId: vi.fn(() => "ds-current"),
   unstableCache: vi.fn((fn: () => Promise<unknown>) => fn),
   revalidateTag: vi.fn(),
   queryAllPaymentRecords: vi.fn(),
@@ -17,6 +18,8 @@ vi.mock("next/cache", () => ({
   unstable_cache: unstableCache,
   revalidateTag,
 }))
+
+vi.mock("@/lib/notion/client", () => ({ getDataSourceId }))
 
 vi.mock("@/lib/notion/payments-repository", () => ({
   queryAllPaymentRecords,
@@ -108,6 +111,27 @@ describe("getCachedPaymentRecords", () => {
     queryAllPaymentRecords.mockRejectedValueOnce(error)
 
     await expect(getCachedPaymentRecords()).rejects.toBe(error)
+  })
+})
+
+describe("getCachedPaymentRecords — data source ID", () => {
+  it("현재 data source ID를 캐시 함수 인수(=캐시 키)로 넘기고 같은 ID로 조회한다", async () => {
+    getDataSourceId.mockReturnValueOnce("ds-next")
+    queryAllPaymentRecords.mockResolvedValueOnce([])
+
+    await getCachedPaymentRecords()
+
+    expect(queryAllPaymentRecords).toHaveBeenCalledWith("ds-next")
+  })
+
+  it("환경변수 오류는 Promise 거부로 전달된다 (Route Handler try/catch에서 처리)", async () => {
+    const error = new Error("env missing")
+    getDataSourceId.mockImplementationOnce(() => {
+      throw error
+    })
+
+    await expect(getCachedPaymentRecords()).rejects.toBe(error)
+    expect(queryAllPaymentRecords).not.toHaveBeenCalled()
   })
 })
 

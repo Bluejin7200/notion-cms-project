@@ -165,10 +165,49 @@ describe("로그", () => {
   })
 })
 
+describe("toNotionHttpError — 목록 범위(list)", () => {
+  it.each([
+    [APIErrorCode.ObjectNotFound, 404],
+    [APIErrorCode.ValidationError, 400],
+  ])("%s(%i)는 data source 설정 문제로 보고 502 연결 안내", (code, status) => {
+    expect(toNotionHttpError(apiResponseError(code, status), "list")).toEqual({
+      status: 502,
+      message: NOTION_ERROR_MESSAGES.connection,
+    })
+    expect(consoleError).toHaveBeenCalledWith(
+      "[notion]",
+      code,
+      status,
+      expect.stringContaining("NOTION_DATA_SOURCE_ID"),
+    )
+  })
+
+  it.each([
+    [APIErrorCode.RateLimited, 429, 503, NOTION_ERROR_MESSAGES.rateLimited],
+    [APIErrorCode.Unauthorized, 401, 502, NOTION_ERROR_MESSAGES.connection],
+    [APIErrorCode.InternalServerError, 500, 502, NOTION_ERROR_MESSAGES.failed],
+  ])("그 밖의 코드 %s는 기본 범위와 같다", (code, notionStatus, status, message) => {
+    expect(toNotionHttpError(apiResponseError(code, notionStatus), "list")).toEqual({ status, message })
+  })
+
+  it("기본 범위(item)에서는 object_not_found가 404 그대로다", () => {
+    expect(toNotionHttpError(apiResponseError(APIErrorCode.ObjectNotFound, 404))).toEqual({
+      status: 404,
+      message: NOTION_ERROR_MESSAGES.notFound,
+    })
+  })
+})
+
 describe("notionErrorResponse", () => {
   it("매핑 결과를 JSON 오류 응답으로 만든다", async () => {
     const response = notionErrorResponse(apiResponseError(APIErrorCode.RateLimited, 429))
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({ message: NOTION_ERROR_MESSAGES.rateLimited })
+  })
+
+  it("scope를 그대로 전달한다", async () => {
+    const response = notionErrorResponse(apiResponseError(APIErrorCode.ObjectNotFound, 404), "list")
+    expect(response.status).toBe(502)
+    expect(await response.json()).toEqual({ message: NOTION_ERROR_MESSAGES.connection })
   })
 })

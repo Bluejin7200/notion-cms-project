@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     const records = await listPaymentRecords()
     return NextResponse.json<PaymentsResponse>(queryPayments(result.data, records, today))
   } catch (error) {
-    return notionErrorResponse(error)
+    // 목록 조회의 "없음"은 data source 설정 문제 → 502 "Notion 연결을 확인해 주세요."
+    return notionErrorResponse(error, "list")
   }
 }

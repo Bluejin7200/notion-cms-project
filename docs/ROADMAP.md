@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T056 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T057
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). 다음 작업 T089 — `phase-3-done` push 직후 Vercel Production에 Notion 변수 추가·Redeploy
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -266,7 +266,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 9 | `/dashboard/payments/not-exist` | 상세 안 오류 안내 + 목록 링크, `/api/payments/not-exist` 404 |
 | 10 | `browser_resize` 375px·1280px | 툴바·테이블·상세 레이아웃 깨짐 없음, 콘솔 오류·하이드레이션 경고 0건 |
 
-### Phase 3: Notion 연동 교체
+### Phase 3: Notion 연동 교체 ✅
 
 **목표**: 서버에서만 Notion을 조회·변환하고 60초 태그 캐시로 제공하며, Phase 2 화면이 목업 대신 Notion 샘플 데이터로 동작한다
 **완료 기준**: Vercel 배포 주소에서 목업 스모크 통과(T088), `npm test` 통과(T042~T055), `/dashboard/payments`에 Notion 샘플 약 30건 표시, Notion에서 직접 고친 값이 새로고침 버튼으로 즉시 반영, `src/lib/notion/*`·`env.server.ts`·서버 전용 `src/lib/payments/{data,cache}.ts`가 `"use client"` 파일에서 import되지 않음(Grep), `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
@@ -319,7 +319,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - See: `docs/tasks/T054-payments-refresh-api.md`
 - [x] T055 T054 테스트 — 케이스: 401 / 200 + 만료 호출 / 만료 오류 / `refreshPayments` 호출 순서·실패 시 무효화 미호출 (상세: T054 파일). 라우트 3개·`refreshPayments` 4개(전체 573개) ✅
 - [x] T056 Playwright MCP 검증 — Notion에서 제목 수정 → 목록 이전 값 → 새로고침 버튼 → 새 값 (상세: T054 파일). 제목 임시 수정(사용자 승인) → F5는 이전 제목(캐시) → 버튼으로 새 제목, 원복 완료, 콘솔 오류 0건 ✅
-- [ ] T057 Phase 3 마무리 🔜 다음 — `/check`, `code-reviewer`로 `NEXT_PUBLIC_` 없음·`server-only` 적용·토큰 로그 없음 점검. `phase-3-done` push 직후 Vercel Production에 Notion 변수 2개만 먼저 추가하고 Redeploy(아래 결정 사항 2026-12-17)
+- [x] T057 Phase 3 마무리 — `/check`, `code-reviewer`로 `NEXT_PUBLIC_` 없음·`server-only` 적용·토큰 로그 없음 점검. `phase-3-done` push 직후 Vercel Production에 Notion 변수 2개만 먼저 추가하고 Redeploy(아래 결정 사항 2026-12-17). lint·`tsc --noEmit`·테스트 585개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정·권장 0건(참고 3건, 아래 진행 메모). 회귀 1~7 통과(4·5는 T056 결과 인용, 5의 unknown 상태는 샘플 없어 생략). 회귀 7에서 찾은 3건 수정(사용자 승인): 목록의 "없음" 오류를 502 연결 안내로, 새로고침 재조회 실패 시 실패 토스트, data source ID를 캐시 키에 포함 ✅
 
 **Playwright 회귀 시나리오 (Phase 3 완료 확인)** — Notion 샘플 데이터 기준
 
@@ -354,7 +354,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T067 | T066 화면 검증 | E2E | F003, F004 | - (Playwright MCP) | T066 | S | T066 파일 시나리오 1~8 통과 (샘플 데이터) |
 | T068 | Phase 4 마무리 | 마무리 | - | - | T058~T067, T090 | S | `/check`·`code-reviewer`(서버 측 전이 거부·쓰기 인증) 통과, 회귀 시나리오 통과 |
 
-- [ ] T089 배포 환경 Notion 변수·캐시 확인 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장
+- [ ] T089 배포 환경 Notion 변수·캐시 확인 🔜 다음 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장
   - See: `docs/tasks/T089-vercel-notion-cache-check.md`
 - [ ] T090 Playwright MCP 배포 스모크 — 60초 캐시 적중, Notion 직접 수정 → 새로고침 버튼 즉시 반영, 다른 세션에도 반영, 응답에 토큰·원문 계좌 없음 (상세: T089 파일)
 - [ ] T058 상태 변경 서버 로직 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입
@@ -692,6 +692,13 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-11-15] (신규 확인) `server-only` 패키지 미설치, 현재 코드에 `server-only` 사용처 없음(`session.ts`는 `node:crypto`로만 서버 전용) → T001에서 설치
 - [2026-11-16] (의존성 보완) T056·T065 선행 작업에 T051 추가 — 두 E2E는 Notion 샘플 데이터 전제인데 T051 전에는 목록·상세가 목업(`data.ts`)을 사용. 특히 T058은 Notion 저장소를 직접 쓰므로 T051 전 상세에서 처리하면 목업 ID로 Notion 쓰기를 시도해 404
 - [2026-11-15] (신규 결정) 도메인 타입 파일을 `src/lib/payments.ts`가 아닌 `src/lib/payments/types.ts`로 둠 (같은 이름의 파일·폴더 공존 회피), 조회 조건 스키마는 `src/lib/validations/payments-query.ts`
+
+- [2026-12-17] **T057 회귀 7(잘못된 `NOTION_DATA_SOURCE_ID`)에서 찾은 3건 수정 (사용자 승인)**
+  - 목록 API: Notion `object_not_found`·`validation_error`는 1건 조회와 달리 data source 설정 문제 → `notionErrorResponse(error, "list")`로 502 "Notion 연결을 확인해 주세요." (로그 힌트 `NOTION_DATA_SOURCE_ID와 통합 공유를 확인하세요`). 상세는 기존대로 404
+  - `refreshPayments`: `invalidateQueries(..., { throwOnError: true })` — 화면의 재조회가 실패하면 "새로 불러왔습니다" 대신 실패 토스트
+  - 캐시 키에 data source ID 포함(`unstable_cache` 인수) — Vercel 데이터 캐시는 배포를 넘어 유지되므로 ID 교체 후 이전 DB 값이 보이지 않게
+- [2026-12-17] **SDK·Next 서버 로그의 Notion 원문 메시지 수용 (T057)**: `@notionhq/client` WARN 로그(`request fail`)와 Next 캐시 백그라운드 재조회 실패 로그에 Notion 원문 메시지(data source ID·통합 이름 포함)가 남는다. 토큰은 없고 응답에는 나가지 않으므로 수용. T041 주석의 "SDK 로그에는 오류 코드만" 서술은 `client.ts`에서 정정
+- [2026-12-17] **T057 `code-reviewer` 참고 사항 (반드시 수정·권장 0건)**: ① `parseServerEnv` 오류가 로그에 `unexpected Error`로만 남음 → 필요 시 `ServerEnvError` 클래스 ② `payment-mapper` 속성 경고가 건수×속성만큼 반복될 수 있음 → 운영에서 문제 되면 호출당 1회로 ③ 상세는 다른 DB 페이지 ID도 변환(PRD 비범위 parent 검증, 기록용)
 
 ### 로드맵 개정 이력
 

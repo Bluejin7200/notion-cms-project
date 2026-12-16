@@ -70,8 +70,9 @@ export function paymentDetailQueryOptions(id: string) {
 /**
  * 새로고침: 서버 캐시(목록·집계 60초)를 먼저 비운 뒤 지급 요청 쿼리(목록·상세·요약)를 모두 무효화해 다시 조회한다.
  * 서버 만료가 실패하면 무효화하지 않고 오류를 그대로 던진다 (오래된 캐시를 다시 받아 "갱신됨"으로 보이지 않게)
+ * 화면에 떠 있는 쿼리의 재조회가 실패해도 오류를 던진다 (목록은 오류인데 성공 토스트가 뜨지 않게)
  */
 export async function refreshPayments(queryClient: QueryClient) {
   await apiPost<{ ok: true }>("/api/payments/refresh")
-  await queryClient.invalidateQueries({ queryKey: paymentsKeys.all })
+  await queryClient.invalidateQueries({ queryKey: paymentsKeys.all }, { throwOnError: true })
 }

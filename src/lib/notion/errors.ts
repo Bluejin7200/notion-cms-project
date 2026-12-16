@@ -30,6 +30,19 @@ export abstract class HttpMappedError extends Error {
 }
 
 const NOTION_CONNECTION_HINT = "통합 공유와 NOTION_TOKEN을 확인하세요"
+const NOTION_DATA_SOURCE_HINT = "NOTION_DATA_SOURCE_ID와 통합 공유를 확인하세요"
+
+/**
+ * 오류가 난 호출의 범위.
+ * - "item"(기본): 지급 요청 1건 조회·쓰기 → "없음"은 404 "지급 요청을 찾을 수 없습니다."
+ * - "list": data source 전체 조회 → "없음"은 data source ID·공유 설정 문제이므로 502 "Notion 연결을 확인해 주세요."
+ */
+export type NotionErrorScope = "item" | "list"
+
+const LIST_NOT_FOUND_CODES: ReadonlySet<string> = new Set([
+  APIErrorCode.ObjectNotFound,
+  APIErrorCode.ValidationError,
+])
 
 // 코드·상태만 기록한다 (원문 메시지·본문·헤더에는 토큰·ID가 섞일 수 있어 남기지 않음)
 function logNotionError(code: string, status: number | undefined) {
@@ -63,7 +76,7 @@ function mapNotionCode(code: string): HttpErrorInfo {
 }
 
 /** 임의의 오류를 안전한 `{ status, message }`로 바꾼다 (Route Handler의 catch에서 사용) */
-export function toNotionHttpError(error: unknown): HttpErrorInfo {
+export function toNotionHttpError(error: unknown, scope: NotionErrorScope = "item"): HttpErrorInfo {
   if (error instanceof HttpMappedError) {
     return { status: error.status, message: error.message }
   }
@@ -71,6 +84,10 @@ export function toNotionHttpError(error: unknown): HttpErrorInfo {
   if (isNotionClientError(error)) {
     // SDK enum에 없는 코드(bad_gateway 등)는 UnknownHTTPResponseError(response_error)로 오며 502로 처리
     const status = isHTTPResponseError(error) ? error.status : undefined
+    if (scope === "list" && LIST_NOT_FOUND_CODES.has(error.code)) {
+      console.error("[notion]", error.code, status, NOTION_DATA_SOURCE_HINT)
+      return { status: 502, message: NOTION_ERROR_MESSAGES.connection }
+    }
     logNotionError(error.code, status)
     return mapNotionCode(error.code)
   }
@@ -82,7 +99,7 @@ export function toNotionHttpError(error: unknown): HttpErrorInfo {
 }
 
 /** `toNotionHttpError` 결과를 그대로 JSON 오류 응답으로 만든다 */
-export function notionErrorResponse(error: unknown) {
-  const { status, message } = toNotionHttpError(error)
+export function notionErrorResponse(error: unknown, scope: NotionErrorScope = "item") {
+  const { status, message } = toNotionHttpError(error, scope)
   return apiError(message, status)
 }

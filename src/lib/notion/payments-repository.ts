@@ -19,10 +19,12 @@ export const RECORD_LIMIT_WARNING = "[notion] 지급 요청이 10,000건을 넘�
  * - 10,000건 초과 시 상한까지만 반환하고 경고 로그를 남긴다 (사용자 확정 기본안, 2026-12-17)
  * - 429·5xx 재시도는 SDK 자동 재시도(기본 2회, Retry-After 존중)에 맡기고, 그 뒤의 오류는 그대로 전파한다
  *   (HTTP 응답 매핑은 Route Handler에서 notionErrorResponse로)
+ * - dataSourceId를 생략하면 환경변수 값을 쓴다 (캐시 계층은 캐시 키와 같은 값을 넘김)
  */
-export async function queryAllPaymentRecords(): Promise<PaymentRecord[]> {
+export async function queryAllPaymentRecords(
+  dataSourceId: string = getDataSourceId(),
+): Promise<PaymentRecord[]> {
   const client = getNotionClient()
-  const dataSourceId = getDataSourceId()
 
   const records: PaymentRecord[] = []
   let fetched = 0

@@ -1022,7 +1022,7 @@
       "id": "7f74be15-87fa-4eee-ae53-191ee5b0fc2e",
       "name": "[P3] T057 Phase 3 마무리",
       "description": "/check, code-reviewer로 NEXT_PUBLIC_ 없음·server-only 적용·토큰 로그 없음·'use client' 파일의 서버 모듈 import 0건 점검, 회귀 시나리오 1~7(Notion 샘플) 통과 후 Phase 3 ✅.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "40c73182-5211-4a7a-bc4d-e9e135cd3e84"
@@ -1035,9 +1035,11 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-16T18:12:57.000Z",
       "implementationGuide": "시나리오 7(잘못된 DATA_SOURCE_ID)은 확인 후 원복.",
-      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~7 통과"
+      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~7 통과",
+      "completedAt": "2026-12-16T18:12:57.000Z",
+      "summary": "/check·code-reviewer 통과(반드시 수정·권장 0건), 회귀 1~7 통과, 회귀 7에서 찾은 3건 수정(목록 not_found→502, 새로고침 재조회 실패 토스트, 캐시 키에 data source ID). 테스트 585개"
     },
     {
       "id": "8d6aa032-065f-439a-9d45-2b93592f59d9",

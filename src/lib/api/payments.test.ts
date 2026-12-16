@@ -1,4 +1,4 @@
-import { keepPreviousData, QueryClient } from "@tanstack/react-query"
+import { keepPreviousData, QueryClient, QueryObserver } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ApiRequestError } from "@/lib/api/client"
@@ -203,7 +203,7 @@ describe("refreshPayments", () => {
     expect(calledUrl()).toBe("/api/payments/refresh")
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST")
     expect(invalidate).toHaveBeenCalledTimes(1)
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["payments"] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["payments"] }, { throwOnError: true })
     expect(order).toEqual(["post", "invalidate"])
   })
 
@@ -223,6 +223,20 @@ describe("refreshPayments", () => {
     expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(true)
     expect(isInvalidated(paymentsKeys.summary)).toBe(true)
     expect(isInvalidated(["orders", {}])).toBe(false)
+  })
+
+  it("화면에 떠 있는 쿼리의 재조회가 실패하면 오류를 던진다 (성공 토스트 방지)", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const refetchError = new Error("refetch failed")
+    const observer = new QueryObserver(queryClient, {
+      queryKey: paymentsKeys.list(BASE),
+      queryFn: () => Promise.reject(refetchError),
+    })
+    const unsubscribe = observer.subscribe(() => {})
+
+    await expect(refreshPayments(queryClient)).rejects.toBe(refetchError)
+    unsubscribe()
   })
 
   it.each([
