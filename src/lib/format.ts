@@ -10,6 +10,17 @@ export function formatDate(date: DateInput, pattern = "yyyy. MM. dd.") {
   return format(new Date(date), pattern, { locale: ko })
 }
 
+/**
+ * 날짜만 있는 문자열(YYYY-MM-DD)을 formatDate와 같은 모양으로 표시. 예: 2026-11-20 → 2026. 11. 20.
+ * Date로 바꾸지 않으므로 브라우저 시간대와 관계없이 같은 날짜를 보여준다
+ * (new Date("2026-11-20")은 UTC 자정이라 UTC보다 늦은 시간대에서는 하루 전으로 표시됨).
+ * 형식이 다르면 원문을 그대로 반환
+ */
+export function formatIsoDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return match ? `${match[1]}. ${match[2]}. ${match[3]}.` : value
+}
+
 /** 현재 기준 상대 시간. 예: 3분 전 */
 export function formatRelative(date: DateInput) {
   return formatDistanceToNow(new Date(date), { addSuffix: true, locale: ko })

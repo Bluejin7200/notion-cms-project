@@ -652,7 +652,7 @@
       "id": "78ad6fd8-a00a-489b-a198-6a44de706588",
       "name": "[P2] T033+T034 목록 테이블 연결",
       "description": "payments-table: 6개 컬럼(제목·수령처·금액·지급 예정일·분류·상태, 계좌 없음), 제목 셀 Link, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정. F001·F007. 상세: docs/tasks/T033-payments-table.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "add04896-1b5d-401c-914c-2f3ba18a203c"
@@ -662,7 +662,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:50.919Z",
-      "updatedAt": "2026-11-15T16:47:50.919Z",
+      "updatedAt": "2026-12-16T12:31:28.207Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payments-table.tsx",
@@ -676,7 +676,9 @@
         }
       ],
       "implementationGuide": "orders-table 분기 패턴 재사용. T034 Playwright: 시나리오 1~10, 375px·1280px.",
-      "verificationCriteria": "6개 컬럼 표시, 로딩·빈·오류 분기 동작, 시나리오 1~10 통과"
+      "verificationCriteria": "6개 컬럼 표시, 로딩·빈·오류 분기 동작, 시나리오 1~10 통과",
+      "summary": "payments-table.tsx 추가(6개 컬럼·계좌 없음, 제목 Link, 상태+연체 배지, 스켈레톤 10행, 빈 상태 2종+조건 초기화, 오류 Alert+다시 시도, DataPagination+범위 밖 보정, 모바일 분류 숨김·가로 스크롤), 페이지 연결. 날짜만 있는 값용 formatIsoDate(format.ts, 시간대 비의존) + 테스트 6개. T034 Playwright 시나리오 1~10 통과(500 차단 후 다시 시도 재요청 포함), 하이드레이션 경고 없음. 전체 테스트 410개 통과. 남은 이슈: TanStack 기본 재시도 3회로 오류 표시 약 7초 지연 → T035에서 4xx 재시도 여부 결정.",
+      "completedAt": "2026-12-16T12:31:28.206Z"
     },
     {
       "id": "f3d985e3-4f77-498d-95eb-d12639ecbade",

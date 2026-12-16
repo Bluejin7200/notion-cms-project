@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { PageHeader } from "@/components/common/page-header"
+import { PaymentsTable } from "@/components/payments/payments-table"
 import { PaymentsToolbar } from "@/components/payments/payments-toolbar"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -19,7 +20,7 @@ export default function PaymentsPage() {
       <Card>
         <CardContent className="flex flex-col gap-4">
           <PaymentsToolbar />
-          {/* 목록 테이블은 T033에서 연결 */}
+          <PaymentsTable />
         </CardContent>
       </Card>
     </>

@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021~T032 ✅), 다음 작업 T033
+- **현재 진행**: Phase 2 진행 중 (T021~T034 ✅), 다음 작업 T035
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -234,10 +234,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T031 목록 페이지 셸·툴바·배지 — warning·success 색 토큰과 배지 색 약속표, 디바운스 검색, 상태 Select, 연체만 Switch, 새로고침 버튼, 조건 변경 시 page 초기화 ✅
   - See: `docs/tasks/T031-payments-toolbar-and-badges.md`
 - [x] T032 Playwright MCP 검증 — 검색 입력 → URL `q` 반영, 연체만 토글 → `overdue=true`, 새로고침 후 유지, 375px 세로 배치 (상세: T031 파일) ✅ 시나리오 1~9 통과
-- [ ] T033 목록 테이블 연결 🔜 다음 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정
+- [x] T033 목록 테이블 연결 — 제목 셀 `Link`, 로딩 스켈레톤·빈 상태·오류 재시도, 범위 밖 페이지 보정 ✅
   - See: `docs/tasks/T033-payments-table.md`
-- [ ] T034 Playwright MCP 검증 — 필터별 행 수, 빈 결과 안내, 페이지 이동, 행 클릭 → 상세 URL (상세: T033 파일)
-- [ ] T035 상세 페이지 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert
+- [x] T034 Playwright MCP 검증 — 필터별 행 수, 빈 결과 안내, 페이지 이동, 행 클릭 → 상세 URL (상세: T033 파일) ✅ 시나리오 1~10 통과
+- [ ] T035 상세 페이지 🔜 다음 — 클라이언트 조회(`paymentDetailQueryOptions`), 증빙 3분기, 마스킹 경고 Alert, 오류는 상세 안 Alert
   - See: `docs/tasks/T035-payment-detail-page.md`
 - [ ] T036 Playwright MCP 검증 — 증빙 새 탭 링크·"유효하지 않은 링크"·"증빙 없음", 비마스킹 경고, 없는 ID 안내 (상세: T035 파일)
 - [ ] T037 사이드바 메뉴·breadcrumb — "주문" → "지급 요청"(`Banknote`), breadcrumb 계산을 `src/lib/breadcrumbs.ts` 순수 함수로 분리해 ID 세그먼트를 "상세"로
@@ -626,6 +626,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - **기존 `destructive`(반려) 배지는 라이트에서 3.97로 4.5:1 미달** (다크 4.64). shadcn 기본 토큰이고 버튼·오류 문구 등 앱 전체가 공용으로 씀 → **사용자 결정(2026-12-16): 그대로 둠** (스터디용 데모, 다크 4.64·흰 배경 위 글자 4.76은 기준 충족)
 - [2026-12-16] **T031 `/dashboard/payments`에 Suspense 경계 없음**: 대시보드 레이아웃이 `getSession()`으로 쿠키를 읽어 요청 시 렌더링 → `useSearchParams` 미리 렌더링 문제 없음 (`node_modules/next/dist/docs/app/api-reference/functions/use-search-params.md`). 기존 주문 페이지와 같은 구조
 - [2026-12-16] **T031 툴바 검색창 외부 URL 동기화**: 주문 툴바는 URL `q`가 링크 이동 등으로 바뀌어도 입력값이 남음 → 지급 요청 툴바는 렌더 중 상태 조정으로 `q`가 입력값(trim)과 다를 때만 맞춤 (대시보드 카드 링크 T073 대비)
+
+- [2026-12-16] **T033 날짜만 있는 값은 `formatIsoDate`로 표시**: 기존 `formatDate`는 `new Date("YYYY-MM-DD")`(UTC 자정)를 거쳐 UTC보다 늦은 시간대 브라우저에서 하루 전으로 보임 → `src/lib/format.ts`에 문자열만 바꾸는 `formatIsoDate` 추가(테스트 6개). 지급 예정일·처리일 표시(T035 상세 포함)는 이 함수 사용
+- [2026-12-16] **T033 확인: TanStack Query 기본 재시도 3회** (`src/lib/query-client.ts`에 `retry` 설정 없음) → 오류 응답 시 첫 요청 + 재시도 3회(약 7초) 뒤 오류 화면. **T035 상세는 404(없는 ID)에도 같은 지연이 생기므로 `retry`에서 4xx는 재시도하지 않게 할지 착수 시 결정**
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
