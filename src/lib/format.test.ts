@@ -4,6 +4,7 @@ import {
   formatCompactNumber,
   formatCurrency,
   formatDate,
+  formatIsoDate,
   formatNumber,
   formatRelative,
 } from "@/lib/format"
@@ -15,6 +16,22 @@ describe("formatDate", () => {
 
   it("패턴을 지정할 수 있다", () => {
     expect(formatDate(new Date(2026, 0, 5), "yyyy-MM-dd")).toBe("2026-01-05")
+  })
+})
+
+describe("formatIsoDate", () => {
+  it("YYYY-MM-DD를 formatDate 기본 패턴과 같은 모양으로 바꾼다", () => {
+    expect(formatIsoDate("2026-11-20")).toBe("2026. 11. 20.")
+    expect(formatIsoDate("2026-11-20")).toBe(formatDate("2026-11-20T00:00:00+09:00"))
+  })
+
+  it("Date로 바꾸지 않아 프로세스 시간대와 관계없이 같은 날짜", () => {
+    // UTC보다 늦은 시간대에서 new Date("2026-01-01")은 전날(12월 31일)로 표시됨
+    expect(formatIsoDate("2026-01-01")).toBe("2026. 01. 01.")
+  })
+
+  it.each(["", "2026-1-5", "2026-11-20T00:00:00Z", "20261120"])("형식이 다르면 원문 그대로: %j", (value) => {
+    expect(formatIsoDate(value)).toBe(value)
   })
 })
 
