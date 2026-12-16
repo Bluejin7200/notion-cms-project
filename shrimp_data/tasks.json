@@ -798,7 +798,7 @@
       "id": "83a8baaa-d62c-4af7-82c0-34d62f1c429b",
       "name": "[P3] T041+T042 Notion 클라이언트 생성",
       "description": "src/lib/notion/client.ts(import 'server-only'): getServerEnv()로 지연 생성 싱글톤 getNotionClient(), notionVersion '2026-03-11' 전달, 토큰 로그 금지. F009. 상세: docs/tasks/T041-notion-client.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "a6bedefd-d33b-4e30-88a0-c10ea71c2021"
@@ -808,7 +808,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-11-15T16:48:16.713Z",
+      "updatedAt": "2026-12-16T16:57:41.886Z",
       "relatedFiles": [
         {
           "path": "src/lib/notion/client.ts",
@@ -817,7 +817,9 @@
         }
       ],
       "implementationGuide": "T003 결론 적용. T042: 싱글톤/auth·notionVersion 전달/import 시 미생성/env 누락 시 오류.",
-      "verificationCriteria": "같은 인스턴스 반환, npx vitest run src/lib/notion/client.test.ts 통과"
+      "verificationCriteria": "같은 인스턴스 반환, npx vitest run src/lib/notion/client.test.ts 통과",
+      "summary": "src/lib/notion/client.ts(server-only, NOTION_VERSION '2026-03-11', getNotionClient ??= 지연 생성 싱글톤, getDataSourceId) 추가. 옵션은 auth·notionVersion만, 재시도 2회·타임아웃 60초·로그 WARN은 SDK 기본값(설치 SDK 5.35.0 소스로 확인). SDK 로그에 authorization 헤더 없음, 응답 본문은 DEBUG만 → DEBUG 금지 주석. T042 client.test.ts 8개 통과(전체 469), lint·tsc 통과, NOTION_TOKEN grep은 client.ts·테스트만, use client 파일 import 0건. 실제 API(.env.local)로 dataSources.retrieve·query 정상 확인.",
+      "completedAt": "2026-12-16T16:57:41.885Z"
     },
     {
       "id": "106dc08a-e85a-42e1-a87e-0c794258dcb4",

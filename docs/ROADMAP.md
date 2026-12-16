@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T041
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041·T042 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T043
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -296,10 +296,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T087 Vercel 첫 배포 (목업) — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행. Production `notion-cms-project-xi.vercel.app`, Node 24.x·Standard Protection 확인 ✅
   - See: `docs/tasks/T087-vercel-first-deploy.md`
 - [x] T088 Playwright MCP 배포 스모크 — 보호 리다이렉트, `Secure` 세션 쿠키, 연체 건 수 로컬과 일치(UTC 실행 확인), 상세·404 (상세: T087 파일). 시나리오 1~7 통과, KST 자정 직후(UTC 전날) 구간에서도 연체 4건 로컬과 일치 ✅
-- [ ] T041 Notion 클라이언트 🔜 다음 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지
+- [x] T041 Notion 클라이언트 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지. SDK 기본값(재시도 2회·타임아웃 60초·로그 WARN) 유지, 실제 API 조회 확인 ✅
   - See: `docs/tasks/T041-notion-client.md`
-- [ ] T042 T041 단위 테스트 — 케이스: 싱글톤 / `auth`·`notionVersion` 전달 / import 시 미생성 / env 누락 시 오류 (상세: T041 파일)
-- [ ] T043 속성 상수·변환 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더
+- [x] T042 T041 단위 테스트 — 케이스: 싱글톤 / `auth`·`notionVersion` 전달 / import 시 미생성 / env 누락 시 오류 (상세: T041 파일). 8개 통과(전체 469개) ✅
+- [ ] T043 속성 상수·변환 🔜 다음 — 12개 속성 이름 상수, 타입 가드(`any` 금지), rich_text 결합, date 날짜 부분, status 이름 → 코드, `last_edited_time` 보존, 쓰기 페이로드 빌더
   - See: `docs/tasks/T043-notion-payment-mapper.md`
 - [ ] T044 T043 단위 테스트 — 케이스: 정상 / 속성 누락 / 빈 값 / 예상 밖 타입 / 알 수 없는 상태·분류 옵션 / datetime → 날짜 / 쓰기 페이로드 (상세: T043 파일)
 - [ ] T045 Notion 오류 매핑 — `APIResponseError` 코드 → `{ status, message }`
