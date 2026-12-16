@@ -63,7 +63,7 @@
 **Vercel 설정 (사용자 진행, 캡처로 검토)**
 - GitHub Import(Clone 흐름 아님) → Team Hermes-blue(Hobby), 프로젝트 `notion-cms-project`, Preset Next.js, Root `./`, 빌드 기본값
 - Production 도메인: `https://notion-cms-project-xi.vercel.app`
-- 환경변수: `SESSION_SECRET`(Secret, Production and Preview, 44자 base64), `NEXT_PUBLIC_SITE_URL`(Config, Production) → Redeploy
+- 환경변수: `SESSION_SECRET`(Secret, Production and Preview, 44자 base64), `NEXT_PUBLIC_SITE_URL`(Config, Production) → Redeploy `9esTgiAXa` (2026-12-17 01:45, 첫 배포 `5EzeCpSjz` 대체). 값은 `metadataBase`에만 쓰여 HTML·JS 번들에 드러나지 않으므로 대시보드의 Redeploy 표시와 Production 정적 페이지 캐시 갱신 시각(`age`)으로 확인. Node.js Version Override 경고 사라짐(프로젝트 설정 24.x 반영)
 - Deployment Protection: Standard Protection, Node.js 24.x(`engines` 우선 적용 — "Node.js Version Override" 표시는 의도한 결과), Region `iad1`
 
 **T088 스모크 결과 (Playwright MCP, 2026-12-17 01:35~01:40 KST)**
@@ -78,6 +78,9 @@
 | 7 | ✅ 375·1280px에서 `/`·`/dashboard`·목록·상세 가로 넘침 0, 콘솔 오류·하이드레이션 경고 0건 (좁은 화면 표는 컨테이너 안 가로 스크롤) |
 
 **남은 이슈**
-- Build Logs 경고 3건 내용 미확인 (빌드는 성공) — 사용자 확인 후 기록
+- Build Logs 경고 3건 확인 (2026-12-17, 모두 배포·런타임 영향 없음, 조치 안 함)
+  1. `npm warn Unknown env config "cache-dir"` (Install·Build 단계 각 1회): Vercel 빌드 환경이 넣는 npm 설정이라 프로젝트에서 고칠 수 없음
+  2. `npm warn deprecated eslint@9.39.5`: eslint 9가 maintenance로 내려감(latest 10.x). devDependency이고 `next build`는 lint를 돌리지 않음. 10 업그레이드는 eslint-config-next 하위 플러그인(react·jsx-a11y·import) 호환 확인이 필요해 별도 작업으로 미룸 (`npm audit fix --force` 금지 규칙 유지)
+  3. `npm warn install-scripts ... unrs-resolver@1.12.2 (postinstall)`: npm 11 `allowScripts` 미승인 경고. eslint-config-next → eslint-import-resolver-typescript 경로의 개발 전용 패키지로, 플랫폼별 바이너리는 optional 의존성으로 설치되므로 빌드에 영향 없음. 승인(`npm install-scripts approve unrs-resolver`)은 필요해질 때 검토
 - Vercel 썸네일의 한글 □ 표시: 썸네일 렌더러 폰트 문제로 앱 영향 없음 (진행 메모)
 
