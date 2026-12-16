@@ -5,9 +5,9 @@
 
 import { getKstMonthRange, getKstWeekRange, isDateInRange } from "@/lib/date-kst"
 import { isOverdue } from "@/lib/payments/rules"
-import type { IsoDate, PaymentRecord, PaymentsSummary } from "@/lib/payments/types"
+import type { IsoDate, PaymentListRecord, PaymentsSummary } from "@/lib/payments/types"
 
-export function summarizePayments(records: readonly PaymentRecord[], today: IsoDate): PaymentsSummary {
+export function summarizePayments(records: readonly PaymentListRecord[], today: IsoDate): PaymentsSummary {
   const week = getKstWeekRange(today)
   const month = getKstMonthRange(today)
 

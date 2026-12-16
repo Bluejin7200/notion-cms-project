@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { HIDDEN_ACCOUNT_TEXT } from "@/lib/payments/rules"
 import type { PaymentRecord } from "@/lib/payments/types"
-import { toDetail, toListItem } from "@/lib/payments/views"
+import { toDetail, toListItem, toListRecord } from "@/lib/payments/views"
 
 const TODAY = "2026-12-14"
 
@@ -23,9 +23,37 @@ const record: PaymentRecord = {
   lastEditedTime: "2026-12-14T01:23:00.000Z",
 }
 
+describe("toListRecord", () => {
+  it("목록·집계 필드만 담고 계좌·증빙·메모·반려 사유를 뺀다", () => {
+    expect(toListRecord({ ...record, rejectReason: "사유" })).toEqual({
+      id: "page-1",
+      title: "11월 정산금",
+      requester: "김요청",
+      payee: "샘플상사",
+      amount: 1_500_000,
+      dueDate: "2026-12-13",
+      status: "approved",
+      category: "정산금",
+      processedDate: "2026-12-10",
+      lastEditedTime: "2026-12-14T01:23:00.000Z",
+    })
+  })
+
+  it("예상 밖 키가 섞여도 캐시 레코드로 새지 않는다", () => {
+    const withExtra = { ...record, secret: "노출 금지" } as PaymentRecord
+    expect(Object.keys(toListRecord(withExtra))).not.toContain("secret")
+  })
+
+  it("목록 행 변환 결과가 전체 레코드를 넘겼을 때와 같다", () => {
+    expect(toListItem(toListRecord(record), TODAY)).toEqual(toListItem(record, TODAY))
+  })
+})
+
 describe("toListItem", () => {
   it("계좌·증빙·메모·반려 사유 키를 포함하지 않는다", () => {
-    const keys = Object.keys(toListItem({ ...record, rejectReason: "사유" }, TODAY))
+    // 전체 레코드(민감 필드 포함)를 그대로 넘겨도 목록 행에는 담기지 않아야 한다
+    const withReason: PaymentRecord = { ...record, rejectReason: "사유" }
+    const keys = Object.keys(toListItem(withReason, TODAY))
     for (const key of ["account", "evidenceUrl", "evidence", "memo", "rejectReason", "accountMaskWarning"]) {
       expect(keys).not.toContain(key)
     }

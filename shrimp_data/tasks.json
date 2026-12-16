@@ -909,7 +909,7 @@
       "id": "6be933aa-0925-41d5-8dec-a2518068d618",
       "name": "[P3] T049+T050 목록·집계용 60초 태그 캐시",
       "description": "src/lib/payments/cache.ts(import 'server-only'): getCachedPaymentRecords()(태그 payments, 60초), expirePaymentsCache(). 목록·집계 공유. F009. 상세: docs/tasks/T049-payments-tag-cache.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "06b2ade9-d85d-4a33-9c6d-e79ac7df2dcb"
@@ -919,7 +919,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-12-12T13:44:21.229Z",
+      "updatedAt": "2026-12-16T17:38:10.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/cache.ts",
@@ -928,7 +928,9 @@
         }
       ],
       "implementationGuide": "T002 결론(ROADMAP 진행 메모): unstable_cache(fn, ['payments-records'], { tags: ['payments'], revalidate: 60 }), 만료는 revalidateTag('payments', { expire: 0 }) (updateTag는 Server Action 전용이라 불가). cacheComponents는 켜지 않음 → next.config.ts 수정 없음. 캐시 함수 안에서 cookies()/headers() 금지. 캐시 항목 2MB(JSON 글자 수) 상한 → 목록·집계용 필드만 캐시, 초과 시 캐시 없이 동작(개발 모드는 초과 시 오류). T050: 태그·수명 지정/만료 API 호출/저장소 오류 전파.",
-      "verificationCriteria": "60초 안 재조회 시 Notion 호출 없음, 만료 후 재조회, cache.test.ts 통과"
+      "verificationCriteria": "60초 안 재조회 시 Notion 호출 없음, 만료 후 재조회, cache.test.ts 통과",
+      "completedAt": "2026-12-16T17:38:10.000Z",
+      "summary": "src/lib/payments/cache.ts(server-only): getCachedPaymentRecords = unstable_cache(['payments-records'], tags payments, revalidate 60)로 목록·집계용 PaymentListRecord만 캐시(2MB 상한 대응, 사용자 확정), expirePaymentsCache = revalidateTag('payments', { expire: 0 }). types에 PaymentListRecord, views에 toListRecord, query·summary·toListItem 입력 확장. T050 테스트 6개 + toListRecord 3개(전체 555) 통과, lint·tsc·build 통과(/·/examples 정적 유지). 개발 서버에서 적중(Notion 1회)·만료 후 재조회 확인. 발견: revalidate는 stale-while-revalidate라 60초 경과 후 첫 요청은 이전 값(ROADMAP 결정 사항 기록)."
     },
     {
       "id": "40c73182-5211-4a7a-bc4d-e9e135cd3e84",

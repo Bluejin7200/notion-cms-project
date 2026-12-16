@@ -2,7 +2,7 @@
 // 서버가 전체 레코드를 받은 뒤 호출한다. 입력 배열은 변경하지 않는다
 
 import { isOverdue } from "@/lib/payments/rules"
-import type { IsoDate, PaymentRecord, PaymentsResponse } from "@/lib/payments/types"
+import type { IsoDate, PaymentListRecord, PaymentsResponse } from "@/lib/payments/types"
 import { toListItem } from "@/lib/payments/views"
 import type { PaymentsQuery } from "@/lib/validations/payments-query"
 
@@ -12,14 +12,14 @@ export function normalizeSearchText(value: string): string {
 }
 
 /** 제목·수령처·요청자 중 하나라도 검색어를 포함하는지 (keyword는 정규화된 값) */
-function matchesKeyword(record: PaymentRecord, keyword: string): boolean {
+function matchesKeyword(record: PaymentListRecord, keyword: string): boolean {
   return [record.title, record.payee, record.requester].some((field) =>
     normalizeSearchText(field).includes(keyword),
   )
 }
 
 /** 지급 예정일 오름차순, 빈 예정일은 맨 뒤, 동률은 제목 → id 순 */
-export function comparePayments(a: PaymentRecord, b: PaymentRecord): number {
+export function comparePayments(a: PaymentListRecord, b: PaymentListRecord): number {
   if (a.dueDate !== b.dueDate) {
     if (a.dueDate === null) return 1
     if (b.dueDate === null) return -1
@@ -35,7 +35,7 @@ export function comparePayments(a: PaymentRecord, b: PaymentRecord): number {
 
 export function queryPayments(
   { q, status, overdue, page, pageSize }: PaymentsQuery,
-  records: readonly PaymentRecord[],
+  records: readonly PaymentListRecord[],
   today: IsoDate,
 ): PaymentsResponse {
   const keyword = normalizeSearchText(q.trim())

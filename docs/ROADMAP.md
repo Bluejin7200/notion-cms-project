@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T048 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T049
+- **현재 진행**: Phase 3 진행 중 — T087·T088·T041~T050 완료 ✅ (Production `https://notion-cms-project-xi.vercel.app`), 다음 작업 T051
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -308,10 +308,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T047 저장소 — `queryAllPaymentRecords()` 100건 커서 반복·10,000건 상한·경고 로그·429 재시도, `getPaymentRecord(id)`. 재시도는 SDK 자동 재시도만(직접 백오프 없음), 실제 샘플 30건 조회 확인 ✅
   - See: `docs/tasks/T047-notion-payments-repository.md`
 - [x] T048 T047 단위 테스트 — 케이스: SDK 모킹 3회 커서 / `has_more` 종료 / 상한 / 429 재시도·상한 / 오류 전파 / 단건 null (상세: T047 파일). 20개 통과(전체 546개) ✅
-- [ ] T049 60초 태그 캐시 🔜 다음 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유
+- [x] T049 60초 태그 캐시 — `getCachedPaymentRecords()`(태그 `payments`), `expirePaymentsCache()`, 목록·집계 공유. 캐시에는 목록·집계용 필드만(`PaymentListRecord`), 개발 서버에서 적중·즉시 만료 확인, `next.config.ts` 변경 없음 ✅
   - See: `docs/tasks/T049-payments-tag-cache.md`
-- [ ] T050 T049 단위 테스트 — 케이스: 태그·수명 지정 / 만료 API 호출 / 저장소 오류 전파 (상세: T049 파일)
-- [ ] T051 목업 → Notion 교체 — `data.ts` 내부만 교체(목록은 캐시, 상세는 캐시 없음), Route Handler에 Notion 오류 매핑 적용. 목업 파일은 T076에서 제거
+- [x] T050 T049 단위 테스트 — 케이스: 태그·수명 지정 / 만료 API 호출 / 저장소 오류 전파 (상세: T049 파일). 6개 + `toListRecord` 3개 통과(전체 555개) ✅
+- [ ] T051 목업 → Notion 교체 🔜 다음 — `data.ts` 내부만 교체(목록은 캐시, 상세는 캐시 없음), Route Handler에 Notion 오류 매핑 적용. 목업 파일은 T076에서 제거
   - See: `docs/tasks/T051-switch-to-notion-source.md`
 - [ ] T052 T051 테스트 갱신 — 케이스: 404·502·503 매핑 / 목록이 캐시 함수 사용 / 상세가 캐시 미사용 / 오류 본문에 원문 없음 (상세: T051 파일)
 - [ ] T053 Playwright MCP 검증 — Notion 샘플로 Phase 2 회귀 시나리오 재실행, 비마스킹 계좌 경고 (상세: T051 파일)
@@ -603,6 +603,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 참고: 데모 로그인·공개 저장소로 위험을 수용한 스터디 프로젝트지만, next 취약점은 인증과 무관하게 서버에 영향을 주므로 배포(T084) 전에는 정리 필요
 
 ### 결정 사항
+
+- [2026-12-17] **캐시 항목은 목록·집계용 필드만 (T049, 사용자 확정)**: `PaymentListRecord`(= `PaymentRecord`에서 계좌·증빙·메모·반려 사유 제외)를 캐시에 저장해 2MB 상한 안에 약 8,000건까지 담는다. 넘으면 Next가 저장만 건너뛰어(운영은 경고 로그) 매 요청 전체 조회로 동작하며 별도 처리는 하지 않음. `queryPayments`·`summarizePayments`·`toListItem`은 `PaymentListRecord`를 받도록 넓힘(전체 레코드도 그대로 전달 가능)
+- [2026-12-17] **60초 캐시는 stale-while-revalidate (T049, 설치 소스 확인)**: `unstable_cache`의 `revalidate: 60`은 60초가 지난 뒤 첫 요청에 이전 값을 돌려주고 백그라운드에서 다시 조회한다. 그래서 Notion에서 직접 고친 내용은 "60초 경과 후 두 번째 요청"부터 보이며, 요청이 뜸하면 60초보다 늦게 보일 수 있다. 백그라운드 재조회가 실패하면 이전 값을 계속 쓴다. PRD의 수동 새로고침 버튼(T054, `{ expire: 0 }` 만료)으로 즉시 반영 가능하므로 정책은 바꾸지 않음 (`node_modules/next/dist/server/web/spec-extension/unstable-cache.js`)
 
 - [2026-12-08] **상태 배지·연체 색은 토큰 추가 방식**: 기존 Badge variant로는 연체와 반려가 같은 `destructive`(빨강)가 되어 F007 강조가 흐려짐 → `globals.css`에 `warning`·`success` 토큰, `badge.tsx`에 같은 이름의 variant 추가. 매핑은 요청 `outline` / 승인 `default` / 지급완료 `success` / 반려 `destructive` / 알 수 없음 `secondary` / 연체 `warning` (상세: T031 "색 약속표"). 대시보드 연체 카드(T073)도 `warning` 토큰 사용
 - [2026-12-08] **`ui-reviewer` 에이전트 보류**: UI 작업이 기존 패턴 재사용이고 Playwright 검증 작업 + `code-reviewer`(반응형 검사)로 충분. Phase 2(T031~T036) 이후 화면 사이 색·간격·빈 상태·다크 모드 불일치가 반복되면 재검토. 만들 경우 읽기 전용(Read·Grep·Glob + Playwright·shadcn·context7 MCP)으로, Tailwind v4(`@theme inline`, `.dark` 클래스 방식)·shadcn base-nova(`render` 규칙)·위 색 약속표를 채점 기준으로 삼음

@@ -63,11 +63,14 @@ export type PaymentRecord = {
   lastEditedTime: string
 }
 
+/**
+ * 목록·집계에 필요한 필드만 남긴 레코드 (계좌·증빙·메모·반려 사유 제외).
+ * 60초 캐시에 이 형태로 저장한다 — 캐시 항목 2MB 상한 대응, 민감 필드를 캐시에 남기지 않음 (T049)
+ */
+export type PaymentListRecord = Omit<PaymentRecord, "account" | "evidenceUrl" | "memo" | "rejectReason">
+
 /** 목록 행 (F008: 계좌·증빙·메모·반려 사유는 포함하지 않음) */
-export type PaymentListItem = Omit<
-  PaymentRecord,
-  "account" | "evidenceUrl" | "memo" | "rejectReason"
-> & {
+export type PaymentListItem = PaymentListRecord & {
   isOverdue: boolean
 }
 
