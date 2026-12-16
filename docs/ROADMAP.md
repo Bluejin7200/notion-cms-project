@@ -1,12 +1,13 @@
 # 지급 요청·승인 트래커 개발 로드맵
 
-> 기준 문서: `docs/PRD.md` (prd-validator 검증 반영본) | 작성일: 2026-11-15 | 갱신일: 2026-11-16
+> 기준 문서: `docs/PRD.md` (prd-validator 검증 반영본) | 작성일: 2026-11-15 | 갱신일: 2026-12-16
 
 ## 📌 개요
 
 - **목표**: Notion 지급 요청 데이터베이스를 원본으로 대시보드 집계, 목록(검색·상태·연체만·페이지), 상세(증빙·마스킹 계좌), 상태 변경(승인/지급완료/반려, 처리일·반려 사유 기록)이 동작하고, 기존 "주문" 예제와 개발용 목업은 모두 제거된 상태
-- **전체 구성**: Phase 7개(0~6), 작업 86개 (구현 39 / 테스트 27 / E2E 13 / 마무리 7), 예상 기간 약 38일 (1인 기준)
-  - 구현 39개에는 조사 2(T002·T003)·준비 3(T001·T006·T084)·문서 1(T083) 포함, 작업 파일은 구현 작업마다 1개씩 39개
+- **전체 구성**: Phase 7개(0~6), 작업 90개 (구현 41 / 테스트 27 / E2E 15 / 마무리 7), 예상 기간 약 39.5일 (1인 기준)
+  - 구현 41개에는 조사 2(T002·T003)·준비 5(T001·T006·T084·T087·T089)·문서 1(T083) 포함, 작업 파일은 구현 작업마다 1개씩 41개
+  - **배포는 단계적으로** (2026-12-16 변경): Phase 3 첫 작업에서 Vercel 연결·목업 상태 첫 배포(T087), Phase 4 첫 작업에서 Notion 변수·캐시 확인(T089), 이후 `phase-N-done` 푸시마다 Production 자동 배포, Phase 6에서 최종 점검(T084)
   - 계산 기준: 구현 S = 0.5일, M = 1일 / 테스트·E2E = 0.25일 / 마무리(`/check`·리뷰·회귀 시나리오) = 0.5일
 - **현재 상태**
   - **있음 (기존 기능 활용)**: 데모 인증·세션 쿠키(`src/lib/auth/*`, `src/app/api/auth/*`), `/dashboard/*` 보호(`src/proxy.ts`), 사이드바 레이아웃, 설정 페이지·표시 이름(`src/stores/preferences-store.ts`), Route Handler 헬퍼(`parseBody`/`apiError`), `apiFetch`/`queryOptions` 패턴, nuqs URL 동기화 패턴, `ConfirmDialog`·`ResponsiveDialog`·`DataPagination`·`EmptyState`·`PageHeader`, shadcn `Skeleton`·`Switch`·`Textarea`·`Badge`·`Alert`·`Select`·`Table`·`Tooltip`, `form-textarea`, sonner 토스트
@@ -55,6 +56,7 @@
 7. **멈춤**: 작업 하나(또는 Phase 하나)가 끝날 때마다 결과를 보고하고 다음 지시를 기다린다
 8. **커밋 (작업 단위)**: 사용자 확인 후 `/check` 통과 → `/git:commit`. 구현·짝 테스트·작업 파일·로드맵 갱신을 그 작업의 커밋에 함께 담고, 성격이 다른 변경(의존성·업그레이드·문서 등)이 섞이면 2~3개로 나눈다. Phase가 끝날 때 한 번에 몰아서 커밋하지 않는다
 9. **Phase 마무리**: `/check`, 필요 시 `code-reviewer`, Playwright 회귀 시나리오 통과 후 Phase 제목에 ✅, 마무리 커밋 뒤 `phase-N-done` 태그(예: `git tag phase-0-done`)
+10. **배포 확인 (T087 이후)**: `phase-N-done` 푸시 = `main` 푸시라 Vercel이 Production을 자동 배포한다. 다음 Phase 착수 전 Vercel 빌드 성공과 배포 주소 `/` 200을 확인하고, 실패하면 다음 Phase보다 먼저 고친다. 그 Phase에 배포 스모크 작업(T088·T090·T085)이 있으면 배포 주소에서 실행
 
 - 커밋 규칙 결정(2026-12-12): Phase 단위 커밋은 너무 커서 추적·되돌리기가 어렵고, 작업마다 검증·기록 후 멈추는 지점이 곧 검증된 상태이므로 작업 단위로 커밋하고 Phase는 태그로 묶는다
 - 테스트·E2E·마무리 작업은 별도 파일이 없다. 상세 케이스는 짝지어진 구현 작업 파일의 "테스트 체크리스트"에 작업 ID와 함께 있다
@@ -67,10 +69,10 @@
 | 0 | 기반 준비 | 의존성 설치, 캐시·Notion API 사용법 확정, 서버 전용 환경변수 검증, Notion 샘플 데이터 준비. 기존 화면 정상 동작 | F009 | 3.25일 |
 | 1 | 도메인 규칙 | 상태 전이·KST 주/월·연체·마스킹·검색·집계 규칙이 `npm test`로 검증됨 | F001~F008 | 6일 |
 | 2 | 목록·상세 읽기 슬라이스 (목업) | 사이드바 "지급 요청"에서 목업 데이터로 검색·필터·연체만·페이지 이동, 행 클릭 → 상세 표시 | F001, F002, F003(준비), F007, F008, F011 | 9일 |
-| 3 | Notion 연동 교체 | 같은 화면이 Notion 샘플 데이터로 동작, 60초 캐시 + 새로고침 버튼으로 즉시 반영 | F001, F002, F007, F008, F009 | 7.25일 |
-| 4 | 상태 변경 | 상세에서 승인/지급완료/반려 → Notion 반영, 409 충돌 안내, 목록 즉시 갱신 | F003, F004, F009 | 5.25일 |
+| 3 | Notion 연동 교체 | Vercel 첫 배포(목업), 같은 화면이 Notion 샘플 데이터로 동작, 60초 캐시 + 새로고침 버튼으로 즉시 반영 | F001, F002, F007, F008, F009, F010, F011 | 8일 |
+| 4 | 상태 변경 | 배포 환경 Notion·캐시 확인, 상세에서 승인/지급완료/반려 → Notion 반영, 409 충돌 안내, 목록 즉시 갱신 | F003, F004, F009 | 6일 |
 | 5 | 대시보드 집계 | 이번 주/달 금액, 상태별 건수, 연체 카드, 카드 클릭 → 조건 목록 이동 | F005, F006, F007, F009, F011 | 3.25일 |
-| 6 | 정리·통합 | 주문 예제·목업 제거, 홈 문구 교체, 인증·설정 회귀 통과, 배포 | F009, F010, F011, F012, F013 | 4일 |
+| 6 | 정리·통합 | 주문 예제·목업 제거, 홈 문구 교체, 인증·설정 회귀 통과, 최종 배포 점검 | F009, F010, F011, F012, F013 | 4일 |
 
 ## 🔗 의존성 흐름
 
@@ -83,13 +85,15 @@ Phase 1: T008 타입 ─ T010 전이 / T012 KST ─ T014 규칙·변환 ─ T016
 Phase 2:           └ T021 client ─ T023 목업 소스 ─ T025/T027 API ─ T029 호출·URL 훅
                                     ─ T031 툴바 ─ T033 테이블 / T035 상세 ─ T037 메뉴
                                                          │
-Phase 3: T041 클라이언트 ─ T043 변환 / T045 오류 ─ T047 저장소 ─ T049 캐시 ─ T051 목업→Notion 교체(T006 필요) ─ T054 새로고침
+Phase 3: T087 Vercel 첫 배포(목업, phase-2-done 푸시 후) ─ T088 배포 스모크
+         T041 클라이언트 ─ T043 변환 / T045 오류 ─ T047 저장소 ─ T049 캐시 ─ T051 목업→Notion 교체(T006 필요) ─ T054 새로고침
                                                          │
-Phase 4: T058 상태 변경 로직 ─ T060 API ─ T062 mutation ─ T064 처리 버튼 ─ T066 반려 다이얼로그
+Phase 4: T089 배포 Notion 변수·캐시 확인(phase-3-done 푸시 후) ─ T090 배포 스모크
+         T058 상태 변경 로직 ─ T060 API ─ T062 mutation ─ T064 처리 버튼 ─ T066 반려 다이얼로그
                                                          │
 Phase 5: T069 요약 API / T071 링크 빌더 ─ T073 요약 카드·대시보드 교체
                                                          │
-Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 배포
+Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 최종 배포 점검 ─ T085 스모크
 ```
 
 - **병렬 가능**
@@ -97,6 +101,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - Phase 1 안에서 T008 계열과 T012(KST 날짜)는 서로 독립
   - Phase 2(목업 읽기 슬라이스)와 Phase 3 앞부분(T041·T043·T045·T047)은 서로 독립 — 두 사람이면 병렬 진행 가능
   - T006(Notion 샘플 데이터)은 외부 준비라 늦어져도 Phase 1·2 진행에 영향 없음. **T051 착수 전까지만** 끝나면 됨
+  - T087(Vercel 첫 배포)은 Phase 3 구현(T041~)과 독립 — Vercel 계정 준비가 늦어지면 T041부터 진행하고 T057 전까지만 끝내면 됨. T089도 T058 구현과 독립이지만, 결과가 T062 무효화 설계에 영향을 줄 수 있어 **T062 착수 전** 완료 권장
 - 주문 예제·목업 제거(T076)는 대시보드 교체(T073)와 Notion 교체(T051)가 끝난 뒤 (현재 대시보드가 `queryOrders`를 직접 사용)
 
 ## 📋 Phase별 작업
@@ -264,10 +269,12 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 ### Phase 3: Notion 연동 교체
 
 **목표**: 서버에서만 Notion을 조회·변환하고 60초 태그 캐시로 제공하며, Phase 2 화면이 목업 대신 Notion 샘플 데이터로 동작한다
-**완료 기준**: `npm test` 통과(T042~T055), `/dashboard/payments`에 Notion 샘플 약 30건 표시, Notion에서 직접 고친 값이 새로고침 버튼으로 즉시 반영, `src/lib/notion/*`·`env.server.ts`·서버 전용 `src/lib/payments/{data,cache}.ts`가 `"use client"` 파일에서 import되지 않음(Grep), `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
+**완료 기준**: Vercel 배포 주소에서 목업 스모크 통과(T088), `npm test` 통과(T042~T055), `/dashboard/payments`에 Notion 샘플 약 30건 표시, Notion에서 직접 고친 값이 새로고침 버튼으로 즉시 반영, `src/lib/notion/*`·`env.server.ts`·서버 전용 `src/lib/payments/{data,cache}.ts`가 `"use client"` 파일에서 import되지 않음(Grep), `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
 
 | ID | 작업 | 유형 | 관련 기능 | 파일 | 선행 작업 | 크기 | 완료 기준 |
 |----|------|------|----------|------|----------|------|----------|
+| T087 | Vercel 프로젝트 연결·첫 배포 (목업) | 구현(준비) | F010, F011 | `package.json`(`engines` 24.x), Vercel 프로젝트 설정 | T040 | S | Vercel 빌드 성공(Node 24.x), Production `SESSION_SECRET` 설정, 배포 주소 `/` 200 |
+| T088 | T087 배포 스모크 | E2E | F010, F011 | - (Playwright MCP) | T087 | S | 배포 주소에서 T087 파일 시나리오 1~7 통과 (UTC 실행에서도 연체 판정이 로컬과 같음) |
 | T041 | Notion 클라이언트 생성 | 구현 | F009 | `src/lib/notion/client.ts` | T003, T004 | S | `getNotionClient()`가 같은 인스턴스 반환, 생성 시 `notionVersion` 전달 |
 | T042 | T041 단위 테스트 | 테스트 | F009 | `src/lib/notion/client.test.ts` | T041 | S | `npx vitest run src/lib/notion/client.test.ts` 통과 |
 | T043 | 속성 이름 상수·Notion 페이지 → `PaymentRecord` 변환 | 구현 | F001, F002, F007, F008, F009 | `src/lib/notion/payment-schema.ts`, `src/lib/notion/payment-mapper.ts` | T003, T008 | M | 픽스처 페이지가 `PaymentRecord`로 변환, 옵션명 불일치 → `"unknown"` |
@@ -284,8 +291,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T054 | 새로고침 API `POST /api/payments/refresh` 연결 | 구현 | F009 | `src/app/api/payments/refresh/route.ts`, `src/lib/api/payments.ts` | T029, T031, T049 | S | 새로고침 버튼 → `POST /api/payments/refresh` 200 → 목록 재조회 |
 | T055 | T054 Route Handler 테스트 | 테스트 | F009 | `src/app/api/payments/refresh/route.test.ts`, `src/lib/api/payments.test.ts` | T054 | S | 두 파일 `npx vitest run` 통과 |
 | T056 | T054 화면 검증 | E2E | F009 | - (Playwright MCP) | T051, T055 | S | Notion 직접 수정 → 새로고침 버튼으로 즉시 반영 (T054 파일 시나리오 1~6) |
-| T057 | Phase 3 마무리 | 마무리 | - | - | T041~T056 | S | `/check`·`code-reviewer`(토큰 경계) 통과, 회귀 시나리오 통과 |
+| T057 | Phase 3 마무리 | 마무리 | - | - | T041~T056, T088 | S | `/check`·`code-reviewer`(토큰 경계) 통과, 회귀 시나리오 통과 |
 
+- [ ] T087 Vercel 첫 배포 (목업) — `phase-2-done` 푸시 후 GitHub 저장소 Import, `engines`를 `24.x`로 고정(`>=22`는 Vercel에서 최신 26.x로 배포됨), Production에 `SESSION_SECRET`·`NEXT_PUBLIC_SITE_URL`만 설정(Notion 변수는 T089), Deployment Protection은 Standard 유지해 Production 도메인 공개. 외부 설정은 사용자 확인 후 진행
+  - See: `docs/tasks/T087-vercel-first-deploy.md`
+- [ ] T088 Playwright MCP 배포 스모크 — 보호 리다이렉트, `Secure` 세션 쿠키, 연체 건 수 로컬과 일치(UTC 실행 확인), 상세·404 (상세: T087 파일)
 - [ ] T041 Notion 클라이언트 — `import "server-only"`, 지연 생성 싱글톤, 토큰 로그 금지
   - See: `docs/tasks/T041-notion-client.md`
 - [ ] T042 T041 단위 테스트 — 케이스: 싱글톤 / `auth`·`notionVersion` 전달 / import 시 미생성 / env 누락 시 오류 (상세: T041 파일)
@@ -326,10 +336,12 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 ### Phase 4: 상태 변경
 
 **목표**: 상세 페이지에서 전이 규칙에 맞는 처리만 가능하고, 결과가 Notion과 화면에 반영된다
-**완료 기준**: 요청 건 승인 → Notion 상태·처리일(KST 오늘) 갱신, 승인 건 반려(사유 필수) → 반려 사유 기록, 지급완료·반려·unknown 건은 버튼 없음, 요청 → 지급완료 직접 전송 시 서버 422, Notion에서 먼저 고친 뒤 처리하면 409 안내 후 최신 상태 표시, 처리 후 목록에 즉시 반영, `npm test`·`/check`·`code-reviewer` 통과, 회귀 시나리오 통과
+**완료 기준**: 배포 환경 Notion·캐시 스모크 통과(T090), 요청 건 승인 → Notion 상태·처리일(KST 오늘) 갱신, 승인 건 반려(사유 필수) → 반려 사유 기록, 지급완료·반려·unknown 건은 버튼 없음, 요청 → 지급완료 직접 전송 시 서버 422, Notion에서 먼저 고친 뒤 처리하면 409 안내 후 최신 상태 표시, 처리 후 목록에 즉시 반영, `npm test`·`/check`·`code-reviewer` 통과, 회귀 시나리오 통과
 
 | ID | 작업 | 유형 | 관련 기능 | 파일 | 선행 작업 | 크기 | 완료 기준 |
 |----|------|------|----------|------|----------|------|----------|
+| T089 | 배포 환경 Notion 변수·캐시 확인 | 구현(준비) | F009 | Vercel 프로젝트 설정 | T057, T087 | S | 배포 주소 `/api/payments` `total`이 샘플 건수와 일치, 새로고침 버튼으로 즉시 반영, 다중 인스턴스 리스크 결과 기록 |
+| T090 | T089 배포 스모크 | E2E | F009 | - (Playwright MCP) | T089 | S | 배포 주소에서 T089 파일 시나리오 1~7 통과 |
 | T058 | 상태 변경 서버 로직 (재조회·충돌 검사·쓰기) | 구현 | F003, F004, F009 | `src/lib/payments/update-status.ts`, `src/lib/notion/payments-repository.ts`, `src/lib/notion/errors.ts` | T010, T012, T014, T045, T047 | M | `lastEditedTime` 불일치 → `PaymentConflictError`(쓰기 0회), 허용 전이 → `pages.update` 1회 |
 | T059 | T058 단위 테스트 | 테스트 | F003, F004 | `src/lib/payments/update-status.test.ts` | T058 | S | `npx vitest run src/lib/payments/update-status.test.ts` 통과 |
 | T060 | 상태 변경 API `POST /api/payments/[id]/status` | 구현 | F003, F004, F009 | `src/app/api/payments/[id]/status/route.ts` | T049, T058 | S | 성공 200 + 갱신 상세, 409·422·404·400·401 응답, 성공 시에만 캐시 만료 |
@@ -340,8 +352,11 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T065 | T064 화면 검증 | E2E | F003, F004 | - (Playwright MCP) | T051, T064 | S | T064 파일 시나리오 1~10 통과 (샘플 데이터) |
 | T066 | 반려 사유 다이얼로그 | 구현(UI) | F003, F004 | `src/components/payments/reject-dialog.tsx`, `src/components/payments/payment-actions.tsx` | T064 | S | 공백 사유 제출 차단·오류 표시, 2000자 초과 차단, 성공 시 반려 사유 표시 |
 | T067 | T066 화면 검증 | E2E | F003, F004 | - (Playwright MCP) | T066 | S | T066 파일 시나리오 1~8 통과 (샘플 데이터) |
-| T068 | Phase 4 마무리 | 마무리 | - | - | T058~T067 | S | `/check`·`code-reviewer`(서버 측 전이 거부·쓰기 인증) 통과, 회귀 시나리오 통과 |
+| T068 | Phase 4 마무리 | 마무리 | - | - | T058~T067, T090 | S | `/check`·`code-reviewer`(서버 측 전이 거부·쓰기 인증) 통과, 회귀 시나리오 통과 |
 
+- [ ] T089 배포 환경 Notion 변수·캐시 확인 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장
+  - See: `docs/tasks/T089-vercel-notion-cache-check.md`
+- [ ] T090 Playwright MCP 배포 스모크 — 60초 캐시 적중, Notion 직접 수정 → 새로고침 버튼 즉시 반영, 다른 세션에도 반영, 응답에 토큰·원문 계좌 없음 (상세: T089 파일)
 - [ ] T058 상태 변경 서버 로직 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입
   - See: `docs/tasks/T058-update-status-service.md`
 - [ ] T059 T058 단위 테스트 — 케이스: 허용 4전이 성공 / 불허 전이·unknown 422 / 충돌 409 / 없음 404 / 처리일 KST 경계 / 반려 사유 trim / Notion 오류 전파 (상세: T058 파일)
@@ -426,7 +441,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T081 | 기존 인증·설정·사이트 설정 단위 테스트 점검 | 테스트 | F010, F011, F012, F013 | `src/lib/auth/session.test.ts`, `src/lib/validations/auth.test.ts`, `src/lib/validations/settings.test.ts`, `src/config/site.test.ts`(신규) | T076, T079 | S | 네 파일 `npx vitest run` 통과, `next` 경로·오픈 리다이렉트·`siteConfig` 서비스명·메뉴 검증 포함 |
 | T082 | 인증·레이아웃·설정 회귀 E2E | E2E | F010, F011, F012 | - (Playwright MCP) | T081 | S | 로그인·회원가입·로그아웃·리다이렉트·표시 이름 시나리오 통과 (T076 파일 T082 표) |
 | T083 | README·CLAUDE.md 문서 갱신 | 구현(문서) | F009 | `README.md`, `CLAUDE.md` | T076 | S | README 라우트 표에 지급 요청 페이지 2개·API 5종, `orders` 언급 0건 |
-| T084 | 배포 준비 | 구현(준비) | F009 | Vercel 프로젝트 설정 | T083 | S | 토큰 없이 `npm run build` 통과, Vercel에 서버 전용 변수 설정, `npm audit --omit=dev` 0건 |
+| T084 | 최종 배포 점검 | 구현(준비) | F009 | - (Vercel 설정은 T087·T089에서 완료) | T083, T090 | S | 토큰 없이 `npm run build` 통과, Vercel 변수 4개 재확인, `npm audit --omit=dev` 0건, Production 배포 성공 |
 | T085 | 배포 환경 스모크 | E2E | F009, F010 | - (Playwright MCP) | T084 | S | 배포 주소에서 T084 파일 시나리오 1~7 통과 |
 | T086 | 최종 마무리 | 마무리 | - | - | T076~T085 | S | `/check`·`code-reviewer`(인증·토큰·캐시 만료 경로) 통과, 최종 회귀 시나리오 통과 |
 
@@ -441,7 +456,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [ ] T082 Playwright MCP 회귀 (기존 기능 활용) — 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 `/login` → `/dashboard`, 표시 이름 (상세: T076 파일)
 - [ ] T083 README·CLAUDE.md 갱신 — 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체
   - See: `docs/tasks/T083-update-docs.md`
-- [ ] T084 배포 준비 — Vercel 서버 전용 변수 설정, 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋 확인
+- [ ] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포
   - See: `docs/tasks/T084-deploy-preparation.md`
 - [ ] T085 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T084 파일)
 - [ ] T086 최종 마무리 — `/check`, `code-reviewer`로 전체 변경 점검
@@ -474,9 +489,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | F006 | 상태별 건수 | T008, T018, T069, T071, T073 | T019, T070, T072 | T074 | 1, 5 |
 | F007 | 연체 강조 | T008, T012, T014, T016, T018, T025, T031, T033, T035, T043, T069, T071, T073 | T013, T015, T017, T019, T026, T044, T070, T072 | T032, T034, T036, T074 | 1, 2, 3, 5 |
 | F008 | 민감정보 마스킹 | T008, T014, T027, T035, T043 | T015, T028, T044 | T036, T053 | 1, 2, 3 |
-| F009 | Notion 데이터 연동·캐시 | T001, T002, T003, T004, T006, T021, T041, T043, T045, T047, T049, T051, T054, T058, T060, T062, T069, T073, T083, T084 | T005, T022, T042, T044, T046, T048, T050, T052, T055, T061, T070 | T053, T056, T074, T085 | 0, 2, 3, 4, 5, 6 |
-| F010 | 기본 인증 | 기존 기능 활용 (신규 구현 없음) | T081 | T082, T085 | 6 |
-| F011 | 대시보드 레이아웃·접근 보호 | 기존 기능 활용 + T031, T035, T037, T073, T076 | T038, T077, T081 | T039, T078, T082 | 2, 5, 6 |
+| F009 | Notion 데이터 연동·캐시 | T001, T002, T003, T004, T006, T021, T041, T043, T045, T047, T049, T051, T054, T058, T060, T062, T069, T073, T083, T084, T089 | T005, T022, T042, T044, T046, T048, T050, T052, T055, T061, T070 | T053, T056, T074, T085, T090 | 0, 2, 3, 4, 5, 6 |
+| F010 | 기본 인증 | 기존 기능 활용 + T087(배포 설정) | T081 | T082, T085, T088 | 3, 6 |
+| F011 | 대시보드 레이아웃·접근 보호 | 기존 기능 활용 + T031, T035, T037, T073, T076, T087 | T038, T077, T081 | T039, T078, T082, T088 | 2, 3, 5, 6 |
 | F012 | 표시 이름 설정 | 기존 기능 활용 (신규 구현 없음) | T081 | T082 | 6 |
 | F013 | 서비스 소개 홈 | 기존 기능 활용 + T079 (문구 수정) | T081 (`src/config/site.test.ts`) | T080 | 6 |
 
@@ -519,13 +534,16 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | Notion 요청 속도 제한(평균 초당 약 3회로 알려짐 `[확인 필요]`) + 100건 단위 전체 조회 | 10,000건이면 요청 100회로 캐시 만료 직후 수십 초 지연 또는 429 | 목록·집계가 같은 캐시 항목 공유(60초에 최대 1회), 순차 요청·백오프(T003 결과에 따라), 429 → 503 "잠시 후 다시 시도". 샘플 규모(수십 건)에서는 영향 작음 | T003, T045, T047, T049 |
 | 캐시 항목 크기 상한 `[확인 필요]` | 건수가 많으면 캐시 저장 실패로 매 요청 전체 조회 | T002에서 상한 확인, 캐시에는 필요한 필드만 담은 `PaymentRecord` 배열 저장 | T002, T049 |
 | `last_edited_time` 정밀도가 **분 단위** (2026-12-13 T006 실측 확인) | 같은 분 안의 두 수정은 409로 걸러지지 않음 | T003에서 확인. 분 단위면 PRD가 수용한 "남은 경합 위험"에 포함됨을 진행 메모·README에 명시(추가 기능은 만들지 않음) | T003, T058, T083 |
-| 즉시 만료 후에도 다른 인스턴스 캐시 반영 지연 (Vercel 다중 인스턴스) `[확인 필요]` | 처리 직후 목록에 이전 상태가 잠시 보일 수 있음 | 상세는 캐시하지 않음, 클라이언트는 `setQueryData` + 무효화로 즉시 갱신, 수동 새로고침 버튼 제공, T085에서 실제 확인 | T049, T054, T062, T085 |
+| 즉시 만료 후에도 다른 인스턴스 캐시 반영 지연 (Vercel 다중 인스턴스) `[확인 필요]` | 처리 직후 목록에 이전 상태가 잠시 보일 수 있음 | Vercel 문서상 Data Cache는 리전별 공유이고 태그 만료가 모든 리전에 300ms 안에 전파됨(2026-12-16 Context7 확인). 상세는 캐시하지 않음, 클라이언트는 `setQueryData` + 무효화로 즉시 갱신, 수동 새로고침 버튼 제공. **T089·T090에서 Phase 4 전에 실측** | T049, T054, T062, T089, T090 |
+| `engines.node` `">=22"`가 Vercel에서 최신 26.x로 배포됨 (로컬 24.15) | 로컬에서 안 보이던 런타임 차이(fetch 동작 등)가 배포에서만 발생 | T087에서 `"24.x"`로 고정, 빌드 로그로 확인 | T087, T084 |
+| Vercel Data Cache가 배포를 넘어 유지됨, Hobby·Pro는 팀 내 프로젝트가 캐시 공유 | `PaymentRecord` 형태를 바꾼 배포 직후 최대 60초 이전 형태 캐시 응답, 태그 이름 충돌 가능 | 배포 직후 새로고침 버튼으로 만료, 형태 변경 시 캐시 키에 버전 포함 검토, T089에서 태그 고유성 확인 | T049, T089 |
+| Vercel 함수가 UTC로 실행 (`TZ`는 예약 변수라 설정 불가) | KST 날짜 판정 오류가 배포에서만 드러남 | 날짜 유틸이 프로세스 시간대 비의존(T012·T013), T088에서 배포 주소 연체 건 수를 로컬과 비교 | T012, T013, T088 |
 | 상태 옵션 이름 불일치 (Notion에서 옵션명 변경·오타) | 모든 건이 "알 수 없음"으로 표시되고 처리 불가 | `/notion:setup`으로 옵션 점검, 변환 시 서버 경고 로그, 쓰기도 같은 상수 사용 | T006, T043 |
 | 속성 이름·타입이 Notion에서 변경됨 | 변환 실패·빈 값 표시 | 속성 이름을 `payment-schema.ts` 한 곳에 상수로, 타입 가드 실패 시 빈 값 + 경고 로그, 오류 시 `notion-debugger` | T043, T044 |
 | Notion 파일 URL 만료 (files 속성은 약 1시간) | 증빙 링크 깨짐 | PRD에서 증빙을 url 타입으로 확정. 샘플 입력 시 files 속성을 쓰지 않음 | T006, T014 |
 | `NOTION_TOKEN` 클라이언트 번들 유출 | 공개 저장소·배포에서 토큰 노출 | `env.server.ts`·`lib/notion/*`·`lib/payments/{data,cache,update-status}.ts`에 `server-only`, `NEXT_PUBLIC_` 금지, `src/lib/env.ts`에 추가 금지, Phase 3·4·6 `code-reviewer` | T004, T041, T057, T068, T086 |
 | 같은 `src/lib/payments/` 폴더에 공용 순수 모듈과 서버 전용 모듈이 섞임 | 클라이언트 컴포넌트가 서버 전용 모듈을 잘못 import | 서버 전용 3개 파일에 `server-only`(클라이언트 import 시 빌드 오류), 모듈 구분을 "로드맵 가정"에 명시, 마무리 리뷰에서 Grep 점검 | T023, T049, T058, T057 |
-| 데모 로그인으로 누구나 상태 변경 가능 (PRD에서 수용) | 샘플 데이터 오염 | 샘플 데이터만 사용(PRD 가정), 상태 변경 E2E는 샘플에서만, 보안 강화는 백로그 | T006, T065, T084 |
+| 데모 로그인으로 누구나 상태 변경 가능 (PRD에서 수용) | 샘플 데이터 오염 (T089부터 배포 주소가 Notion 샘플 DB에 쓰기 가능) | 샘플 데이터만 사용(PRD 가정), 상태 변경 E2E는 샘플에서만, 배포 주소는 공개(코치 공유, 2026-12-16 사용자 결정) — 샘플이 오염되면 Notion에서 직접 복구, 보안 강화는 백로그 | T006, T065, T084, T089 |
 | 모듈 로드 시 환경변수 검증 → 토큰 없는 환경에서 빌드 실패 | CI·로컬 빌드 실패 | 지연 평가 `getServerEnv()`로 요청 시점에만 검증 | T004, T084 |
 | Vitest 설정이 `TZ=Asia/Seoul` 고정이라 UTC 운영 환경 버그를 못 잡음 | 주/월 경계·연체 판정 오류가 배포 후 드러남 | 날짜 유틸을 프로세스 시간대 비의존으로 구현, UTC instant 입력 테스트 + `TZ=UTC` 별도 실행 확인 `[확인 필요: config의 env.TZ가 외부 TZ를 덮어쓰는지]` | T012, T013 |
 | 마스킹 형식 정규식이 PRD에 예시만 있음 | 정상 값이 가려지거나 원문 노출 | T014 착수 시 사용자와 확정, 판별 실패 시 "가림"이 기본(안전 쪽) | T014, T015 |
@@ -636,6 +654,14 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 
 - [2026-12-16] **T037 사이드바 활성 메뉴는 "가장 긴 일치 하나"** (`findActiveNavHref`, `src/lib/breadcrumbs.ts`): 기존 `pathname === href`로는 상세(`/dashboard/payments/<id>`)에서 활성 메뉴가 없었음. 단순 접두사 비교는 `/dashboard`가 항상 함께 켜져서, 일치하는 메뉴 중 가장 긴 href 하나만 활성. 메뉴에 없는 `/dashboard/*`(예: 제거 전 `/dashboard/orders`)는 "대시보드"가 활성
 - [2026-12-16] **모바일 사이드바 시트가 메뉴 클릭 후 닫히지 않던 기존 문제 수정 (사용자 결정, T037 후속 별도 커밋)**: `app-sidebar.tsx`에 `setOpenMobile(false)` 처리가 처음부터 없어 페이지는 이동하지만 시트가 화면을 가린 채 남았음 → 메뉴 링크 `onClick`에서 모바일일 때만 닫음. 로고는 대시보드 밖(`/`)으로 나가 사이드바가 사라지므로 처리 불필요. Playwright: 375px 이동·같은 페이지 클릭 모두 닫힘, 1280px 펼침 유지
+- [2026-12-16] **Vercel 배포를 단계적 조기 배포로 변경**: 기존 계획은 Phase 6(T084·T085)에서 한 번에 배포
+  - 문제: Vercel 고유 차이(UTC 실행, `engines` 범위 해석으로 Node 26 배포, 운영 모드 `Secure` 쿠키·`SESSION_SECRET` 필수, 서버리스 Data Cache)가 마지막에 한꺼번에 드러나고, 리스크 표의 다중 인스턴스 캐시 `[확인 필요]`를 상태 변경 설계(T062) 뒤에야 확인하게 됨
+  - 변경: Phase 3 첫 작업 T087·T088(목업 상태 첫 배포·스모크), Phase 4 첫 작업 T089·T090(Notion 변수·캐시 실측), Phase 6 T084는 최종 점검으로 축소. 워크플로우 10단계에 `phase-N-done` 푸시 후 배포 확인 추가
+  - 유지: 푸시는 Phase 끝에만(작업 단위 커밋 규칙 그대로) → Production 배포도 Phase 끝마다 1회. Preview 배포는 쓰지 않음(브랜치 푸시 없음)
+  - 영향: 작업 86 → 90개, 예상 기간 38 → 39.5일
+- [2026-12-16] **배포 주소 공개 (사용자 결정)**: 스터디 결과물을 담당 코치에게 공유하므로 Production 도메인을 공개로 둔다
+  - 방법: Vercel 기본값 Standard Protection 유지 → Production 도메인(`<프로젝트>.vercel.app`)은 공개, 배포별 URL·Preview는 Vercel 로그인 필요. 공유는 Production 도메인으로 (T087)
+  - 수용한 위험: PRD 가정대로 주소를 아는 누구나 데모 로그인 후 Notion 샘플 데이터를 조회·상태 변경 가능 → 샘플 데이터만 사용, 오염 시 Notion에서 복구
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 
@@ -657,3 +683,4 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 ### 로드맵 개정 이력
 
 - [2026-11-15] 보완된 `roadmap-generator` 규칙으로 재작성. 이전판(Phase 0~6, T001~T053) 대비: 구현 작업마다 Vitest 작업 분리, UI 작업마다 Playwright MCP 작업 추가, Phase별 회귀 시나리오 추가, 모든 작업에 완료 기준 칸 추가, 목업 우선 진행(Phase 2 목업 읽기 슬라이스 → Phase 3 Notion 교체 → Phase 6 목업 제거)으로 Phase 2·3 순서 변경, 작업 ID 전체 재부여(T001~T086), `docs/tasks/` 작업 파일 39개 신설
+- [2026-12-16] Vercel 단계적 배포 반영: T087·T088(Phase 3 첫 작업, 목업 첫 배포)·T089·T090(Phase 4 첫 작업, Notion 변수·캐시 실측) 추가, T084를 최종 점검으로 축소, 워크플로우 10단계(배포 확인)·리스크 3건 추가, 작업 파일 2개(T087·T089) 신설

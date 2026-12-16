@@ -1,4 +1,4 @@
-# T084: Vercel 배포를 준비하고 서버 전용 환경변수·토큰 없는 빌드·의존성 점검을 확인
+# T084: 최종 배포 전 토큰 없는 빌드·의존성·환경변수를 점검하고 MVP 버전을 Production에 배포
 
 > Phase 6 | 관련 기능: F009 | 선행 작업: T083 | 크기: S | 상태: 대기
 
@@ -6,21 +6,23 @@
 - PRD 기술 스택: 배포 Vercel, 서버 전용 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`, 운영 모드 `SESSION_SECRET` 필수 (CLAUDE.md).
 - 공개 저장소이므로 `.env.local` 미커밋을 재확인하고, 토큰 없는 환경에서도 빌드가 통과해야 한다 (T004 지연 평가).
 - PRD 가정: 배포 주소를 아는 누구나 상태를 바꿀 수 있음 → 배포 Notion DB에도 샘플 데이터만.
+- Vercel 프로젝트 연결·`SESSION_SECRET`·Node 버전은 T087, Notion 변수·캐시 확인은 T089에서 이미 끝남 → 이 작업은 **최종 점검과 MVP 배포**만 담당 (2026-12-16 일정 변경).
 
 ## 관련 파일
-- 수정: Vercel 프로젝트 설정 (저장소 파일 변경 없음, 필요 시 `package.json` `engines` 확인)
+- 수정: 없음 (Vercel 설정은 T087·T089에서 완료, 여기서는 재확인만)
 - 참고: `.env.example`, `.gitignore`
 
 ## 착수 전 확인
-- [ ] `next16-docs`로 Vercel 배포 시 캐시(태그 캐시·만료) 동작 차이 확인 `[확인 필요]`
+- [ ] T087·T089 "변경 요약"의 남은 이슈 확인 (캐시 동작 차이는 T089에서 확인 완료 예정)
 
 ## 구현 단계
 - [ ] 1. `NOTION_TOKEN= NOTION_DATA_SOURCE_ID= npm run build` (빈 값) 통과 확인
 - [ ] 2. `npm audit --omit=dev` 0건 확인 (`npm audit fix --force` 금지)
 - [ ] 3. `git ls-files | grep .env` 결과가 `.env.example`만인지 확인
-- [ ] 4. Vercel 환경변수: `NOTION_TOKEN`, `NOTION_DATA_SOURCE_ID`, `SESSION_SECRET`(32자 이상, `openssl rand -base64 32`), `NEXT_PUBLIC_SITE_URL` — 앞 3개는 `NEXT_PUBLIC_` 없이
-- [ ] 5. Node 버전 22 이상 설정 확인
-- [ ] 6. 배포 후 Vercel 함수 로그에 토큰·계좌 원문이 없는지 확인
+- [ ] 4. Vercel 환경변수 재확인: `NOTION_TOKEN`, `NOTION_DATA_SOURCE_ID`, `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL` 4개 존재, 앞 3개는 `NEXT_PUBLIC_` 없음, 목업 제거(T076) 후 불필요해진 변수 없음 (설정은 T087·T089)
+- [ ] 5. Node 버전이 `engines`(24.x)와 일치하는지 빌드 로그로 재확인 (설정은 T087)
+- [ ] 6. Deployment Protection이 Standard Protection 그대로인지(Production 공개) 재확인, 코치 공유용 Production 도메인과 데모 로그인 안내 문구를 README에 반영(T083 결과와 대조)
+- [ ] 7. `phase-6` 마무리 푸시 후 Production 배포 성공, Vercel 함수 로그에 토큰·계좌 원문이 없는지 확인
 
 ## 완료 기준
 - [ ] 토큰 없는 `npm run build` 통과

@@ -769,6 +769,28 @@
       "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~10 통과, 하이드레이션 경고 0건"
     },
     {
+      "id": "566ca252-60ee-4a88-814a-734be0227607",
+      "name": "[P3] T087+T088 Vercel 첫 배포(목업)·배포 스모크",
+      "description": "phase-2-done 푸시 후 Vercel에 GitHub 저장소 연결, package.json engines.node를 24.x로 고정(>=22는 Vercel에서 최신 26.x로 배포됨), Production에 SESSION_SECRET·NEXT_PUBLIC_SITE_URL만 설정(Notion 변수는 T089). T088: 배포 주소에서 Playwright 스모크(시나리오 1~7, UTC 실행에서도 연체 판정 로컬과 일치). F010·F011. 상세: docs/tasks/T087-vercel-first-deploy.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "c52574a4-7cd9-4657-96bc-04e4656883ba"
+        }
+      ],
+      "createdAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "relatedFiles": [
+        {
+          "path": "package.json",
+          "type": "TO_MODIFY",
+          "description": "engines.node 24.x 고정"
+        }
+      ],
+      "implementationGuide": "Vercel 계정·저장소 연결 등 외부 설정은 사용자 확인 후 진행. NEXT_PUBLIC_SITE_URL은 첫 배포 주소 확정 후 재배포. Deployment Protection은 Standard 유지(Production 도메인 공개, 코치 공유용 — 2026-12-16 사용자 결정). 공유 주소는 Production 도메인.",
+      "verificationCriteria": "Vercel 빌드 성공(Node 24.x), 배포 주소 / 200, npm test 통과, T087 파일 시나리오 1~7 통과"
+    },
+    {
       "id": "83a8baaa-d62c-4af7-82c0-34d62f1c429b",
       "name": "[P3] T041+T042 Notion 클라이언트 생성",
       "description": "src/lib/notion/client.ts(import 'server-only'): getServerEnv()로 지연 생성 싱글톤 getNotionClient(), notionVersion '2026-03-11' 전달, 토큰 로그 금지. F009. 상세: docs/tasks/T041-notion-client.md",
@@ -988,12 +1010,33 @@
         },
         {
           "taskId": "1b674695-5b06-4ce0-988b-55e1c304b3d9"
+        },
+        {
+          "taskId": "566ca252-60ee-4a88-814a-734be0227607"
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-11-15T16:48:16.713Z",
+      "updatedAt": "2026-12-16T00:00:00.000Z",
       "implementationGuide": "시나리오 7(잘못된 DATA_SOURCE_ID)은 확인 후 원복.",
       "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~7 통과"
+    },
+    {
+      "id": "8d6aa032-065f-439a-9d45-2b93592f59d9",
+      "name": "[P4] T089+T090 배포 환경 Notion 변수·캐시 확인",
+      "description": "phase-3-done 푸시 후 Vercel Production에 NOTION_TOKEN·NOTION_DATA_SOURCE_ID(Sensitive, NEXT_PUBLIC_ 금지) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지·태그 고유성 확인. T090: 배포 주소에서 Playwright 스모크(시나리오 1~7). T062 착수 전 완료 권장. F009. 상세: docs/tasks/T089-vercel-notion-cache-check.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "7f74be15-87fa-4eee-ae53-191ee5b0fc2e"
+        },
+        {
+          "taskId": "566ca252-60ee-4a88-814a-734be0227607"
+        }
+      ],
+      "createdAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "implementationGuide": "배포 Notion DB도 샘플 데이터만. 다중 인스턴스 지연 관찰 결과를 ROADMAP 리스크 표·진행 메모에 기록.",
+      "verificationCriteria": "배포 주소 /api/payments total이 샘플 건수와 일치, 새로고침 버튼으로 즉시 반영, T089 파일 시나리오 1~7 통과"
     },
     {
       "id": "0ba691ad-0d04-4baa-b6a6-f337749b1d79",
@@ -1163,10 +1206,13 @@
       "dependencies": [
         {
           "taskId": "f74ee193-cc26-4da9-9962-062b49657d5e"
+        },
+        {
+          "taskId": "8d6aa032-065f-439a-9d45-2b93592f59d9"
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T16:48:36.018Z",
+      "updatedAt": "2026-12-16T00:00:00.000Z",
       "implementationGuide": "상태 변경 시나리오는 샘플 데이터에서만.",
       "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~9 통과"
     },
@@ -1397,16 +1443,19 @@
     },
     {
       "id": "1f84c0af-8f2b-4f6f-b521-bb91ef07b0cc",
-      "name": "[P6] T084+T085 배포 준비·배포 스모크",
-      "description": "Vercel 서버 전용 변수 설정, 토큰 없이 npm run build 통과, npm audit --omit=dev 0건, .env.local 미커밋 확인. T085: 배포 주소에서 Playwright 스모크(시나리오 1~7). F009·F010. 상세: docs/tasks/T084-deploy-preparation.md",
+      "name": "[P6] T084+T085 최종 배포 점검·배포 스모크",
+      "description": "토큰 없이 npm run build 통과, npm audit --omit=dev 0건, .env.local 미커밋 확인, Vercel 변수 4개·Node 24.x 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포. T085: 배포 주소에서 Playwright 스모크(시나리오 1~7). F009·F010. 상세: docs/tasks/T084-deploy-preparation.md",
       "status": "pending",
       "dependencies": [
         {
           "taskId": "6c4b691c-6f38-4bef-882a-8504840fd94b"
+        },
+        {
+          "taskId": "8d6aa032-065f-439a-9d45-2b93592f59d9"
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-11-15T16:49:06.863Z",
+      "updatedAt": "2026-12-16T00:00:00.000Z",
       "implementationGuide": "배포·외부 설정은 사용자 확인 후 진행. npm audit fix --force 금지.",
       "verificationCriteria": "토큰 없는 빌드 통과, audit 0건, 배포 스모크 시나리오 1~7 통과"
     },
