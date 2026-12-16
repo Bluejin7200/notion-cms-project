@@ -14,7 +14,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 2 진행 중 (T021·T022 ✅), 다음 작업 T023
+- **현재 진행**: Phase 2 진행 중 (T021~T024 ✅), 다음 작업 T025
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -219,10 +219,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T021 API 클라이언트 오류에 HTTP 상태 포함 — `ApiRequestError extends Error { status }`, 기존 호출부 호환 (F003의 409 구분 준비) ✅
   - See: `docs/tasks/T021-api-client-error-status.md`
 - [x] T022 T021 단위 테스트 — 케이스: 성공 JSON / 서버 메시지 실패 / JSON 아닌 실패 본문 / status 보존 / `instanceof Error` (상세: T021 파일) ✅ 13개 통과
-- [ ] T023 개발용 목업 데이터 소스 🔜 다음 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체)
+- [x] T023 개발용 목업 데이터 소스 — `createMockPaymentRecords(today)`(오늘 기준 상대 날짜), `src/lib/payments/data.ts`의 `listPaymentRecords()`·`findPaymentRecord(id)`가 Route Handler의 유일한 데이터 진입점 (T051에서 Notion으로 교체) ✅
   - See: `docs/tasks/T023-mock-payments-data-source.md`
-- [ ] T024 T023 단위 테스트 — 케이스: 30건 / 상태별·연체·빈 예정일·비마스킹 계좌·`javascript:` 증빙 포함 / 같은 `today`면 같은 결과 / 없는 ID null (상세: T023 파일)
-- [ ] T025 목록 API — `getSession()` 401 → `paymentsQuerySchema.safeParse` 400 → `queryPayments` → `toListItem`. `proxy.ts` matcher에 `/api` 없음 → Route Handler 자체 인증 필수
+- [x] T024 T023 단위 테스트 — 케이스: 30건 / 상태별·연체·빈 예정일·비마스킹 계좌·`javascript:` 증빙 포함 / 같은 `today`면 같은 결과 / 없는 ID null (상세: T023 파일) ✅ 22개 통과
+- [ ] T025 목록 API 🔜 다음 — `getSession()` 401 → `paymentsQuerySchema.safeParse` 400 → `queryPayments` → `toListItem`. `proxy.ts` matcher에 `/api` 없음 → Route Handler 자체 인증 필수
   - See: `docs/tasks/T025-payments-list-api.md`
 - [ ] T026 T025 Route Handler 테스트 — 케이스: 401 / 400 / 200 형태 / 계좌 키 부재 / `overdue=true` 필터 (상세: T025 파일)
 - [ ] T027 상세 API — 동적 `params` 형태는 T002 결론 적용, 캐시 없음
@@ -616,6 +616,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `overdue`는 `"true"`만 허용해 `?overdue=false`는 400 → T029에서 nuqs가 `false`를 쿼리에 싣지 않게(`parseAsBoolean` 기본값 `false` + `clearOnDefault`) 하고, API 호출 시 `false`를 보내지 않을 것. `PaymentsQueryInput`의 `page`·`pageSize`는 `z.coerce` 때문에 `unknown` 타입
   - `payment-status.ts:19` 한 줄이 약 130자 → 가독성용 줄바꿈 (기능 무관)
 - [2026-12-14] **Phase 1 회귀 시나리오 2 정정**: 주문에는 `paid` 상태가 없어 `status=paid`는 필터가 무시됨 → `status=completed`로 확인하고 시나리오 문구 수정
+- [2026-12-16] **T023 목업 상태 분포 요청 10 / 승인 8 / 지급완료 6 / 반려 5 / 알 수 없음 1**: 명세 분포(10·8·7·5)에 unknown 1건을 더하면 31건이라 30건 기준과 충돌 → 지급완료를 1건 줄임. Notion 샘플(T006)은 unknown 없이 지급완료 7 유지 → T053 재실행 시 상태별 건수만 다름. 이번 주·이번 달 건은 오늘·주의 마지막 날·월말에 고정해 실행 요일과 무관하게 존재
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

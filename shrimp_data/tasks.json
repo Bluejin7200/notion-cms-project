@@ -485,7 +485,7 @@
       "name": "[P2] T023+T024 개발용 목업 데이터 소스·서버 데이터 접근 함수",
       "description": "createMockPaymentRecords(today)(상대 날짜 30건), src/lib/payments/data.ts(import 'server-only')의 listPaymentRecords()·findPaymentRecord(id)를 Route Handler 유일한 데이터 진입점으로. F001·F002. 상세: docs/tasks/T023-mock-payments-data-source.md",
       "notes": "목업은 T051에서 Notion으로 교체, T076에서 제거.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
@@ -495,7 +495,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:47:33.945Z",
-      "updatedAt": "2026-11-15T16:47:33.945Z",
+      "updatedAt": "2026-12-16T02:00:45.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/mock/payments.ts",
@@ -509,7 +509,9 @@
         }
       ],
       "implementationGuide": "PaymentRecord 타입 그대로 사용. T024: 30건/상태별·연체·빈 예정일·비마스킹 계좌·javascript: 증빙 포함/같은 today면 같은 결과/없는 ID null.",
-      "verificationCriteria": "listPaymentRecords() 30건, findPaymentRecord('없는ID') null, npx vitest run src/lib/mock/payments.test.ts 통과"
+      "verificationCriteria": "listPaymentRecords() 30건, findPaymentRecord('없는ID') null, npx vitest run src/lib/mock/payments.test.ts 통과",
+      "completedAt": "2026-12-16T02:00:45.000Z",
+      "summary": "mock/payments.ts(오늘 기준 상대 날짜 30건, 요청10·승인8·지급완료6·반려5·unknown1)·payments/data.ts(server-only) 추가. payments.test.ts 22개 통과(전체 353개)"
     },
     {
       "id": "add04896-1b5d-401c-914c-2f3ba18a203c",
