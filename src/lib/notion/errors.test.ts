@@ -13,6 +13,9 @@ vi.mock("server-only", () => ({}))
 import {
   HttpMappedError,
   NOTION_ERROR_MESSAGES,
+  PaymentConflictError,
+  PaymentNotFoundError,
+  PaymentTransitionError,
   notionErrorResponse,
   toNotionHttpError,
 } from "@/lib/notion/errors"
@@ -209,5 +212,22 @@ describe("notionErrorResponse", () => {
     const response = notionErrorResponse(apiResponseError(APIErrorCode.ObjectNotFound, 404), "list")
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ message: NOTION_ERROR_MESSAGES.connection })
+  })
+})
+
+describe("지급 요청 도메인 오류", () => {
+  it.each([
+    ["PaymentNotFoundError", new PaymentNotFoundError(), 404, NOTION_ERROR_MESSAGES.notFound],
+    ["PaymentConflictError", new PaymentConflictError(), 409, "다른 곳에서 수정됨"],
+    ["PaymentTransitionError", new PaymentTransitionError(), 422, "현재 상태에서는 처리할 수 없습니다."],
+  ])("%s → %i 고정 문구, 로그 없음", async (name, error, status, message) => {
+    expect(error).toBeInstanceOf(HttpMappedError)
+    expect(error.name).toBe(name)
+    expect(toNotionHttpError(error)).toEqual({ status, message })
+
+    const response = notionErrorResponse(error)
+    expect(response.status).toBe(status)
+    expect(await response.json()).toEqual({ message })
+    expect(consoleError).not.toHaveBeenCalled()
   })
 })

@@ -19,7 +19,8 @@ import {
 type PageProperties = PageObjectResponse["properties"]
 type PropertyValue = PageProperties[string]
 type RichTextItems = Extract<PropertyValue, { type: "rich_text" }>["rich_text"]
-type PageUpdateProperties = NonNullable<UpdatePageParameters["properties"]>
+/** pages.update의 properties 페이로드 (저장소의 updatePaymentPage가 받음) */
+export type PageUpdateProperties = NonNullable<UpdatePageParameters["properties"]>
 
 // 경고 로그: 속성 이름과 페이지 ID만 남기고 속성 값(계좌 등)은 절대 넣지 않는다
 function warnProperty(pageId: string, name: string, reason: string) {

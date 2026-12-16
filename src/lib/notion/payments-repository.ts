@@ -3,7 +3,7 @@ import "server-only"
 import { APIErrorCode, APIResponseError, isFullPage } from "@notionhq/client"
 
 import { getDataSourceId, getNotionClient } from "@/lib/notion/client"
-import { toPaymentRecord } from "@/lib/notion/payment-mapper"
+import { toPaymentRecord, type PageUpdateProperties } from "@/lib/notion/payment-mapper"
 import type { PaymentRecord } from "@/lib/payments/types"
 
 // PRD F001 상한. Notion 쿼리 1회 결과 한도(10,000건)와 같다
@@ -77,4 +77,16 @@ export async function getPaymentRecord(id: string): Promise<PaymentRecord | null
   }
 }
 
-// 상태 쓰기 함수(updatePaymentPage)는 T058에서 추가
+/**
+ * 지급 요청 1건의 속성을 갱신하고 갱신된 레코드를 돌려준다.
+ * - PATCH는 SDK가 500·503을 재시도하지 않아 중복 쓰기가 없고, 429만 자동 재시도한다 (T003 결론)
+ * - 응답이 부분 페이지면 한 번 더 조회한다. 그사이 페이지가 사라졌으면 null
+ * - 그 밖의 Notion 오류(validation_error·conflict_error 등)는 그대로 전파한다
+ */
+export async function updatePaymentPage(
+  id: string,
+  properties: PageUpdateProperties,
+): Promise<PaymentRecord | null> {
+  const page = await getNotionClient().pages.update({ page_id: id, properties })
+  return isFullPage(page) ? toPaymentRecord(page) : getPaymentRecord(id)
+}

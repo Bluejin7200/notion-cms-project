@@ -1065,7 +1065,7 @@
       "id": "0ba691ad-0d04-4baa-b6a6-f337749b1d79",
       "name": "[P4] T058+T059 상태 변경 서버 로직",
       "description": "src/lib/payments/update-status.ts(import 'server-only'): 재조회 → lastEditedTime 비교(PaymentConflictError 409) → canTransition(422) → pages.update(상태·처리일 KST 오늘·반려 사유) → 갱신 상세 반환. now 주입. F003·F004·F009. 상세: docs/tasks/T058-update-status-service.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "0baf8266-5efd-4bb8-ba43-6c03ff05e859"
@@ -1081,7 +1081,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T16:48:36.018Z",
+      "updatedAt": "2026-12-16T21:43:20.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/update-status.ts",
@@ -1100,7 +1100,9 @@
         }
       ],
       "implementationGuide": "저장소·errors.ts에 쓰기 함수·오류 추가. 충돌 시 쓰기 0회. T059: 허용 4전이/불허·unknown 422/충돌 409/없음 404/처리일 KST 경계/사유 trim/Notion 오류 전파.",
-      "verificationCriteria": "불일치 시 쓰기 0회, 허용 전이 시 pages.update 1회, update-status.test.ts 통과"
+      "verificationCriteria": "불일치 시 쓰기 0회, 허용 전이 시 pages.update 1회, update-status.test.ts 통과",
+      "completedAt": "2026-12-16T21:43:20.000Z",
+      "summary": "updatePaymentStatus(없음→충돌→전이→쓰기 1회→상세), 도메인 오류 3종, updatePaymentPage. 테스트 617개"
     },
     {
       "id": "5892d759-9b91-484b-810b-7851f979bc15",

@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090 완료 ✅(Production Notion 연동·캐시 실측), 다음 작업 T058
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058·T059 완료 ✅, 다음 작업 T060
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -357,10 +357,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T089 배포 환경 Notion 변수·캐시 확인 — `phase-3-done` 푸시 후 Production에 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`(Sensitive) 추가, Data Cache 태그 만료 전파·배포 간 캐시 유지 확인. **T062 착수 전** 완료 권장. `total` 30, 캐시 적중 약 0.25초(401 기준선과 같음), 만료 후 첫 조회 0.68초, 두 세션 동시 20건으로 인스턴스 간 캐시 공유·즉시 만료 확인, 태그 접두사는 불필요(캐시 키에 data source ID) ✅
   - See: `docs/tasks/T089-vercel-notion-cache-check.md`
 - [x] T090 Playwright MCP 배포 스모크 — 60초 캐시 적중, Notion 직접 수정 → 새로고침 버튼 즉시 반영, 다른 세션에도 반영, 응답에 토큰·원문 계좌 없음 (상세: T089 파일). 시나리오 1~7 통과(제목 임시 수정 후 원복, 사용자 승인), 콘솔 오류 0건 ✅
-- [ ] T058 상태 변경 서버 로직 🔜 다음 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입
+- [x] T058 상태 변경 서버 로직 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입. 도메인 오류 3종(404·409·422), `updatePaymentPage`(부분 응답이면 재조회), 검사 순서 없음→충돌→전이 ✅
   - See: `docs/tasks/T058-update-status-service.md`
-- [ ] T059 T058 단위 테스트 — 케이스: 허용 4전이 성공 / 불허 전이·unknown 422 / 충돌 409 / 없음 404 / 처리일 KST 경계 / 반려 사유 trim / Notion 오류 전파 (상세: T058 파일)
-- [ ] T060 상태 변경 API — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`
+- [x] T059 T058 단위 테스트 — 케이스: 허용 4전이 성공 / 불허 전이·unknown 422 / 충돌 409 / 없음 404 / 처리일 KST 경계 / 반려 사유 trim / Notion 오류 전파 (상세: T058 파일). `update-status` 23개·저장소 6개·오류 3개(전체 617개), 충돌 검사 제거·순서 변경 시 실패 확인 ✅
+- [ ] T060 상태 변경 API 🔜 다음 — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`
   - See: `docs/tasks/T060-payment-status-api.md`
 - [ ] T061 T060 Route Handler 테스트 — 케이스: 401 / 400 / 409 / 422 / 404 / 503·502 / 200 + 만료 호출 / 실패 시 만료 미호출 (상세: T060 파일)
 - [ ] T062 mutation 훅 — `updatePaymentStatus(id, body)`, `getStatusUpdateErrorMessage(error)` 순수 함수, 토스트·재조회

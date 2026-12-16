@@ -4,15 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 // server-only는 Vitest(Node)에서 import 시 오류를 던지므로 빈 모듈로 대체
 vi.mock("server-only", () => ({}))
 
-const { query, retrieve } = vi.hoisted(() => ({
+const { query, retrieve, update } = vi.hoisted(() => ({
   query: vi.fn(),
   retrieve: vi.fn(),
+  update: vi.fn(),
 }))
 
 const DATA_SOURCE_ID = "ds-test-0000"
 
 vi.mock("@/lib/notion/client", () => ({
-  getNotionClient: () => ({ dataSources: { query }, pages: { retrieve } }),
+  getNotionClient: () => ({ dataSources: { query }, pages: { retrieve, update } }),
   getDataSourceId: () => DATA_SOURCE_ID,
 }))
 
@@ -27,6 +28,7 @@ import {
   RECORD_LIMIT_WARNING,
   getPaymentRecord,
   queryAllPaymentRecords,
+  updatePaymentPage,
 } from "@/lib/notion/payments-repository"
 
 // isFullPage는 object === "page" && "url" 존재로 판별
@@ -243,5 +245,43 @@ describe("getPaymentRecord", () => {
     retrieve.mockRejectedValueOnce(error)
 
     await expect(getPaymentRecord("p1")).rejects.toBe(error)
+  })
+})
+
+describe("updatePaymentPage", () => {
+  const properties = { 상태: { status: { name: "승인" } } }
+
+  it("pages.update를 1회 호출하고 갱신된 레코드를 반환한다", async () => {
+    update.mockResolvedValueOnce(fullPage("p1"))
+
+    await expect(updatePaymentPage("p1", properties)).resolves.toEqual({ id: "p1" })
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update).toHaveBeenCalledWith({ page_id: "p1", properties })
+    expect(retrieve).not.toHaveBeenCalled()
+  })
+
+  it("부분 응답이면 한 번 더 조회한다", async () => {
+    update.mockResolvedValueOnce(partialPage("p1"))
+    retrieve.mockResolvedValueOnce(fullPage("p1"))
+
+    await expect(updatePaymentPage("p1", properties)).resolves.toEqual({ id: "p1" })
+    expect(retrieve).toHaveBeenCalledWith({ page_id: "p1" })
+  })
+
+  it("부분 응답 후 재조회에서 사라졌으면 null", async () => {
+    update.mockResolvedValueOnce(partialPage("p1"))
+    retrieve.mockRejectedValueOnce(apiError(APIErrorCode.ObjectNotFound, 404))
+
+    await expect(updatePaymentPage("p1", properties)).resolves.toBeNull()
+  })
+
+  it.each([
+    ["429 rate_limited", apiError(APIErrorCode.RateLimited, 429)],
+    ["409 conflict_error", apiError(APIErrorCode.ConflictError, 409)],
+    ["400 validation_error (없는 상태 옵션)", apiError(APIErrorCode.ValidationError, 400)],
+  ])("%s → 그대로 전파", async (_label, error) => {
+    update.mockRejectedValueOnce(error)
+
+    await expect(updatePaymentPage("p1", properties)).rejects.toBe(error)
   })
 })

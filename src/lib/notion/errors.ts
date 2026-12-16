@@ -18,6 +18,7 @@ export const NOTION_ERROR_MESSAGES = {
   rateLimited: "요청이 많아 잠시 후 다시 시도해 주세요.",
   connection: "Notion 연결을 확인해 주세요.",
   conflict: "다른 곳에서 수정됨",
+  transition: "현재 상태에서는 처리할 수 없습니다.",
   failed: "Notion 조회에 실패했습니다.",
 } as const
 
@@ -27,6 +28,33 @@ export const NOTION_ERROR_MESSAGES = {
  */
 export abstract class HttpMappedError extends Error {
   abstract readonly status: number
+}
+
+/** 상태 변경 대상이 없음 (재조회 결과 null) → 404 */
+export class PaymentNotFoundError extends HttpMappedError {
+  readonly status = 404
+  constructor() {
+    super(NOTION_ERROR_MESSAGES.notFound)
+    this.name = "PaymentNotFoundError"
+  }
+}
+
+/** 클라이언트가 본 뒤 다른 곳에서 수정됨 (last_edited_time 불일치) → 409 */
+export class PaymentConflictError extends HttpMappedError {
+  readonly status = 409
+  constructor() {
+    super(NOTION_ERROR_MESSAGES.conflict)
+    this.name = "PaymentConflictError"
+  }
+}
+
+/** 현재 상태에서 허용되지 않는 처리 (예: 요청 → 지급완료, 알 수 없는 상태) → 422 */
+export class PaymentTransitionError extends HttpMappedError {
+  readonly status = 422
+  constructor() {
+    super(NOTION_ERROR_MESSAGES.transition)
+    this.name = "PaymentTransitionError"
+  }
 }
 
 const NOTION_CONNECTION_HINT = "통합 공유와 NOTION_TOKEN을 확인하세요"
