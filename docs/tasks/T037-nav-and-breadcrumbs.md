@@ -66,4 +66,4 @@
   3. 행 클릭 → breadcrumb "대시보드 / 지급 요청 / 상세", 헤더에 ID 없음, 사이드바 "지급 요청" 활성 / 4. breadcrumb "지급 요청" → `/dashboard/payments`
   5. `Meta+K` → 팔레트에 "주문" 없음, "지급" 입력 시 "지급 요청"만, Enter → `/dashboard/payments` / 6. 375px 시트 사이드바에 "지급 요청"
   - `/dashboard/settings` breadcrumb "대시보드 / 설정"(기존과 동일), 대시보드 홈은 "대시보드"만 활성. 콘솔 오류·경고 0건
-- **남은 이슈 (기존 동작, 미수정)**: 모바일 시트 사이드바가 메뉴를 눌러 이동해도 닫히지 않음 — `app-sidebar.tsx`에 `setOpenMobile(false)` 처리가 원래 없음. 범위 밖이라 보고만 함 (ROADMAP 진행 메모)
+- **후속 수정 (사용자 결정 2026-12-16, 별도 커밋)**: 모바일 시트 사이드바가 메뉴를 눌러 이동해도 닫히지 않던 기존 문제 — 메뉴 링크 `onClick`에서 `isMobile`일 때 `setOpenMobile(false)`. 375px 닫힘·1280px 영향 없음 확인 (ROADMAP 진행 메모)

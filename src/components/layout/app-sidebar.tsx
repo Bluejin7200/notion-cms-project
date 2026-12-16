@@ -20,6 +20,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { siteConfig } from "@/config/site"
 import { findActiveNavHref } from "@/lib/breadcrumbs"
@@ -39,6 +40,11 @@ export function AppSidebar({ user }: AppSidebarProps) {
   // 상세 등 하위 경로에서도 해당 메뉴를 활성 표시 (가장 긴 일치 하나만)
   const activeHref = findActiveNavHref(pathname, siteConfig.dashboardNav)
   const router = useRouter()
+  // 모바일에서는 사이드바가 Sheet로 열리므로 메뉴를 고르면 닫아 이동한 화면이 보이게 함
+  const { isMobile, setOpenMobile } = useSidebar()
+  const closeMobileSidebar = () => {
+    if (isMobile) setOpenMobile(false)
+  }
 
   // 설정 화면에서 지정한 표시 이름이 있으면 세션 이름보다 우선
   const hydrated = usePreferencesHydrated()
@@ -76,7 +82,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
                   <SidebarMenuButton
                     isActive={item.href === activeHref}
                     tooltip={item.title}
-                    render={<Link href={item.href} />}
+                    render={<Link href={item.href} onClick={closeMobileSidebar} />}
                   >
                     <item.icon />
                     <span>{item.title}</span>
