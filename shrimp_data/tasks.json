@@ -936,7 +936,7 @@
       "id": "40c73182-5211-4a7a-bc4d-e9e135cd3e84",
       "name": "[P3] T051+T052+T053 목업 → Notion 데이터 소스 교체",
       "description": "data.ts 내부만 교체(목록은 getCachedPaymentRecords, 상세는 캐시 없이 getPaymentRecord), Route Handler에 Notion 오류 매핑 적용. F001·F002·F009. 상세: docs/tasks/T051-switch-to-notion-source.md",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e5cde83c-a97d-4b81-8918-28492e1746a8"
@@ -955,7 +955,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:16.713Z",
-      "updatedAt": "2026-12-16T17:41:55.000Z",
+      "updatedAt": "2026-12-16T17:51:14.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/data.ts",
@@ -975,7 +975,9 @@
       ],
       "implementationGuide": "목업 파일은 T076에서 제거. T052: 404·502·503 매핑/목록 캐시 사용/상세 캐시 미사용/오류 본문 원문 없음(route.test.ts·[id]/route.test.ts·data.test.ts). T053 Playwright: 시나리오 1~5.",
       "verificationCriteria": "/api/payments total = Notion 샘플 건수, 오류 404·502·503, 테스트 3파일 통과, 시나리오 1~5 통과",
-      "notes": "[2026-12-17] T051·T052 완료(data.ts Notion 교체, 라우트 notionErrorResponse, 테스트 전체 568개, 개발 서버 total 30·틀린 토큰 502 확인). 남은 것: T053 Playwright(샘플 날짜 재조정 후)."
+      "notes": "[2026-12-17] T051·T052 완료(data.ts Notion 교체, 라우트 notionErrorResponse, 테스트 전체 568개, 개발 서버 total 30·틀린 토큰 502 확인). 남은 것: T053 Playwright(샘플 날짜 재조정 후).",
+      "completedAt": "2026-12-16T17:51:14.000Z",
+      "summary": "T051: data.ts 목록 getCachedPaymentRecords(캐시)·상세 getPaymentRecord(비캐시), 목록·상세 라우트 try/catch notionErrorResponse. T052: 라우트 Notion 오류 10개·data.test.ts 5개(전체 568). 개발 서버 total 30·틀린 토큰 502 확인. T053: 샘플 예정일 3건 12-17 기준 재조정(사용자 승인), Playwright 시나리오 1~4 통과(5는 unknown 샘플 없어 생략), 375·1280px, 앱 콘솔 오류 0건."
     },
     {
       "id": "1b674695-5b06-4ce0-988b-55e1c304b3d9",
