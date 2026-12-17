@@ -55,6 +55,14 @@ describe("getSafeRedirect", () => {
   })
 
   it.each([
+    "/dashboard/payments?status=approved",
+    "/dashboard/payments?overdue=true&q=%ED%95%9C%EB%B9%9B",
+    "/dashboard/payments/43589e5a-e306-81eb-b6b8-f8ffb48254c5",
+  ])("지급 요청 목록 조건·상세 경로(%s)는 로그인 후 그대로 복귀한다", (next) => {
+    expect(getSafeRedirect(next)).toBe(next)
+  })
+
+  it.each([
     ["값 없음", null],
     ["외부 URL", "https://evil.com"],
     ["프로토콜 상대 URL", "//evil.com"],

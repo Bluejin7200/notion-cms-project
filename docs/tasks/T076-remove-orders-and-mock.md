@@ -1,6 +1,6 @@
 # T076: 주문 예제와 개발용 지급 요청 목업을 제거하고 남은 주문 참조를 지급 요청으로 교체
 
-> Phase 6 | 관련 기능: F011 | 선행 작업: T037, T051, T073 | 크기: S | 상태: 완료 (T081·T082는 별도 진행)
+> Phase 6 | 관련 기능: F011 | 선행 작업: T037, T051, T073 | 크기: S | 상태: 완료 (T081·T082 완료)
 
 ## 명세
 - PRD 전제: 기존 "주문" 예제 화면은 지급 요청 화면이 대체 (주문 메뉴·페이지·목업 데이터 제거, 목록 패턴만 재사용).
@@ -34,11 +34,11 @@
 - [x] 삭제된 모듈을 import하는 테스트 없음 (전체 실행 오류 0건)
 
 **Vitest (T081)** — `npx vitest run src/lib/auth/session.test.ts src/lib/validations/auth.test.ts src/lib/validations/settings.test.ts src/config/site.test.ts` (기존 기능 활용 F010·F011·F012 + F013)
-- [ ] 세션: 만료 쿠키 → 무효, 위조 서명 → 무효, 정상 → 사용자 정보
-- [ ] `next` 파라미터: `/dashboard/payments?status=approved` 허용, `//evil.com`·`https://evil.com` 거부(오픈 리다이렉트 방지) — 기존 케이스 없으면 추가
-- [ ] 로그인·회원가입 스키마: 이메일 형식·비밀번호 길이
-- [ ] 설정 스키마: 표시 이름 trim·길이 한도
-- [ ] `site.test.ts` 케이스는 T079 파일 참고
+- [x] 세션: 만료 쿠키 → 무효, 위조 서명 → 무효, 정상 → 사용자 정보
+- [x] `next` 파라미터: `/dashboard/payments?status=approved` 허용, `//evil.com`·`https://evil.com` 거부(오픈 리다이렉트 방지) — 기존 케이스 없으면 추가
+- [x] 로그인·회원가입 스키마: 이메일 형식·비밀번호 길이
+- [x] 설정 스키마: 표시 이름 trim·길이 한도
+- [x] `site.test.ts` 케이스는 T079 파일 참고
 
 **Playwright MCP (T078)** — 전제: `npm run dev`, 데모 로그인
 | # | 단계 | 기대 결과 |
@@ -53,7 +53,7 @@
 **Playwright MCP (T082)** — 기존 기능 회귀 (F010·F011·F012)
 | # | 단계 | 기대 결과 |
 |---|------|----------|
-| 1 | 비로그인 `/signup` → 형식 맞게 가입 | `/dashboard` 이동, 사이드바 표시 |
+| 1 | 비로그인 `/signup` → 형식 맞게 가입 | `/dashboard` 이동, 사이드바 표시 (가입 즉시 로그인, 2026-12-17 결정) |
 | 2 | 사이드바 로그아웃 | 로그아웃, `/dashboard` 접근 시 `/login?next=%2Fdashboard` |
 | 3 | `/login`에서 잘못된 이메일 형식 제출 | 폼 오류 메시지 (T021 수정 후에도 기존 문구) |
 | 4 | 미인증 `/dashboard/payments?status=approved` → 로그인 | 원래 URL(`status=approved`)로 복귀 |
@@ -61,7 +61,7 @@
 | 6 | 만료·위조 쿠키(`browser_evaluate`로 `session` 쿠키 값 변조 불가 시 생략, httpOnly) 대신 로그아웃 후 뒤로가기 | 보호 페이지 재접근 시 로그인 이동 |
 | 7 | `/dashboard/settings` 표시 이름 변경 → 저장 | 사이드바 이름 즉시 변경, 새로고침 후 유지 |
 | 8 | 375px | 로그인 카드·설정 폼 반응형 |
-- [ ] 콘솔 오류 0건, 하이드레이션 경고 없음
+- [x] 콘솔 오류 0건, 하이드레이션 경고 없음
 
 ## 변경 요약
 **바뀐 파일 (T076·T077·T078)**
@@ -95,3 +95,26 @@
 **남은 이슈**
 - T081·T082(기존 인증·설정 회귀)는 shrimp에서 별도 작업 — 다음 순서는 ROADMAP 기준 T079(홈 문구) 후 T081
 - README·CLAUDE.md의 주문 언급은 T083에서 정리
+
+**T081·T082 기존 인증·설정 회귀 (2026-12-17)**
+- 기존 테스트가 만료·위조 쿠키, 외부 주소 리다이렉트 차단, 로그인·가입 스키마를 이미 다룸 → 빠진 케이스만 추가
+  - `src/lib/auth/session.test.ts`: 지급 요청 목록 조건(`?status=approved`, `?overdue=true&q=…`)·상세 경로로 로그인 후 복귀 3개
+  - `src/lib/validations/settings.test.ts`: 표시 이름 20자 경계, 앞뒤 공백 제거, 공백만 입력, 공백 뺀 길이로 한도 검사 4개
+- **회원가입 즉시 로그인 (사용자 결정)**: 기존 스타터킷은 가입 후 `/login`으로 보내 PRD("성공 → 대시보드")·T082 시나리오 1과 달랐음. 과제 담당자가 가입 후 같은 정보를 다시 입력하지 않도록 PRD대로 맞춤
+  - 신규 `src/lib/auth/session-response.ts`: `setSessionCookies(response, session, maxAge)` — 서명 세션(httpOnly)·힌트 쿠키 발급을 로그인·가입 공용으로
+  - `src/app/api/auth/login/route.ts`: 쿠키 발급 코드를 공용 함수로 교체 (동작 동일)
+  - `src/app/api/auth/signup/route.ts`: 가입 성공 시 세션 쿠키 설정(기본 1일, 가입 폼에 "상태 유지" 없음), 201 유지
+  - `src/components/auth/signup-form.tsx`: `notifySessionChange()` 후 `/dashboard`로 `replace` + `refresh` (로그인 폼과 같은 방식), 토스트 "○○님, 가입을 환영합니다."
+  - 신규 `src/app/api/auth/signup/route.test.ts` (7개): 가입·로그인 Route Handler의 쿠키(서명 복원값, httpOnly, Max-Age 1일/30일, 힌트 쿠키 httpOnly 아님), 검증 실패 시 400·쿠키 없음
+- 테스트 679개 통과, tsc·eslint 통과
+
+**T082 Playwright 결과** (dev 서버, 1280·375px)
+1. `/signup` 가입 → 201, `/dashboard` 이동, 사이드바에 가입한 이름·이메일, `session`(httpOnly)·`logged_in` 쿠키, 홈 헤더 "대시보드" ✅
+2. 로그아웃 → 쿠키 삭제, `/dashboard` → `/login?next=%2Fdashboard` ✅
+3. 잘못된 이메일 → "올바른 이메일 형식이 아닙니다.", API 호출 0건 ✅
+4. 미인증 `/dashboard/payments?status=approved` → 로그인 → 같은 URL, 상태 필터 "승인" (`?overdue=true`도 확인) ✅
+5. 로그인 상태 `/login`·`/signup` → `/dashboard` ✅
+6. 설정 화면에서 로그아웃 후 뒤로가기 → `/login?next=%2Fdashboard`, 설정 폼 안 보임 ✅
+7. 표시 이름 변경 → 사이드바 즉시 반영, 새로고침 후 유지 (테스트 후 브라우저 저장값 삭제로 원복) ✅
+8. 375px 로그인 카드(좌우 16px)·설정 폼 가로 넘침 없음 ✅
+- 콘솔 오류·하이드레이션 경고 0건

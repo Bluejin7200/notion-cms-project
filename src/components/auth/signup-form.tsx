@@ -11,10 +11,11 @@ import { FormInput } from "@/components/form/form-input"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
+import { notifySessionChange } from "@/hooks/use-logged-in"
 import { signup } from "@/lib/api/auth"
 import { signupSchema, type SignupValues } from "@/lib/validations/auth"
 
-// 회원가입 폼: 데모 회원가입 API 호출 후 로그인 페이지로 이동
+// 회원가입 폼: 데모 회원가입 API가 세션 쿠키까지 설정하므로 가입 즉시 대시보드로 이동
 export function SignupForm() {
   const router = useRouter()
   const form = useForm<SignupValues>({
@@ -31,8 +32,11 @@ export function SignupForm() {
   const mutation = useMutation({
     mutationFn: signup,
     onSuccess: ({ user }) => {
-      toast.success(`${user.name}님, 가입을 환영합니다. 로그인해주세요.`)
-      router.push("/login")
+      notifySessionChange()
+      toast.success(`${user.name}님, 가입을 환영합니다.`)
+      // 서버 컴포넌트(대시보드 레이아웃)가 새 세션을 읽도록 이동 후 갱신 (로그인 폼과 같은 방식)
+      router.replace("/dashboard")
+      router.refresh()
     },
     onError: (error) => toast.error(error.message),
   })

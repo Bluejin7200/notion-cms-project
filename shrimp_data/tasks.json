@@ -1440,7 +1440,7 @@
       "id": "52b869d5-8dfd-42a5-b2d9-dac3b46e7e8c",
       "name": "[P6] T081+T082 기존 인증·설정 회귀(단위·E2E)",
       "description": "기존 기능 활용 점검. T081: session.test.ts·auth.test.ts·settings.test.ts·site.test.ts(신규) — 만료·위조 쿠키, next 오픈 리다이렉트 방지, 표시 이름 검증, siteConfig 서비스명·dashboardNav에 주문 없음. T082 Playwright: 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 /login → /dashboard, 표시 이름. F010~F013.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "0518ffe3-10a2-4f06-887e-a19151300419"
@@ -1450,7 +1450,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-11-15T16:49:06.863Z",
+      "updatedAt": "2026-12-17T11:58:08.144Z",
       "relatedFiles": [
         {
           "path": "src/config/site.test.ts",
@@ -1459,7 +1459,9 @@
         }
       ],
       "implementationGuide": "시나리오는 T076 파일 T082 표, site.test.ts 케이스는 T079 파일.",
-      "verificationCriteria": "네 파일 npx vitest run 통과, T082 시나리오 통과"
+      "verificationCriteria": "네 파일 npx vitest run 통과, T082 시나리오 통과",
+      "summary": "T081: 기존 세션·스키마 테스트가 만료·위조·오픈 리다이렉트를 이미 다뤄 빠진 케이스만 추가(복귀 경로 3, 표시 이름 4). 사용자 결정으로 회원가입 즉시 로그인(setSessionCookies 공용화, signup route 세션 쿠키, 폼 /dashboard 이동), 가입·로그인 Route Handler 테스트 7개. 관련 테스트 통과, 전체 679개·tsc·eslint 통과. T082 Playwright 1~8 통과(가입→대시보드, 로그아웃, 형식 오류, next 복귀, 로그인 상태 리다이렉트, 뒤로가기, 표시 이름, 375px), 콘솔 오류 0건. 과제 확인용 작업을 T083·T091·T084 파일에 추가",
+      "completedAt": "2026-12-17T11:58:08.142Z"
     },
     {
       "id": "6c4b691c-6f38-4bef-882a-8504840fd94b",

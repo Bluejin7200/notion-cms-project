@@ -23,10 +23,16 @@
 - [ ] 6. 테스트 설명: 상태 전이·KST 날짜·마스킹·검색 정규화·Notion 변환·Route Handler 테스트
 - [ ] 7. 캐시 정책·남은 경합 위험·보안 비범위 문구
 - [ ] 8. CLAUDE.md: "데이터 흐름"의 `src/lib/api/orders.ts`·`use-orders-params.ts` 예시 → `src/lib/api/payments.ts`·`use-payments-params.ts`, "라우트 그룹"의 `orders` Route Handler → `payments`, 목업 설명 갱신
+- [ ] 9. **과제 확인용 안내 (2026-12-17 추가)**: README 맨 위에 담당자가 먼저 볼 블록
+  - 배포 주소 `https://notion-cms-project-xi.vercel.app`와 "데모 로그인: 형식만 맞으면 아무 이메일·비밀번호로 로그인, 회원가입하면 바로 대시보드로 이동"
+  - 확인 시나리오 3~4줄: 대시보드 카드 → 목록(검색·필터·연체만) → 상세에서 승인/반려 → 대시보드 건수 변화
+  - Notion DB 읽기 전용 공개 링크(사용자가 Notion에서 "웹에 게시" 후 링크 전달) — 웹앱 처리 결과가 Notion에 반영되는 것을 확인. 링크를 받지 못하면 이 줄은 빼고 진행 메모에 기록
+  - 샘플 데이터만 사용·누구나 상태를 바꿀 수 있다는 안내 (PRD 보안 비범위)
 
 ## 완료 기준
 - [ ] `Grep "orders|주문" README.md CLAUDE.md` 0건 (스타터킷 역사 설명 등 의도적 예외는 진행 메모에 기록)
 - [ ] README 라우트 표에 지급 요청 페이지 2개·API 5종
+- [ ] README 첫 화면(목차 전)에 배포 주소·데모 로그인 안내·확인 시나리오
 - [ ] 문서에 나온 파일 경로가 모두 실제 존재 (Glob으로 확인)
 
 ## 테스트 체크리스트

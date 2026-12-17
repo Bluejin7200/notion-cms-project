@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T080 ✅, 다음 작업 T081 (기존 인증·설정 회귀 단위·E2E)
+- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T082 ✅, 다음 작업 T083 (README·CLAUDE.md, 과제 확인용 안내)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -454,9 +454,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T079 홈·사이트 문구 — `siteConfig.name`·`description`, Hero 문구. Stats·기능·예제·FAQ는 변경하지 않음. 서비스명 "지급 요청·승인 트래커", Hero 주 버튼 로그인 상태별 전환(`HeroAuthAction`), Hero `break-keep`, `site.test.ts` 4개 ✅
   - See: `docs/tasks/T079-home-copy.md`
 - [x] T080 Playwright MCP 검증 — 비로그인 "로그인" 버튼 → `/login`, 로그인 상태 대시보드 바로가기, 모바일 메뉴 (상세: T079 파일). 시나리오 1~7 통과(1280·375px), 콘솔 오류 0건 ✅
-- [ ] T081 기존 인증·설정·사이트 설정 단위 테스트 점검 (기존 기능 활용) 🔜 다음 — 만료·위조 쿠키, `next` 오픈 리다이렉트 방지, 표시 이름 검증, `siteConfig` 서비스명·`dashboardNav`에 주문 없음 (상세: T076 파일, `site.test.ts`는 T079 파일)
-- [ ] T082 Playwright MCP 회귀 (기존 기능 활용) — 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 `/login` → `/dashboard`, 표시 이름 (상세: T076 파일)
-- [ ] T083 README·CLAUDE.md 갱신 — 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체
+- [x] T081 기존 인증·설정·사이트 설정 단위 테스트 점검 (기존 기능 활용) — 만료·위조 쿠키, `next` 오픈 리다이렉트 방지, 표시 이름 검증, `siteConfig` 서비스명·`dashboardNav`에 주문 없음 (상세: T076 파일, `site.test.ts`는 T079 파일). 복귀 경로 3개·표시 이름 4개 추가, 회원가입 즉시 로그인(`setSessionCookies` 공용화, 가입·로그인 Route Handler 테스트 7개), 테스트 679개 ✅
+- [x] T082 Playwright MCP 회귀 (기존 기능 활용) — 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 `/login` → `/dashboard`, 표시 이름 (상세: T076 파일). 시나리오 1~8 통과(가입 → 바로 대시보드), 콘솔 오류 0건 ✅
+- [ ] T083 README·CLAUDE.md 갱신 🔜 다음 — 과제 확인용 안내(배포 주소·데모 로그인·확인 시나리오·Notion 공개 링크) 포함, 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체
   - See: `docs/tasks/T083-update-docs.md`
 - [ ] T091 전 화면 UI 점검·다듬기 — 화면 확정(T078·T080) 후 라이트·다크 × 375/768/1280px로 색·간격·빈 상태·오류 문구·포커스·태블릿 레이아웃 점검표 작성 → 사용자 선택 항목만 수정. 미룬 항목(반려 배지 대비, 한글 웹폰트, `ui-reviewer`) 처리 여부 착수 시 확인
   - See: `docs/tasks/T091-ui-polish.md`
@@ -708,6 +708,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [2026-12-17] **T057 `code-reviewer` 참고 사항 (반드시 수정·권장 0건)**: ① `parseServerEnv` 오류가 로그에 `unexpected Error`로만 남음 → 필요 시 `ServerEnvError` 클래스 ② `payment-mapper` 속성 경고가 건수×속성만큼 반복될 수 있음 → 운영에서 문제 되면 호출당 1회로 ③ 상세는 다른 DB 페이지 ID도 변환(PRD 비범위 parent 검증, 기록용)
 - [2026-12-17] **T068 `code-reviewer` 권장·참고 사항 (반드시 수정 0건, 변경 없이 기록)**: 권장 ① 승인·지급완료는 실패 시 확인창을 닫고 반려는 입력 유지를 위해 열어 둠 — 의도된 차이(T064·T066 결정) ② 상태 변경 API가 `id` 형식을 검사하지 않고 Notion `validation_error` → 404 매핑에 의존 — 현재 안전, parent 검증은 PRD 비범위. 참고 ③ `last_edited_time` 분 단위 정밀도로 같은 분 안의 수정은 409로 못 거름(PRD 수용, README는 T083) ④ 상태 변경 실패 시 400·네트워크 오류도 상세 재조회(화면·Notion 불일치 방지 목적, 비용 작음)
 - [2026-12-17] **E2E 중 Notion 샘플 수정·원복은 Notion API 직접 호출 (T065·T067·T068)**: Notion MCP가 OAuth 미인증이라 `.env.local`의 `NOTION_TOKEN`으로 `pages` API를 직접 호출(토큰은 출력하지 않음). 테스트 전 값을 저장하고 끝나면 상태·처리일·반려 사유·메모를 되돌린 뒤 재조회로 일치 확인, 새로고침 API로 서버 캐시 만료
+- [2026-12-17] **회원가입 즉시 로그인 (T081·T082, 사용자 결정)**: 스타터킷은 가입 후 `/login`으로 보내 PRD 회원가입 페이지("성공 → 대시보드")와 달랐음. 과제로 제출해 담당자가 처음 접속해 확인하는 상황을 고려해 PRD대로 가입 API가 세션 쿠키를 설정하고 폼은 `/dashboard`로 이동. 쿠키 발급은 `src/lib/auth/session-response.ts`의 `setSessionCookies`로 로그인과 공용. PRD 변경 없음
+- [2026-12-17] **과제 확인 편의 작업 추가 (사용자 승인)**: T083에 README 첫 화면 안내(배포 주소·데모 로그인·확인 시나리오·Notion 읽기 전용 공개 링크), T091에 로그인·회원가입 카드 데모 안내 한 줄, T084에 제출 직전 샘플 지급 예정일을 오늘 기준으로 맞추기·확인 기간 후 원복 방법 기록
 
 ### 로드맵 개정 이력
 
