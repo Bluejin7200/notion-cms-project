@@ -1290,7 +1290,7 @@
       "id": "167e1043-97c2-4b88-8e80-6f159eb94c47",
       "name": "[P5] T071+T072 카드 → 목록 링크 빌더",
       "description": "src/lib/payments/links.ts(공용 순수): buildPaymentsHref({ status?, overdue? }), use-payments-params 키·직렬화와 일치. F006·F007. 상세: docs/tasks/T071-dashboard-card-links.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cf3f5b84-3c42-462c-af13-bc4b65ca1d62"
@@ -1300,7 +1300,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:48.693Z",
-      "updatedAt": "2026-11-15T16:48:48.693Z",
+      "updatedAt": "2026-12-17T11:20:04.610Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/links.ts",
@@ -1309,7 +1309,9 @@
         }
       ],
       "implementationGuide": "T072: 4개 상태/연체(상태 전체)/인수 없음/조회 스키마 왕복 파싱.",
-      "verificationCriteria": "buildPaymentsHref({ overdue: true }) = '/dashboard/payments?overdue=true', links.test.ts 통과"
+      "verificationCriteria": "buildPaymentsHref({ overdue: true }) = '/dashboard/payments?overdue=true', links.test.ts 통과",
+      "summary": "src/lib/payments/links.ts(공용 순수): PAYMENTS_LIST_PATH, buildPaymentsHref({ status?, overdue? })(overdue는 true일 때만 'true', page 없음), DASHBOARD_CARD_LINKS(상태 4종·연체, 키 직접 나열). links.test.ts 24개 통과: 4개 상태, 연체 status 없음, 인수 없음·overdue false → 경로만, paymentsQuerySchema·nuqs createLoader 파싱 일관성. nuqs 2.10.1 parseAsBoolean 직렬화 'true' 확인",
+      "completedAt": "2026-12-17T11:20:04.609Z"
     },
     {
       "id": "cda3f167-01f2-4cee-8918-00016f1aea6f",

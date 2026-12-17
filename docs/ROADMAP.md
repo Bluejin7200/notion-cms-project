@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069·T070 ✅, 다음 작업 T071 (카드 → 목록 링크 빌더)
+- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069~T072 ✅, 다음 작업 T073 (요약 카드·대시보드 교체)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -406,10 +406,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T069 요약 API — `getSession()` 401 → `listPaymentRecords()`(= `getCachedPaymentRecords`, 목록과 같은 캐시) → `summarizePayments(records, toKstDateString(new Date()))`, `paymentsSummaryQueryOptions`(키 `["payments","summary"]`). 정적 `summary`가 `[id]`보다 우선 실측 확인 ✅
   - See: `docs/tasks/T069-payments-summary-api.md`
 - [x] T070 T069 테스트 — 케이스: 401 / 200 형태 / 캐시 함수 사용 / KST 날짜 경계 / Notion 오류 503·502 / 쿼리 키가 `["payments"]` 접두 (상세: T069 파일). route 12개·client 2개 추가 ✅
-- [ ] T071 링크 빌더 🔜 다음 — `use-payments-params.ts`의 키·직렬화와 일치
+- [x] T071 링크 빌더 — `use-payments-params.ts`의 키·직렬화와 일치. `buildPaymentsHref`·`DASHBOARD_CARD_LINKS` ✅
   - See: `docs/tasks/T071-dashboard-card-links.md`
-- [ ] T072 T071 단위 테스트 — 케이스: 4개 상태 / 연체(상태 전체) / 인수 없음 / 조회 스키마 왕복 파싱 (상세: T071 파일)
-- [ ] T073 요약 카드·대시보드 교체 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침
+- [x] T072 T071 단위 테스트 — 케이스: 4개 상태 / 연체(상태 전체) / 인수 없음 / 조회 스키마 왕복 파싱 (상세: T071 파일). 24개, nuqs 파서 파싱까지 확인 ✅
+- [ ] T073 요약 카드·대시보드 교체 🔜 다음 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침
   - See: `docs/tasks/T073-dashboard-summary-cards.md`
 - [ ] T074 Playwright MCP 검증 — 카드 값 = 목록 total, 카드 클릭 URL, 새로고침, 반응형 (상세: T073 파일)
 - [ ] T075 Phase 5 마무리 — `/check` (`src/app/dashboard/page.tsx`는 Phase 6 최종 리뷰에서 함께 점검)
