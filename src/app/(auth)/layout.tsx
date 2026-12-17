@@ -11,7 +11,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </FadeIn>
       {/* 과제 확인용 안내: README를 읽지 않고 접속해도 막히지 않게 (T091) */}
       <p className="max-w-sm text-center text-sm text-muted-foreground">
-        데모 서비스입니다. 형식만 맞으면 아무 이메일·비밀번호로 로그인됩니다.
+        데모 로그인입니다. 형식만 맞으면 아무 이메일·비밀번호로 로그인되고, 회원가입을 하면 바로
+        대시보드로 이동합니다.
       </p>
     </main>
   )
