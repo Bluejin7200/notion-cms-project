@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: **MVP 완료** ✅ — Phase 0~6 전체 완료 (`phase-6-done`, Production `https://notion-cms-project-xi.vercel.app`). 남은 일: 과제 제출 직전 샘플 지급 예정일 맞추기(T084 8단계)
+- **현재 진행**: **MVP 완료** ✅ — Phase 0~6 전체 완료 (`phase-6-done`, Production `https://notion-cms-project-xi.vercel.app`). 2026-12-18 과제 제출 (샘플 날짜 맞추기는 불필요, 1/25 이후 재확인 요청 시에만)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -466,7 +466,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T093 스타터킷 예제·섹션 정리 — `/examples`·예제 코드·예제 전용 UI 컴포넌트·`shiki`·`es-toolkit` 삭제, 검색창 "예제" 그룹 삭제, 상단 메뉴 홈·기능·FAQ, 홈 숫자 섹션 삭제·기능 카드 4장·FAQ 4개를 서비스 내용으로, README·CLAUDE.md·`/example:add`·`/api:resource` 정리
   - See: `docs/tasks/T093-starter-cleanup.md`
 - [x] T094 Playwright MCP 검증 — `/examples` 404, 메뉴·검색창, 홈 섹션·앵커, 375/768/1280 (상세: T093 파일). 시나리오 1~6 통과, 콘솔 오류 0건 ✅
-- [x] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포 1~7단계 통과, 8단계(샘플 날짜)는 제출 직전 진행 ✅
+- [x] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포 1~7단계 통과, 8단계(샘플 날짜)는 당일 제출로 불필요 ✅
   - See: `docs/tasks/T084-deploy-preparation.md`
 - [x] T085 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T084 파일). 시나리오 1~4·6·7 통과, 5는 운영 데이터 보호로 건너뜀(사용자 결정) ✅
 - [x] T086 최종 마무리 — `/check`, `code-reviewer`로 전체 변경 점검. lint·`tsc --noEmit`·테스트 672개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정 0건(권장 1·2 반영: 에이전트 설명의 삭제된 예제 시스템 참조 정리, 권장 3은 일반 템플릿 문구라 유지). 회귀 1~11 통과(Notion 샘플, 375·1280px, 콘솔 오류는 시나리오 10의 의도된 404뿐, 하이드레이션 경고 0건). 시나리오 6에서 지급완료 처리한 샘플 1건("웹사이트 유지보수 용역비": 상태·처리일) Notion API로 원복, 로컬·운영 집계 원래 값 확인 ✅
@@ -720,6 +720,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 
 - [2026-12-18] **T085 시나리오 5 생략 (사용자 결정)**: 운영 사이트에서 샘플 승인은 Notion 데이터를 바꾸므로 생략. Phase 4·5 E2E에서 같은 흐름을 실제 Notion으로 검증했고 운영도 같은 코드·데이터베이스. T084 8단계(샘플 날짜 맞추기)는 제출일 확정 후 진행
 - [2026-12-18] **T086 최종 리뷰 (`code-reviewer`, phase-5-done..HEAD)**: 반드시 수정 0건. 확인 — 로그인·가입이 같은 `setSessionCookies()`로 같은 쿠키 옵션 발급, `next` 오픈 리다이렉트 차단(`getSafeRedirect`), Notion 접근 파일 전부 `server-only`·클라이언트 import 경로 없음, 상태 변경 성공 시에만 캐시 만료(실패해도 200 유지·오류 이름만 로그), `src/app/dashboard/page.tsx`(T075에서 미룬 파일) 이상 없음. 권장 3(`roadmap-generator`·`prd-*` 에이전트의 "목업 교체 지점" 문구)은 새 프로젝트용 일반 안내라 유지
+
+- [2026-12-18] **T084 8단계 종료 (사용자 결정)**: 과제를 2026-12-18 당일 제출하므로 샘플 지급 예정일 재배치 불필요. 미처리 18건의 예정일(12/8~1/20)로 1/24까지 대시보드 카드가 모두 0이 아님. 1/25 이후 재확인 요청 시에만 진행. 같은 날 로그인·회원가입 데모 안내 문구에 "회원가입 시 바로 대시보드 이동" 추가(`7370f54`)
 
 ### 로드맵 개정 이력
 
