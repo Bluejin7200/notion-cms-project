@@ -1,6 +1,6 @@
 # T076: 주문 예제와 개발용 지급 요청 목업을 제거하고 남은 주문 참조를 지급 요청으로 교체
 
-> Phase 6 | 관련 기능: F011 | 선행 작업: T037, T051, T073 | 크기: S | 상태: 대기
+> Phase 6 | 관련 기능: F011 | 선행 작업: T037, T051, T073 | 크기: S | 상태: 완료 (T081·T082는 별도 진행)
 
 ## 명세
 - PRD 전제: 기존 "주문" 예제 화면은 지급 요청 화면이 대체 (주문 메뉴·페이지·목업 데이터 제거, 목록 패턴만 재사용).
@@ -13,25 +13,25 @@
 - 참고: `src/config/examples.test.ts`
 
 ## 착수 전 확인
-- [ ] `Grep "orders|Order|mock/payments" src/`로 삭제 전 참조 목록 확보 (대시보드는 T073에서 이미 제거되었는지 확인)
+- [x] `Grep "orders|Order|mock/payments" src/`로 삭제 전 참조 목록 확보 (대시보드는 T073에서 이미 제거되었는지 확인)
 
 ## 구현 단계
-- [ ] 1. 위 삭제 목록 삭제
-- [ ] 2. `examples.ts` `usedIn`: `/dashboard/orders` → `/dashboard/payments`, 라벨 "주문 목록 …" → "지급 요청 목록 …" (59행 "대시보드 로딩·오류 경계"는 href만)
-- [ ] 3. `session.test.ts`: `/dashboard/orders?page=2` → `/dashboard/payments?page=2`
-- [ ] 4. `Grep "orders|Order|mock/payments" src/` 0건 확인 (의도적 예외가 있으면 진행 메모에 기록)
-- [ ] 5. `npm run build`, `npm run lint`
+- [x] 1. 위 삭제 목록 삭제
+- [x] 2. `examples.ts` `usedIn`: `/dashboard/orders` → `/dashboard/payments`, 라벨 "주문 목록 …" → "지급 요청 목록 …" (59행 "대시보드 로딩·오류 경계"는 href만)
+- [x] 3. `session.test.ts`: `/dashboard/orders?page=2` → `/dashboard/payments?page=2`
+- [x] 4. `Grep "orders|Order|mock/payments" src/` 0건 확인 (의도적 예외가 있으면 진행 메모에 기록)
+- [x] 5. `npm run build`, `npm run lint`
 
 ## 완료 기준
-- [ ] `Grep "orders|Order|mock/payments" src/` 0건
-- [ ] `npm run build`·`npm run lint` 통과
-- [ ] `src/lib/mock/` 폴더 없음
+- [x] `Grep "orders|Order|mock/payments" src/` 0건
+- [x] `npm run build`·`npm run lint` 통과
+- [x] `src/lib/mock/` 폴더 없음
 
 ## 테스트 체크리스트
 **Vitest (T077)** — `npm test`
-- [ ] 예제 레지스트리 무결성(`src/config/examples.test.ts`) 통과 — `usedIn` 변경 후
-- [ ] 세션 리다이렉트 경로 테스트가 `/dashboard/payments?page=2`로 통과
-- [ ] 삭제된 모듈을 import하는 테스트 없음 (전체 실행 오류 0건)
+- [x] 예제 레지스트리 무결성(`src/config/examples.test.ts`) 통과 — `usedIn` 변경 후
+- [x] 세션 리다이렉트 경로 테스트가 `/dashboard/payments?page=2`로 통과
+- [x] 삭제된 모듈을 import하는 테스트 없음 (전체 실행 오류 0건)
 
 **Vitest (T081)** — `npx vitest run src/lib/auth/session.test.ts src/lib/validations/auth.test.ts src/lib/validations/settings.test.ts src/config/site.test.ts` (기존 기능 활용 F010·F011·F012 + F013)
 - [ ] 세션: 만료 쿠키 → 무효, 위조 서명 → 무효, 정상 → 사용자 정보
@@ -48,7 +48,7 @@
 | 3 | `Meta+K` 커맨드 팔레트 → "주문" 입력 | 결과 없음 |
 | 4 | `/examples`의 해당 예제 상세 → 사용처 링크 | `/dashboard/payments`로 이동 |
 | 5 | `/dashboard/payments` | 목록 정상 (목업 제거 후에도 Notion 데이터) |
-- [ ] 콘솔 오류 0건
+- [x] 콘솔 오류 0건
 
 **Playwright MCP (T082)** — 기존 기능 회귀 (F010·F011·F012)
 | # | 단계 | 기대 결과 |
@@ -64,4 +64,34 @@
 - [ ] 콘솔 오류 0건, 하이드레이션 경고 없음
 
 ## 변경 요약
-<!-- 완료 후 작성: 바뀐 파일, 결정 사항, 남은 이슈 -->
+**바뀐 파일 (T076·T077·T078)**
+- 삭제 13개: 주문 11개(`src/lib/orders.ts`·`.test.ts`, `src/lib/mock/orders.ts`·`.test.ts`, `src/lib/api/orders.ts`, `src/app/api/orders/route.ts`, `src/hooks/use-orders-params.ts`, `src/components/orders/*` 3개, `src/app/dashboard/orders/page.tsx`) + 개발용 지급 요청 목업 2개(`src/lib/mock/payments.ts`·`.test.ts`). `src/lib/mock/`·`src/components/orders/` 폴더 없음
+- `src/config/examples.ts` `usedIn` 4곳
+  - nextjs: "대시보드 홈 (서버에서 데이터 조회)" → **"대시보드 레이아웃 (서버에서 세션 확인)"**(href `/dashboard` 유지), "대시보드 로딩·오류 경계" href → `/dashboard/payments`
+  - shadcn-ui: "주문 목록 (Table·Select·Pagination)" → "지급 요청 목록 (…)", `/dashboard/payments`
+  - state: "주문 목록 (useQuery + URL 상태)" → "지급 요청 목록 (…)", `/dashboard/payments`
+- `src/lib/auth/session.test.ts`: `getSafeRedirect` 내부 경로 예시 `/dashboard/orders?page=2` → `/dashboard/payments?page=2`
+- `src/lib/api/payments.test.ts`: 새로고침 무효화 범위 테스트의 "다른 접두" 예시 키 `["orders", {}]` → `["preferences", {}]` (의미 동일, 주문 참조만 제거)
+
+**착수 전 확인 결과**
+- 삭제 목록 밖 참조 4곳: `examples.ts` 3곳(명세대로), `session.test.ts` 1곳(명세대로), 명세에 없던 `payments.test.ts` 2줄·`breadcrumbs.test.ts` 1줄. 대시보드는 T073에서 이미 제거됨
+
+**결정 사항**
+- **의도적 예외 1건**: `src/lib/breadcrumbs.test.ts:95` — `dashboardNav`에 "주문"·`/dashboard/orders`가 **없어야** 함을 검사하는 회귀 방지 테스트라 남김 (`Grep "orders|Order|mock/payments" src/` 결과는 이 1줄)
+- nextjs 예제 사용처 "대시보드 홈 (서버에서 데이터 조회)"는 명세에 없지만 수정: T073 이후 대시보드는 클라이언트에서 조회하므로 설명이 사실과 달라짐. 서버 컴포넌트가 실제로 하는 일(레이아웃의 `getSession()` 세션 확인)로 바꿈
+- 빌드 전 `tsc --noEmit`이 `.next/types/validator.ts`의 삭제된 주문 라우트 참조로 실패 → 이전 빌드 산출물 문제, `npm run build`로 재생성 후 통과
+
+**검증 결과**
+- `npm test` 33개 파일·661개 통과 (주문·목업 테스트 34개 삭제로 695 → 661), `npm run lint`·`tsc --noEmit` 통과
+- `npm run build` 통과, 라우트 목록에 `/dashboard/orders`·`/api/orders` 없음
+- T078 Playwright (dev 서버, Notion 샘플)
+  1. `/dashboard/orders` → 404 "요청하신 페이지를 찾을 수 없습니다." ✅
+  2. `/api/orders` → 404 ✅
+  3. 커맨드 팔레트(`Meta+K`) "주문" → "검색 결과가 없습니다." ("지급" → 지급 요청) ✅
+  4. `/examples/nextjs`·`shadcn-ui`·`state` 사용처 링크가 `/dashboard`·`/dashboard/payments`, state 예제 링크 클릭 → `/dashboard/payments` ✅
+  5. `/dashboard/payments` 목록 200, total 30, 10행 ✅
+  - 콘솔: 시나리오 1의 의도된 404 1건만
+
+**남은 이슈**
+- T081·T082(기존 인증·설정 회귀)는 shrimp에서 별도 작업 — 다음 순서는 ROADMAP 기준 T079(홈 문구) 후 T081
+- README·CLAUDE.md의 주문 언급은 T083에서 정리

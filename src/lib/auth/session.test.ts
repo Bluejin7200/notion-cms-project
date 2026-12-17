@@ -51,7 +51,7 @@ describe("서명된 세션 쿠키", () => {
 
 describe("getSafeRedirect", () => {
   it("내부 경로는 그대로 사용한다", () => {
-    expect(getSafeRedirect("/dashboard/orders?page=2")).toBe("/dashboard/orders?page=2")
+    expect(getSafeRedirect("/dashboard/payments?page=2")).toBe("/dashboard/payments?page=2")
   })
 
   it.each([

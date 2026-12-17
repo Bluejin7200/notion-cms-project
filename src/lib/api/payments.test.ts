@@ -247,7 +247,7 @@ describe("refreshPayments", () => {
     queryClient.setQueryData(paymentsKeys.list(BASE), { items: [] })
     queryClient.setQueryData(paymentsKeys.detail("abc"), { id: "abc" })
     queryClient.setQueryData(paymentsKeys.summary, {})
-    queryClient.setQueryData(["orders", {}], {})
+    queryClient.setQueryData(["preferences", {}], {})
 
     await refreshPayments(queryClient)
 
@@ -256,7 +256,7 @@ describe("refreshPayments", () => {
     expect(isInvalidated(paymentsKeys.list(BASE))).toBe(true)
     expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(true)
     expect(isInvalidated(paymentsKeys.summary)).toBe(true)
-    expect(isInvalidated(["orders", {}])).toBe(false)
+    expect(isInvalidated(["preferences", {}])).toBe(false)
   })
 
   it("화면에 떠 있는 쿼리의 재조회가 실패하면 오류를 던진다 (성공 토스트 방지)", async () => {

@@ -55,8 +55,8 @@ export const exampleFeatures: ExampleFeature[] = [
       },
     ],
     usedIn: [
-      { label: "대시보드 홈 (서버에서 데이터 조회)", href: "/dashboard" },
-      { label: "대시보드 로딩·오류 경계", href: "/dashboard/orders" },
+      { label: "대시보드 레이아웃 (서버에서 세션 확인)", href: "/dashboard" },
+      { label: "대시보드 로딩·오류 경계", href: "/dashboard/payments" },
     ],
   },
   {
@@ -123,7 +123,7 @@ export const exampleFeatures: ExampleFeature[] = [
       },
     ],
     usedIn: [
-      { label: "주문 목록 (Table·Select·Pagination)", href: "/dashboard/orders" },
+      { label: "지급 요청 목록 (Table·Select·Pagination)", href: "/dashboard/payments" },
       { label: "설정 (Switch·AlertDialog)", href: "/dashboard/settings" },
     ],
   },
@@ -179,7 +179,7 @@ export const exampleFeatures: ExampleFeature[] = [
       },
     ],
     usedIn: [
-      { label: "주문 목록 (useQuery + URL 상태)", href: "/dashboard/orders" },
+      { label: "지급 요청 목록 (useQuery + URL 상태)", href: "/dashboard/payments" },
       { label: "설정 (Zustand persist)", href: "/dashboard/settings" },
     ],
   },
