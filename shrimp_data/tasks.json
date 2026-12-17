@@ -1235,7 +1235,7 @@
       "id": "32d644ea-c429-4af3-8f38-f47b66825b39",
       "name": "[P4] T068 Phase 4 마무리",
       "description": "/check, code-reviewer로 서버 측 전이 거부(버튼 숨김 의존 금지)·쓰기 경로 인증·토큰 경계 점검, 회귀 시나리오 1~9(Notion 샘플만, 8번 버튼 우회 422 포함) 통과 후 Phase 4 ✅.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "f74ee193-cc26-4da9-9962-062b49657d5e"
@@ -1245,9 +1245,11 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-12-16T00:00:00.000Z",
+      "updatedAt": "2026-12-17T11:05:41.018Z",
       "implementationGuide": "상태 변경 시나리오는 샘플 데이터에서만.",
-      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~9 통과"
+      "verificationCriteria": "npm test·/check·code-reviewer 통과, 회귀 시나리오 1~9 통과",
+      "summary": "/check 통과(lint·tsc·테스트 657개, 규칙 위반 0건), code-reviewer 반드시 수정 0건(권장 2·참고 2건 진행 메모 기록), Playwright 회귀 1~9 통과(Notion 샘플, 8번 버튼 우회 pay → 422 상태 유지, 1280·375px), 콘솔은 의도된 409·422 네트워크 로그만, 샘플 4건 원복 일치 확인. Phase 4 ✅",
+      "completedAt": "2026-12-17T11:05:41.017Z"
     },
     {
       "id": "8816f730-9d57-494a-b04b-19c5f6242975",

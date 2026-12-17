@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T067 완료 ✅, 다음 작업 T068
+- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). 다음 작업 T069 (Phase 5 대시보드 집계)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -333,7 +333,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | 6 | 상세 페이지에서 F5 | 항상 최신 값 (상세는 캐시 없음) |
 | 7 | `.env.local`의 `NOTION_DATA_SOURCE_ID`를 잘못된 값으로 바꾼 개발 서버에서 목록 | 오류 안내 + 재시도 버튼, 토큰·ID 노출 없음 (확인 후 원복) |
 
-### Phase 4: 상태 변경
+### Phase 4: 상태 변경 ✅
 
 **목표**: 상세 페이지에서 전이 규칙에 맞는 처리만 가능하고, 결과가 Notion과 화면에 반영된다
 **완료 기준**: 배포 환경 Notion·캐시 스모크 통과(T090), 요청 건 승인 → Notion 상태·처리일(KST 오늘) 갱신, 승인 건 반려(사유 필수) → 반려 사유 기록, 지급완료·반려·unknown 건은 버튼 없음, 요청 → 지급완료 직접 전송 시 서버 422, Notion에서 먼저 고친 뒤 처리하면 409 안내 후 최신 상태 표시, 처리 후 목록에 즉시 반영, `npm test`·`/check`·`code-reviewer` 통과, 회귀 시나리오 통과
@@ -372,7 +372,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T066 반려 사유 다이얼로그 — `ResponsiveDialog` + RHF + `zodResolver` + `form-textarea`, 글자 수 표시. 실패 시 입력 유지, 입력란 높이 상한(2001자 시 버튼이 화면 밖으로 밀리던 문제 T067에서 수정) ✅
   - See: `docs/tasks/T066-reject-dialog.md`
 - [x] T067 Playwright MCP 검증 — 사유 공백 차단, 정상 반려 → 반려 사유·처리일 표시, 버튼 사라짐 (상세: T066 파일). 시나리오 1~8 통과(1280·375px), 콘솔 오류 0건, 샘플 원복 완료 ✅
-- [ ] T068 Phase 4 마무리 🔜 다음 — `/check`, `code-reviewer`로 서버 측 전이 거부(버튼 숨김에만 의존하지 않음)·쓰기 경로 인증·토큰 경계 점검
+- [x] T068 Phase 4 마무리 — `/check`, `code-reviewer`로 서버 측 전이 거부(버튼 숨김에만 의존하지 않음)·쓰기 경로 인증·토큰 경계 점검. lint·`tsc --noEmit`·테스트 657개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정 0건(권장 2건·참고 2건, 아래 진행 메모). 회귀 1~9 통과(Notion 샘플, 1280·375px), 콘솔은 의도된 409·422 네트워크 로그만. 샘플 4건 원복(Notion API 재조회로 이전 값과 일치 확인) ✅
 
 **Playwright 회귀 시나리오 (Phase 4 완료 확인)** — **Notion 샘플 데이터에서만** 실행
 
@@ -403,7 +403,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T074 | T073 화면 검증 | E2E | F005, F006, F007, F009 | - (Playwright MCP) | T073 | S | T073 파일 시나리오 1~9 통과, 375px·1280px |
 | T075 | Phase 5 마무리 | 마무리 | - | - | T069~T074 | S | `/check` 통과, 회귀 시나리오 통과 |
 
-- [ ] T069 요약 API — `getSession()` 401 → `getCachedPaymentRecords()` → `summarizePayments(records, toKstDateString(new Date()))`, `paymentsSummaryQueryOptions`(키 `["payments","summary"]`)
+- [ ] T069 요약 API 🔜 다음 — `getSession()` 401 → `getCachedPaymentRecords()` → `summarizePayments(records, toKstDateString(new Date()))`, `paymentsSummaryQueryOptions`(키 `["payments","summary"]`)
   - See: `docs/tasks/T069-payments-summary-api.md`
 - [ ] T070 T069 테스트 — 케이스: 401 / 200 형태 / 캐시 함수 사용 / KST 날짜 경계 / Notion 오류 503·502 / 쿼리 키가 `["payments"]` 접두 (상세: T069 파일)
 - [ ] T071 링크 빌더 — `use-payments-params.ts`의 키·직렬화와 일치
@@ -699,6 +699,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - 캐시 키에 data source ID 포함(`unstable_cache` 인수) — Vercel 데이터 캐시는 배포를 넘어 유지되므로 ID 교체 후 이전 DB 값이 보이지 않게
 - [2026-12-17] **SDK·Next 서버 로그의 Notion 원문 메시지 수용 (T057)**: `@notionhq/client` WARN 로그(`request fail`)와 Next 캐시 백그라운드 재조회 실패 로그에 Notion 원문 메시지(data source ID·통합 이름 포함)가 남는다. 토큰은 없고 응답에는 나가지 않으므로 수용. T041 주석의 "SDK 로그에는 오류 코드만" 서술은 `client.ts`에서 정정
 - [2026-12-17] **T057 `code-reviewer` 참고 사항 (반드시 수정·권장 0건)**: ① `parseServerEnv` 오류가 로그에 `unexpected Error`로만 남음 → 필요 시 `ServerEnvError` 클래스 ② `payment-mapper` 속성 경고가 건수×속성만큼 반복될 수 있음 → 운영에서 문제 되면 호출당 1회로 ③ 상세는 다른 DB 페이지 ID도 변환(PRD 비범위 parent 검증, 기록용)
+- [2026-12-17] **T068 `code-reviewer` 권장·참고 사항 (반드시 수정 0건, 변경 없이 기록)**: 권장 ① 승인·지급완료는 실패 시 확인창을 닫고 반려는 입력 유지를 위해 열어 둠 — 의도된 차이(T064·T066 결정) ② 상태 변경 API가 `id` 형식을 검사하지 않고 Notion `validation_error` → 404 매핑에 의존 — 현재 안전, parent 검증은 PRD 비범위. 참고 ③ `last_edited_time` 분 단위 정밀도로 같은 분 안의 수정은 409로 못 거름(PRD 수용, README는 T083) ④ 상태 변경 실패 시 400·네트워크 오류도 상세 재조회(화면·Notion 불일치 방지 목적, 비용 작음)
+- [2026-12-17] **E2E 중 Notion 샘플 수정·원복은 Notion API 직접 호출 (T065·T067·T068)**: Notion MCP가 OAuth 미인증이라 `.env.local`의 `NOTION_TOKEN`으로 `pages` API를 직접 호출(토큰은 출력하지 않음). 테스트 전 값을 저장하고 끝나면 상태·처리일·반려 사유·메모를 되돌린 뒤 재조회로 일치 확인, 새로고침 API로 서버 캐시 만료
 
 ### 로드맵 개정 이력
 
