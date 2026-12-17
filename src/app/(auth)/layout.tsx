@@ -9,6 +9,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <FadeIn immediate className="flex w-full justify-center">
         {children}
       </FadeIn>
+      {/* 과제 확인용 안내: README를 읽지 않고 접속해도 막히지 않게 (T091) */}
+      <p className="max-w-sm text-center text-sm text-muted-foreground">
+        데모 서비스입니다. 형식만 맞으면 아무 이메일·비밀번호로 로그인됩니다.
+      </p>
     </main>
   )
 }

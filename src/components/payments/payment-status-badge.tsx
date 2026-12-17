@@ -15,7 +15,16 @@ const STATUS_BADGE_VARIANTS: Record<PaymentStatusOrUnknown, BadgeVariant> = {
   unknown: "secondary",
 }
 
+// 반려 배지 글자색: 라이트 대비 4.5:1 충족용 전용 토큰 (destructive 공용 토큰은 그대로, T091)
+const STATUS_BADGE_CLASS: Partial<Record<PaymentStatusOrUnknown, string>> = {
+  rejected: "text-destructive-text",
+}
+
 // 지급 요청 상태 배지 (Notion 옵션 이름이 다르면 "알 수 없음")
 export function PaymentStatusBadge({ status }: { status: PaymentStatusOrUnknown }) {
-  return <Badge variant={STATUS_BADGE_VARIANTS[status]}>{PAYMENT_STATUS_LABELS[status]}</Badge>
+  return (
+    <Badge variant={STATUS_BADGE_VARIANTS[status]} className={STATUS_BADGE_CLASS[status]}>
+      {PAYMENT_STATUS_LABELS[status]}
+    </Badge>
+  )
 }

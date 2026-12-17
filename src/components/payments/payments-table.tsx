@@ -25,14 +25,27 @@ import { usePaymentsParams } from "@/hooks/use-payments-params"
 import { isUnauthorizedError } from "@/lib/api/client"
 import { normalizePaymentsParams, paymentsQueryOptions } from "@/lib/api/payments"
 import { formatCurrency, formatIsoDate } from "@/lib/format"
-import { PAYMENTS_PAGE_SIZE } from "@/lib/payments/types"
+import { PAYMENTS_PAGE_SIZE, type PaymentListItem } from "@/lib/payments/types"
 import { cn } from "@/lib/utils"
 
 const COLUMN_COUNT = 6
 const EMPTY_VALUE = "-"
 
-// 모바일에서는 분류 컬럼을 숨겨 가로 폭을 줄임 (나머지는 Table 컨테이너 가로 스크롤)
-const CATEGORY_CELL_CLASS = "hidden md:table-cell"
+// 열 숨김은 화면 폭이 아니라 표 영역 폭(컨테이너 쿼리) 기준 (T091)
+// 768px처럼 사이드바가 보이는 태블릿은 화면은 넓어도 표 영역이 430px 정도라 화면 폭 기준이면 상태 열이 밀려남
+// - 표 영역 36rem(576px) 미만: 수령처·상태 열을 숨기고 상태 배지를 제목 아래에 표시 (수령처는 상세에서 확인)
+// - 48rem(768px) 미만: 분류 열 숨김
+const PAYEE_CELL_CLASS = "hidden @xl:table-cell"
+const STATUS_CELL_CLASS = "hidden @xl:table-cell"
+const CATEGORY_CELL_CLASS = "hidden @3xl:table-cell"
+// 좁은 표 영역에서 제목 아래에 보이는 상태 배지
+const INLINE_STATUS_CLASS = "mt-1 flex flex-wrap items-center gap-1 @xl:hidden"
+// 스켈레톤 셀 index → 숨김 클래스 (실제 열과 같은 반응형 규칙)
+const CELL_CLASS_BY_INDEX: Record<number, string> = {
+  1: PAYEE_CELL_CLASS,
+  4: CATEGORY_CELL_CLASS,
+  5: STATUS_CELL_CLASS,
+}
 
 // 지급 요청 목록: URL 조건 → TanStack Query 조회 → 테이블/로딩/빈 상태/오류 표시
 // 계좌는 목록 응답에 없고 화면에도 표시하지 않음 (F008)
@@ -84,16 +97,16 @@ export function PaymentsTable() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <Table className={cn(isPlaceholderData && "opacity-60 transition-opacity")}>
         <TableHeader>
           <TableRow>
             <TableHead>제목</TableHead>
-            <TableHead>수령처</TableHead>
+            <TableHead className={PAYEE_CELL_CLASS}>수령처</TableHead>
             <TableHead className="text-right">금액</TableHead>
             <TableHead>지급 예정일</TableHead>
             <TableHead className={CATEGORY_CELL_CLASS}>분류</TableHead>
-            <TableHead>상태</TableHead>
+            <TableHead className={STATUS_CELL_CLASS}>상태</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -101,7 +114,7 @@ export function PaymentsTable() {
             Array.from({ length: PAYMENTS_PAGE_SIZE }, (_, index) => (
               <TableRow key={index}>
                 {Array.from({ length: COLUMN_COUNT }, (_, cell) => (
-                  <TableCell key={cell} className={cell === 4 ? CATEGORY_CELL_CLASS : undefined}>
+                  <TableCell key={cell} className={CELL_CLASS_BY_INDEX[cell]}>
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                 ))}
@@ -139,7 +152,8 @@ export function PaymentsTable() {
           ) : (
             data.items.map((payment) => (
               <TableRow key={payment.id} className="animate-in duration-300 fade-in">
-                <TableCell className="font-medium">
+                {/* 제목만 줄바꿈 허용 (표 기본값은 nowrap) → 좁은 화면에서 금액·지급 예정일이 표 안에 보이게 (T091) */}
+                <TableCell className="min-w-28 font-medium whitespace-normal">
                   {/* 키보드 접근을 위해 행 대신 제목 셀을 링크로 */}
                   <Link
                     href={`/dashboard/payments/${encodeURIComponent(payment.id)}`}
@@ -147,8 +161,11 @@ export function PaymentsTable() {
                   >
                     {payment.title || "(제목 없음)"}
                   </Link>
+                  <div className={INLINE_STATUS_CLASS}>
+                    <PaymentStatusBadges status={payment.status} isOverdue={payment.isOverdue} />
+                  </div>
                 </TableCell>
-                <TableCell>{payment.payee || EMPTY_VALUE}</TableCell>
+                <TableCell className={PAYEE_CELL_CLASS}>{payment.payee || EMPTY_VALUE}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {payment.amount === null ? EMPTY_VALUE : formatCurrency(payment.amount)}
                 </TableCell>
@@ -158,10 +175,9 @@ export function PaymentsTable() {
                 <TableCell className={CATEGORY_CELL_CLASS}>
                   {payment.category ?? EMPTY_VALUE}
                 </TableCell>
-                <TableCell>
+                <TableCell className={STATUS_CELL_CLASS}>
                   <div className="flex items-center gap-1">
-                    <PaymentStatusBadge status={payment.status} />
-                    {payment.isOverdue && <OverdueBadge />}
+                    <PaymentStatusBadges status={payment.status} isOverdue={payment.isOverdue} />
                   </div>
                 </TableCell>
               </TableRow>
@@ -182,5 +198,15 @@ export function PaymentsTable() {
         </div>
       )}
     </div>
+  )
+}
+
+// 상태 배지 + 연체 배지 (상태 열과 좁은 화면의 제목 아래에서 같이 사용)
+function PaymentStatusBadges({ status, isOverdue }: Pick<PaymentListItem, "status" | "isOverdue">) {
+  return (
+    <>
+      <PaymentStatusBadge status={status} />
+      {isOverdue && <OverdueBadge />}
+    </>
   )
 }

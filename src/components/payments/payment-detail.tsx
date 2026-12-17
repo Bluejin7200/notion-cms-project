@@ -89,7 +89,10 @@ function DetailBody({ payment }: { payment: PaymentDetailData }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">{payment.title || "(제목 없음)"}</CardTitle>
+        <CardTitle className="text-xl">
+          {/* 다른 화면의 PageHeader처럼 페이지 제목을 h1로 (모양은 CardTitle 그대로, T091) */}
+          <h1>{payment.title || "(제목 없음)"}</h1>
+        </CardTitle>
         <div className="flex flex-wrap items-center gap-1">
           <PaymentStatusBadge status={payment.status} />
           {payment.isOverdue && <OverdueBadge />}

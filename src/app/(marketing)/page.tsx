@@ -66,7 +66,7 @@ export default function Home() {
         title={
           <>
             지급 요청의 승인부터 지급까지
-            <br className="hidden sm:block" /> 한 화면에서 관리하세요
+            <br /> 한 화면에서 관리하세요
           </>
         }
         description="Notion에 등록한 지급 요청을 모아 승인·지급완료·반려를 처리하고, 이번 주·이번 달 지급 예정 금액과 연체 건을 한눈에 확인합니다."

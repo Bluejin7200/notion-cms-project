@@ -27,6 +27,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
@@ -68,6 +69,8 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* 반려 배지 글자 전용: 기본 destructive는 10% 배경 위 대비 3.97이라 진하게 (T091). 버튼·오류 문구는 기존 destructive 유지 */
+  --destructive-text: oklch(0.5 0.2 27);
   /* 연체 경고·지급완료 (배지 10% 배경 위 글자 대비 4.5:1 이상, ROADMAP 진행 메모 T031) */
   --warning: oklch(0.51 0.155 52);
   --warning-foreground: oklch(0.985 0 0);
@@ -108,6 +111,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-text: oklch(0.704 0.191 22.216);
   --warning: oklch(0.828 0.189 84.429);
   --warning-foreground: oklch(0.205 0 0);
   --success: oklch(0.792 0.209 151.711);
@@ -136,6 +140,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* 한글을 단어(어절) 단위로 줄바꿈 ("찾/습니다" 방지, T091). 한 단어가 칸보다 길면 그때만 끊음 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   html {
     @apply font-sans;

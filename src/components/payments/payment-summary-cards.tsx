@@ -48,10 +48,13 @@ const STATUS_ICONS: Record<PaymentStatus, LucideIcon> = {
 }
 
 const CARD_COUNT = 7
-// 연체 카드: sm(2열)에서는 한 줄 전체, xl(4열)에서는 금액 카드 2개 옆 2칸
-const OVERDUE_SPAN_CLASS = "sm:col-span-2"
+// 기본 2열: 모바일에서 상태별 건수 카드 4개를 2×2로 (T091)
+// 금액 카드: 모바일은 한 줄 전체, sm부터 1칸
+const AMOUNT_SPAN_CLASS = "col-span-2 sm:col-span-1"
+// 연체 카드: 모바일·sm(2열)에서는 한 줄 전체, xl(4열)에서는 금액 카드 2개 옆 2칸
+const OVERDUE_SPAN_CLASS = "col-span-2"
 
-const GRID_CLASS = "grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+const GRID_CLASS = "grid grid-cols-2 gap-4 xl:grid-cols-4"
 
 export function PaymentSummaryCards() {
   const { data, isPending, isError, error, refetch, isRefetching } = useQuery(
@@ -84,10 +87,10 @@ function SummaryCards({ summary }: { summary: PaymentsSummary }) {
   return (
     <div className="flex flex-col gap-2">
       <Stagger immediate className={GRID_CLASS}>
-        <StaggerItem>
+        <StaggerItem className={AMOUNT_SPAN_CLASS}>
           <AmountCard title="이번 주 지급 예정" icon={CalendarDays} amount={summary.thisWeekAmount} />
         </StaggerItem>
-        <StaggerItem>
+        <StaggerItem className={AMOUNT_SPAN_CLASS}>
           <AmountCard title="이번 달 지급 예정" icon={CalendarRange} amount={summary.thisMonthAmount} />
         </StaggerItem>
         <StaggerItem className={OVERDUE_SPAN_CLASS}>
@@ -208,7 +211,7 @@ function SummaryCardsSkeleton() {
   return (
     <div className={GRID_CLASS} aria-busy="true" aria-label="지급 현황 불러오는 중">
       {Array.from({ length: CARD_COUNT }, (_, index) => (
-        <Card key={index} className={cn("h-full", index === 2 && OVERDUE_SPAN_CLASS)}>
+        <Card key={index} className={cn("h-full", index < 2 && AMOUNT_SPAN_CLASS, index === 2 && OVERDUE_SPAN_CLASS)}>
           <CardHeader>
             <Skeleton className="h-4 w-24" />
           </CardHeader>

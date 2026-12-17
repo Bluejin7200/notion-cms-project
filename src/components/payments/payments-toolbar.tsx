@@ -85,7 +85,7 @@ export function PaymentsToolbar() {
           ))}
         </SelectContent>
       </Select>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Switch
           id={OVERDUE_SWITCH_ID}
           checked={overdue}
@@ -94,7 +94,9 @@ export function PaymentsToolbar() {
             void setParams({ overdue: checked, page: null })
           }}
         />
-        <Label htmlFor={OVERDUE_SWITCH_ID}>연체만</Label>
+        <Label htmlFor={OVERDUE_SWITCH_ID} className="whitespace-nowrap">
+          연체만
+        </Label>
       </div>
       <PaymentsRefreshButton className="sm:ml-auto" />
     </div>

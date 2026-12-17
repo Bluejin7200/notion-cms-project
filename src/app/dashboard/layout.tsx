@@ -14,7 +14,8 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   return (
     <SidebarProvider>
       <AppSidebar user={session} />
-      <SidebarInset>
+      {/* min-w-0: flex 자식 기본 min-width(auto) 때문에 넓은 표가 본문을 밀어 페이지 전체가 가로로 넘치던 문제 방지 (T091) */}
+      <SidebarInset className="min-w-0">
         <DashboardHeader />
         <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6">{children}</div>
       </SidebarInset>
