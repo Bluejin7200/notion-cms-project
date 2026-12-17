@@ -7,10 +7,12 @@ import { ArrowLeft, ExternalLink, ShieldAlert, TriangleAlert } from "lucide-reac
 
 import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
+import { PaymentActions } from "@/components/payments/payment-actions"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isApiRequestError, isUnauthorizedError } from "@/lib/api/client"
 import { paymentDetailQueryOptions } from "@/lib/api/payments"
@@ -140,13 +142,14 @@ function DetailBody({ payment }: { payment: PaymentDetailData }) {
             <span className="whitespace-pre-wrap">{payment.memo || EMPTY_VALUE}</span>
           </DetailItem>
         </dl>
-        {/* 상태 처리 버튼(승인·지급완료·반려)은 T064·T066에서 추가 */}
+        <Separator />
+        <PaymentActions detail={payment} />
       </CardContent>
     </Card>
   )
 }
 
-// 지급 요청 상세 (읽기 전용): 없는 건·조회 실패는 전역 오류 화면이 아니라 이 안에서 안내 (PRD 사용자 여정)
+// 지급 요청 상세 (상태에 따라 처리 버튼 표시): 없는 건·조회 실패는 전역 오류 화면이 아니라 이 안에서 안내 (PRD 사용자 여정)
 export function PaymentDetail({ id }: { id: string }) {
   const { data, isPending, isError, error, refetch, isRefetching } = useQuery(
     paymentDetailQueryOptions(id)

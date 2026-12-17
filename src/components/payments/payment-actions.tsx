@@ -1,0 +1,85 @@
+"use client"
+
+import { Info } from "lucide-react"
+
+import { ConfirmDialog } from "@/components/common/confirm-dialog"
+import { Button } from "@/components/ui/button"
+import { useUpdatePaymentStatus } from "@/hooks/use-update-payment-status"
+import { formatCurrency } from "@/lib/format"
+import {
+  getAllowedActions,
+  getNextStatus,
+  PAYMENT_ACTION_LABELS,
+  type PaymentAction,
+} from "@/lib/payments/transitions"
+import { PAYMENT_STATUS_LABELS, type PaymentDetail } from "@/lib/payments/types"
+
+// 확인창이 있는 동작 (반려는 사유 입력 다이얼로그가 필요해 T066에서 연결)
+type ConfirmAction = Exclude<PaymentAction, "reject">
+
+const CONFIRM_TITLES: Record<ConfirmAction, string> = {
+  approve: "이 지급 요청을 승인할까요?",
+  pay: "이 지급 요청을 지급완료로 처리할까요?",
+}
+
+const FINAL_NOTICE = "처리가 끝난 건입니다. 정정은 Notion에서 직접 수정하세요."
+const UNKNOWN_NOTICE = "상태 값을 알 수 없어 처리할 수 없습니다. Notion의 상태 옵션을 확인하세요."
+
+function isConfirmAction(action: PaymentAction): action is ConfirmAction {
+  return action !== "reject"
+}
+
+// 확인창 본문: 무엇을 처리하는지 금액·수령처로 다시 보여준다
+function describeConfirm(detail: PaymentDetail, action: ConfirmAction) {
+  const amount = detail.amount === null ? "금액 없음" : formatCurrency(detail.amount)
+  const payee = detail.payee || "수령처 없음"
+  return `${payee} · ${amount} — 처리 후 상태가 "${PAYMENT_STATUS_LABELS[getNextStatus(action)]}"(으)로 바뀌고 처리일이 오늘로 기록됩니다.`
+}
+
+/**
+ * 상세의 상태 처리 영역 (PRD F003·F004).
+ * - 현재 상태에 허용된 버튼만 노출 (서버도 같은 규칙으로 다시 거부하므로 숨김은 안내 목적)
+ * - 처리 요청에는 화면이 본 시점의 lastEditedTime을 실어 다른 곳에서 먼저 수정됐으면 409로 거부되게 한다
+ * - 처리 중에는 모든 처리 버튼 비활성화
+ */
+export function PaymentActions({ detail }: { detail: PaymentDetail }) {
+  const { mutateAsync, isPending } = useUpdatePaymentStatus(detail.id)
+  const actions = getAllowedActions(detail.status).filter(isConfirmAction)
+
+  if (actions.length === 0) {
+    // 요청·승인 상태인데 반려만 남는 경우는 없음 (요청: 승인, 승인: 지급완료가 항상 포함)
+    return (
+      <p className="flex items-start gap-2 rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {detail.status === "unknown" ? UNKNOWN_NOTICE : FINAL_NOTICE}
+      </p>
+    )
+  }
+
+  const handleConfirm = async (action: ConfirmAction) => {
+    try {
+      await mutateAsync({ action, lastEditedTime: detail.lastEditedTime })
+    } catch {
+      // 실패 안내(토스트)와 상세 재조회는 훅이 처리. 확인창은 닫고 최신 상태로 다시 판단하게 한다
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end" aria-label="처리" role="group">
+      {actions.map((action) => (
+        <ConfirmDialog
+          key={action}
+          trigger={
+            <Button type="button" className="w-full sm:w-auto" disabled={isPending}>
+              {PAYMENT_ACTION_LABELS[action]}
+            </Button>
+          }
+          title={CONFIRM_TITLES[action]}
+          description={describeConfirm(detail, action)}
+          confirmLabel={PAYMENT_ACTION_LABELS[action]}
+          onConfirm={() => handleConfirm(action)}
+        />
+      ))}
+    </div>
+  )
+}

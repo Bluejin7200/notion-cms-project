@@ -1170,7 +1170,7 @@
       "id": "f1445aaa-d58c-4ae3-9ca2-fab8a55d0a32",
       "name": "[P4] T064+T065 처리 버튼·확인창(승인·지급완료)",
       "description": "payment-actions: getAllowedActions로 버튼 노출(반려는 T066), ConfirmDialog, isPending 비활성화, 본문에 lastEditedTime. 최종·unknown은 안내 문구. F003·F004. 상세: docs/tasks/T064-payment-action-buttons.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "f3d985e3-4f77-498d-95eb-d12639ecbade"
@@ -1183,7 +1183,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T17:01:19.292Z",
+      "updatedAt": "2026-12-17T10:48:24.008Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payment-actions.tsx",
@@ -1198,7 +1198,9 @@
       ],
       "implementationGuide": "T065 Playwright(Notion 샘플만): 시나리오 1~10, Notion 선수정 후 409 안내.",
       "verificationCriteria": "요청 건 '승인', 승인 건 '지급완료' 버튼, 최종·unknown 버튼 없음, 시나리오 1~10 통과",
-      "notes": "상세 화면은 data.ts(T051 전에는 목업)를, 상태 변경 서비스(T058)는 Notion 저장소를 직접 사용 → T051 전이면 목업 ID로 Notion 쓰기 시도해 404. T065 E2E가 Notion 샘플 전제이므로 T051 선행 추가(ROADMAP 선행 열에는 없음)."
+      "notes": "상세 화면은 data.ts(T051 전에는 목업)를, 상태 변경 서비스(T058)는 Notion 저장소를 직접 사용 → T051 전이면 목업 ID로 Notion 쓰기 시도해 404. T065 E2E가 Notion 샘플 전제이므로 T051 선행 추가(ROADMAP 선행 열에는 없음).",
+      "summary": "payment-actions.tsx 추가(허용 동작 중 승인·지급완료 버튼, 반려는 T066까지 숨김, 최종·unknown 안내 문구, ConfirmDialog에 수령처·금액 요약, mutateAsync+lastEditedTime, isPending 비활성화, 실패 시 확인창 닫고 재조회), 상세 카드에 연결, 훅에 mutateAsync 반환. T065 시나리오 1~10 통과(1280·375px), 앱 콘솔 오류 0건, 샘플 2건 원복",
+      "completedAt": "2026-12-17T10:48:24.007Z"
     },
     {
       "id": "f74ee193-cc26-4da9-9962-062b49657d5e",

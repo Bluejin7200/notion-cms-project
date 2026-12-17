@@ -16,6 +16,7 @@ import type { PaymentStatusRequest } from "@/lib/validations/payment-status"
  * - 성공: 상세 쿼리를 응답으로 바로 교체 → 목록·요약은 무효화해 다음 조회 때 최신 값 (서버 캐시는 API가 이미 만료)
  * - 실패: 원인별 토스트 후 상세를 다시 조회 (409 "다른 곳에서 수정됨"이면 최신 lastEditedTime으로 갱신)
  * - 처리 중 버튼 비활성화는 호출 쪽에서 isPending으로
+ * - 확인창처럼 완료를 기다려야 하면 mutateAsync (실패 시 reject되므로 호출 쪽에서 catch. 토스트는 이 훅이 처리)
  */
 export function useUpdatePaymentStatus(id: string) {
   const queryClient = useQueryClient()
@@ -39,5 +40,5 @@ export function useUpdatePaymentStatus(id: string) {
     },
   })
 
-  return { mutate: mutation.mutate, isPending: mutation.isPending }
+  return { mutate: mutation.mutate, mutateAsync: mutation.mutateAsync, isPending: mutation.isPending }
 }
