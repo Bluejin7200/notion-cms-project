@@ -1,8 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import { Info } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
+import { RejectDialog } from "@/components/payments/reject-dialog"
 import { Button } from "@/components/ui/button"
 import { useUpdatePaymentStatus } from "@/hooks/use-update-payment-status"
 import { formatCurrency } from "@/lib/format"
@@ -14,7 +16,7 @@ import {
 } from "@/lib/payments/transitions"
 import { PAYMENT_STATUS_LABELS, type PaymentDetail } from "@/lib/payments/types"
 
-// 확인창이 있는 동작 (반려는 사유 입력 다이얼로그가 필요해 T066에서 연결)
+// 확인창으로 처리하는 동작 (반려는 사유 입력이 필요해 RejectDialog로 처리)
 type ConfirmAction = Exclude<PaymentAction, "reject">
 
 const CONFIRM_TITLES: Record<ConfirmAction, string> = {
@@ -44,10 +46,12 @@ function describeConfirm(detail: PaymentDetail, action: ConfirmAction) {
  */
 export function PaymentActions({ detail }: { detail: PaymentDetail }) {
   const { mutateAsync, isPending } = useUpdatePaymentStatus(detail.id)
-  const actions = getAllowedActions(detail.status).filter(isConfirmAction)
+  const [rejectOpen, setRejectOpen] = useState(false)
+  const allowed = getAllowedActions(detail.status)
+  const confirmActions = allowed.filter(isConfirmAction)
+  const canReject = allowed.includes("reject")
 
-  if (actions.length === 0) {
-    // 요청·승인 상태인데 반려만 남는 경우는 없음 (요청: 승인, 승인: 지급완료가 항상 포함)
+  if (allowed.length === 0) {
     return (
       <p className="flex items-start gap-2 rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -64,9 +68,33 @@ export function PaymentActions({ detail }: { detail: PaymentDetail }) {
     }
   }
 
+  // 반려는 실패를 그대로 전파해 다이얼로그가 입력 내용을 유지한 채 열려 있게 한다
+  const handleReject = (reason: string) =>
+    mutateAsync({ action: "reject", reason, lastEditedTime: detail.lastEditedTime })
+
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:justify-end" aria-label="처리" role="group">
-      {actions.map((action) => (
+      {canReject && (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full sm:w-auto"
+            disabled={isPending}
+            onClick={() => setRejectOpen(true)}
+          >
+            {PAYMENT_ACTION_LABELS.reject}
+          </Button>
+          <RejectDialog
+            detail={detail}
+            open={rejectOpen}
+            onOpenChange={setRejectOpen}
+            isPending={isPending}
+            onReject={handleReject}
+          />
+        </>
+      )}
+      {confirmActions.map((action) => (
         <ConfirmDialog
           key={action}
           trigger={

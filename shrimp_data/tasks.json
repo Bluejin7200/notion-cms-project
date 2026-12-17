@@ -1206,14 +1206,14 @@
       "id": "f74ee193-cc26-4da9-9962-062b49657d5e",
       "name": "[P4] T066+T067 반려 사유 다이얼로그",
       "description": "reject-dialog: ResponsiveDialog + useForm(zodResolver(payment-status 스키마)) + form-textarea, 글자 수 표시, 공백·2000자 초과 차단. F003·F004. 상세: docs/tasks/T066-reject-dialog.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "f1445aaa-d58c-4ae3-9ca2-fab8a55d0a32"
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T16:48:36.018Z",
+      "updatedAt": "2026-12-17T10:53:47.454Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/reject-dialog.tsx",
@@ -1227,7 +1227,9 @@
         }
       ],
       "implementationGuide": "T067 Playwright(Notion 샘플만): 시나리오 1~8, 375px Drawer.",
-      "verificationCriteria": "공백 제출 차단·오류 표시, 성공 시 반려 사유·처리일 표시, 시나리오 1~8 통과"
+      "verificationCriteria": "공백 제출 차단·오류 표시, 성공 시 반려 사유·처리일 표시, 시나리오 1~8 통과",
+      "summary": "reject-dialog.tsx 추가(ResponsiveDialog + zodResolver(rejectReasonFormSchema) + FormTextarea, trim 기준 글자 수, 처리 중 비활성화·닫힘 방지, 성공 시 닫고 초기화, 실패 시 유지), PaymentActions에 반려 버튼 연결(mutation 공유), FormTextarea className 허용. T067 중 2001자 입력 시 버튼이 화면 밖으로 밀리는 문제 발견·수정(max-h-48). 시나리오 1~8 통과(1280·375px), 콘솔 오류 0건, 샘플 원복",
+      "completedAt": "2026-12-17T10:53:47.453Z"
     },
     {
       "id": "32d644ea-c429-4af3-8f38-f47b66825b39",

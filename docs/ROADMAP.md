@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T065 완료 ✅, 다음 작업 T066
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T067 완료 ✅, 다음 작업 T068
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -369,10 +369,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T064 처리 버튼·확인창 — `getAllowedActions`로 버튼 노출, `ConfirmDialog`, `isPending` 비활성화, 본문에 `lastEditedTime`. 반려는 T066까지 숨김, 실패 시에도 확인창 닫고 재조회 ✅
   - See: `docs/tasks/T064-payment-action-buttons.md`
 - [x] T065 Playwright MCP 검증 — 승인 → 확인창 → 토스트·배지·처리일 갱신, Notion 선수정 후 409 안내 (상세: T064 파일). 시나리오 1~10 통과(1280·375px), 앱 콘솔 오류 0건(의도된 409 네트워크 로그 1건), 샘플 2건 원복 완료 ✅
-- [ ] T066 반려 사유 다이얼로그 🔜 다음 — `ResponsiveDialog` + RHF + `zodResolver` + `form-textarea`, 글자 수 표시
+- [x] T066 반려 사유 다이얼로그 — `ResponsiveDialog` + RHF + `zodResolver` + `form-textarea`, 글자 수 표시. 실패 시 입력 유지, 입력란 높이 상한(2001자 시 버튼이 화면 밖으로 밀리던 문제 T067에서 수정) ✅
   - See: `docs/tasks/T066-reject-dialog.md`
-- [ ] T067 Playwright MCP 검증 — 사유 공백 차단, 정상 반려 → 반려 사유·처리일 표시, 버튼 사라짐 (상세: T066 파일)
-- [ ] T068 Phase 4 마무리 — `/check`, `code-reviewer`로 서버 측 전이 거부(버튼 숨김에만 의존하지 않음)·쓰기 경로 인증·토큰 경계 점검
+- [x] T067 Playwright MCP 검증 — 사유 공백 차단, 정상 반려 → 반려 사유·처리일 표시, 버튼 사라짐 (상세: T066 파일). 시나리오 1~8 통과(1280·375px), 콘솔 오류 0건, 샘플 원복 완료 ✅
+- [ ] T068 Phase 4 마무리 🔜 다음 — `/check`, `code-reviewer`로 서버 측 전이 거부(버튼 숨김에만 의존하지 않음)·쓰기 경로 인증·토큰 경계 점검
 
 **Playwright 회귀 시나리오 (Phase 4 완료 확인)** — **Notion 샘플 데이터에서만** 실행
 

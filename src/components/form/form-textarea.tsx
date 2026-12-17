@@ -17,7 +17,7 @@ type FormTextareaProps<
   TName extends FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
 > = BaseFormFieldProps<TFieldValues, TName, TTransformedValues> &
-  Pick<React.ComponentProps<"textarea">, "placeholder" | "rows">
+  Pick<React.ComponentProps<"textarea">, "placeholder" | "rows" | "className">
 
 // React Hook Form과 연결된 여러 줄 입력 필드
 export function FormTextarea<
