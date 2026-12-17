@@ -19,7 +19,7 @@ color: green
 - 조회 로직: `src/lib/payments/query.test.ts`, `src/lib/payments/data.test.ts`, `src/lib/pagination.test.ts`
 - 인증: `src/lib/auth/session.test.ts`
 - 유틸: `src/lib/format.test.ts`
-- 예제 설정: `src/config/examples.test.ts`
+- 사이트 설정: `src/config/site.test.ts`
 → import 방식, describe/it 구조, 한국어 테스트명을 그대로 따른다
 
 ## 작성 규칙

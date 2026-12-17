@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T083·T091·T092 ✅, T093·T094·T084·T085 ✅ (`5064bf4` Production 배포), 다음 작업 T086 (최종 마무리)
+- **현재 진행**: **MVP 완료** ✅ — Phase 0~6 전체 완료 (`phase-6-done`, Production `https://notion-cms-project-xi.vercel.app`). 남은 일: 과제 제출 직전 샘플 지급 예정일 맞추기(T084 8단계)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -426,7 +426,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 | 6 | Notion에서 금액 수정 → 대시보드 새로고침 버튼 | 합계 즉시 갱신 |
 | 7 | 375px·1280px | 1열 → 4열 배치, 콘솔 오류·하이드레이션 경고 0건 |
 
-### Phase 6: 정리·통합
+### Phase 6: 정리·통합 ✅
 
 **목표**: 주문 예제와 개발용 목업을 걷어내고 서비스 문구로 바꾼 뒤, 기존 기능 회귀 없이 배포 가능한 상태로 만든다
 **완료 기준**: `Grep "orders|Order|mock/payments"`가 `src/`에서 0건(의도적 예외는 진행 메모에 기록), 홈에 서비스명·소개 표시, 인증·설정 회귀 통과, `npm run build`(토큰 없이)·`npm test`·`npm run lint` 통과, `npm audit --omit=dev` 0건, Vercel 배포 주소에서 스모크 통과, `/check`·`code-reviewer` 통과
@@ -469,7 +469,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포 1~7단계 통과, 8단계(샘플 날짜)는 제출 직전 진행 ✅
   - See: `docs/tasks/T084-deploy-preparation.md`
 - [x] T085 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T084 파일). 시나리오 1~4·6·7 통과, 5는 운영 데이터 보호로 건너뜀(사용자 결정) ✅
-- [ ] T086 최종 마무리 🔜 다음 — `/check`, `code-reviewer`로 전체 변경 점검
+- [x] T086 최종 마무리 — `/check`, `code-reviewer`로 전체 변경 점검. lint·`tsc --noEmit`·테스트 672개 통과, 규칙 위반 0건, `code-reviewer` 반드시 수정 0건(권장 1·2 반영: 에이전트 설명의 삭제된 예제 시스템 참조 정리, 권장 3은 일반 템플릿 문구라 유지). 회귀 1~11 통과(Notion 샘플, 375·1280px, 콘솔 오류는 시나리오 10의 의도된 404뿐, 하이드레이션 경고 0건). 시나리오 6에서 지급완료 처리한 샘플 1건("웹사이트 유지보수 용역비": 상태·처리일) Notion API로 원복, 로컬·운영 집계 원래 값 확인 ✅
 
 **Playwright 회귀 시나리오 (Phase 6 / MVP 완료 확인)** — 사용자 여정 전체, Notion 샘플 데이터에서만
 
@@ -719,6 +719,8 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [2026-12-18] **스타터킷 예제·섹션 정리 (사용자 결정)**: 지급 요청 관리 전용 웹으로 정리하기 위해 `/examples`·예제 메뉴·홈 기술 소개 섹션을 삭제하고, 홈 기능·FAQ를 서비스 내용으로 교체 (PRD F013·비범위·메뉴 구조 수정). 배포 사이트에 예제가 남지 않도록 push(T084) 전에 진행. 홈은 유지(F013, 바로 로그인 이동 방식은 채택하지 않음)
 
 - [2026-12-18] **T085 시나리오 5 생략 (사용자 결정)**: 운영 사이트에서 샘플 승인은 Notion 데이터를 바꾸므로 생략. Phase 4·5 E2E에서 같은 흐름을 실제 Notion으로 검증했고 운영도 같은 코드·데이터베이스. T084 8단계(샘플 날짜 맞추기)는 제출일 확정 후 진행
+- [2026-12-18] **T086 최종 리뷰 (`code-reviewer`, phase-5-done..HEAD)**: 반드시 수정 0건. 확인 — 로그인·가입이 같은 `setSessionCookies()`로 같은 쿠키 옵션 발급, `next` 오픈 리다이렉트 차단(`getSafeRedirect`), Notion 접근 파일 전부 `server-only`·클라이언트 import 경로 없음, 상태 변경 성공 시에만 캐시 만료(실패해도 200 유지·오류 이름만 로그), `src/app/dashboard/page.tsx`(T075에서 미룬 파일) 이상 없음. 권장 3(`roadmap-generator`·`prd-*` 에이전트의 "목업 교체 지점" 문구)은 새 프로젝트용 일반 안내라 유지
+
 ### 로드맵 개정 이력
 
 - [2026-11-15] 보완된 `roadmap-generator` 규칙으로 재작성. 이전판(Phase 0~6, T001~T053) 대비: 구현 작업마다 Vitest 작업 분리, UI 작업마다 Playwright MCP 작업 추가, Phase별 회귀 시나리오 추가, 모든 작업에 완료 기준 칸 추가, 목업 우선 진행(Phase 2 목업 읽기 슬라이스 → Phase 3 Notion 교체 → Phase 6 목업 제거)으로 Phase 2·3 순서 변경, 작업 ID 전체 재부여(T001~T086), `docs/tasks/` 작업 파일 39개 신설

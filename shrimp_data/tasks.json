@@ -1522,7 +1522,7 @@
       "id": "4928aa80-ebed-4402-b408-8f8d314ba921",
       "name": "[P6] T086 최종 마무리",
       "description": "/check, code-reviewer로 전체 변경(인증·토큰·캐시 만료 경로) 점검, MVP 최종 회귀 시나리오 1~11 통과 후 Phase 6·MVP ✅.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "52b869d5-8dfd-42a5-b2d9-dac3b46e7e8c"
@@ -1538,9 +1538,11 @@
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-12-17T17:21:08.837Z",
+      "updatedAt": "2026-12-17T17:55:10.063Z",
       "implementationGuide": "상태 변경 시나리오는 Notion 샘플에서만.",
-      "verificationCriteria": "npm run build·npm test·npm run lint·/check·code-reviewer 통과, 회귀 시나리오 1~11 통과"
+      "verificationCriteria": "npm run build·npm test·npm run lint·/check·code-reviewer 통과, 회귀 시나리오 1~11 통과",
+      "summary": "/check 통과(lint·tsc·테스트 672개, 규칙 위반 0건), build는 T093·T084에서 통과. code-reviewer 반드시 수정 0건(인증 쿠키·오픈 리다이렉트·server-only 토큰 경계·캐시 만료 정상), 권장 1·2 반영(에이전트 설명의 예제 시스템 참조 정리). 회귀 1~11 통과, 시나리오 6 지급완료 처리 샘플은 Notion API로 원복해 로컬·운영 집계 원래 값 확인. Phase 6·MVP 완료.",
+      "completedAt": "2026-12-17T17:55:10.062Z"
     },
     {
       "id": "c3d0c842-1e8c-47ea-92eb-b87fc14d4bbf",

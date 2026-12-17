@@ -17,7 +17,7 @@ color: orange
 
 ### 1. 서버/클라이언트 경계 (심각)
 - `src/lib/auth/session.ts`(`node:crypto`)·`get-session.ts`가 `"use client"` 파일이나 그 하위 import 체인에 들어가는지
-- `src/examples/registry.tsx`를 서버 페이지 외 위치에서 import하는지
+- `src/lib/notion/*`·`env.server.ts`(`NOTION_TOKEN`)를 `"use client"` 파일이나 그 하위 import 체인에서 import하는지
 - `"use client"`가 불필요하게 상위(레이아웃·페이지)에 붙어 서버 컴포넌트 이점을 잃는지
 
 ### 2. 인증·보안 (심각)
@@ -40,10 +40,7 @@ color: orange
 - `src/lib/validations/` Zod 스키마 + `useForm({ resolver: zodResolver(schema) })` + `src/components/form/*` 필드 컴포넌트 사용 여부
 - 클라이언트·서버(Route Handler)가 같은 스키마를 공유하는지
 
-### 6. 예제 시스템 (`src/examples/` 변경 시)
-- `src/config/examples.ts` 등록 + `src/examples/registry.tsx` 등록 + `export default` 세 가지가 모두 맞는지
-
-### 7. 코드 품질
+### 6. 코드 품질
 - `any` 사용, 불필요한 타입 단언(`as`)
 - 반응형 누락 (고정 폭 `w-[...px]`, 모바일 breakpoint 없는 grid/flex 다열 배치, 가로 스크롤 유발)
 - 애니메이션을 직접 구현 → `src/components/motion/`의 `FadeIn`·`Stagger`/`StaggerItem` 사용, 첫 화면 요소는 `immediate`
