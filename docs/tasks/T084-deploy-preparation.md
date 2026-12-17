@@ -1,6 +1,6 @@
 # T084: 최종 배포 전 토큰 없는 빌드·의존성·환경변수를 점검하고 MVP 버전을 Production에 배포
 
-> Phase 6 | 관련 기능: F009 | 선행 작업: T083 | 크기: S | 상태: 대기
+> Phase 6 | 관련 기능: F009 | 선행 작업: T083, T092 | 크기: S | 상태: 대기
 
 ## 명세
 - PRD 기술 스택: 배포 Vercel, 서버 전용 `NOTION_TOKEN`·`NOTION_DATA_SOURCE_ID`, 운영 모드 `SESSION_SECRET` 필수 (CLAUDE.md).
