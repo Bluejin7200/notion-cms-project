@@ -10,7 +10,7 @@ type HeroProps = {
   actions?: React.ReactNode
 }
 
-// 페이지 최상단 히어로 섹션
+// 페이지 최상단 히어로 섹션 (제목·설명은 한글이 단어 중간에서 끊기지 않게 break-keep)
 export function Hero({ badge, title, description, actions }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
@@ -26,13 +26,13 @@ export function Hero({ badge, title, description, actions }: HeroProps) {
         )}
         {/* 첫 화면 핵심 요소라 opacity는 건드리지 않고 이동만 적용 (LCP 지연 방지) */}
         <FadeIn immediate initial={{ y: 12 }} animate={{ y: 0 }}>
-          <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-balance break-keep sm:text-5xl lg:text-6xl">
             {title}
           </h1>
         </FadeIn>
         {description && (
           <FadeIn immediate delay={0.1}>
-            <p className="max-w-2xl text-base text-muted-foreground text-pretty sm:text-lg">
+            <p className="max-w-2xl text-base text-muted-foreground text-pretty break-keep sm:text-lg">
               {description}
             </p>
           </FadeIn>

@@ -14,9 +14,9 @@ export type SidebarNavItem = NavItem & {
 }
 
 export const siteConfig = {
-  name: "StarterKit",
+  name: "지급 요청·승인 트래커",
   description:
-    "Next.js, TypeScript, Tailwind CSS, shadcn/ui 기반의 모던 웹 스타터킷",
+    "Notion에 흩어진 지급 요청의 승인·지급·반려 처리와 지급 일정(연체 포함)을 한 화면에서 관리합니다.",
   url: env.NEXT_PUBLIC_SITE_URL,
   // 마케팅 영역 상단 메뉴
   mainNav: [

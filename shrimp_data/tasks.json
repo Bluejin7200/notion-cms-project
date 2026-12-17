@@ -1411,14 +1411,14 @@
       "id": "634e0d4b-c8bb-42c8-9ca1-99ceebf8fb80",
       "name": "[P6] T079+T080 홈·사이트 문구 교체",
       "description": "siteConfig.name·description, 홈 Hero 문구를 서비스에 맞게 교체(Stats·기능·예제·FAQ는 변경 안 함), 로그인 상태면 대시보드 바로가기. F013. 상세: docs/tasks/T079-home-copy.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "4e11940f-8c20-4875-95e5-cc1121ced0d1"
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-11-15T16:49:06.863Z",
+      "updatedAt": "2026-12-17T11:49:45.361Z",
       "relatedFiles": [
         {
           "path": "src/config/site.ts",
@@ -1432,7 +1432,9 @@
         }
       ],
       "implementationGuide": "T080 Playwright: 시나리오 1~7(비로그인 로그인 버튼, 로그인 상태 바로가기, 모바일 메뉴).",
-      "verificationCriteria": "홈 Hero에 서비스명, 시나리오 1~7 통과"
+      "verificationCriteria": "홈 Hero에 서비스명, 시나리오 1~7 통과",
+      "summary": "siteConfig.name '지급 요청·승인 트래커'·description 교체(로고·푸터·모바일 메뉴·탭 제목 자동 반영), 홈 Hero 배지·제목·설명 교체, 주 버튼 HeroAuthAction(비로그인 로그인/로그인 상태 대시보드로 이동), Hero break-keep, site.test.ts 4개. 헤더·모바일 메뉴 대시보드 링크는 기존 동작으로 충분. T080 Playwright 1~7 통과(1280·375px, 콘솔 오류 0건), 테스트 665개·lint·tsc 통과. 모바일 제목 줄바꿈·로고 아이콘은 T091 후보로 기록",
+      "completedAt": "2026-12-17T11:49:45.360Z"
     },
     {
       "id": "52b869d5-8dfd-42a5-b2d9-dac3b46e7e8c",

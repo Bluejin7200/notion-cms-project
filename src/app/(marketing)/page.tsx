@@ -6,6 +6,7 @@ import { Cta } from "@/components/sections/cta"
 import { Faq, type FaqItem } from "@/components/sections/faq"
 import { FeatureGrid, type Feature } from "@/components/sections/feature-grid"
 import { Hero } from "@/components/sections/hero"
+import { HeroAuthAction } from "@/components/sections/hero-auth-action"
 import { Stats, type StatItem } from "@/components/sections/stats"
 import { buttonVariants } from "@/components/ui/button"
 import { exampleCount, exampleFeatures } from "@/config/examples"
@@ -61,22 +62,17 @@ export default function Home() {
   return (
     <>
       <Hero
-        badge="Next.js · TypeScript · shadcn/ui"
+        badge="Notion 연동 · 지급 관리"
         title={
           <>
-            아이디어를 가장 빠르게
-            <br className="hidden sm:block" /> 웹으로 만드는 스타터킷
+            지급 요청의 승인부터 지급까지
+            <br className="hidden sm:block" /> 한 화면에서 관리하세요
           </>
         }
-        description="검증된 기술 스택과 기본 레이아웃이 준비되어 있습니다. 설정은 건너뛰고 바로 페이지 제작을 시작하세요."
+        description="Notion에 등록한 지급 요청을 모아 승인·지급완료·반려를 처리하고, 이번 주·이번 달 지급 예정 금액과 연체 건을 한눈에 확인합니다."
         actions={
           <>
-            <Link
-              href="/login"
-              className={cn(buttonVariants({ size: "lg" }), "px-4")}
-            >
-              시작하기 <ArrowRight />
-            </Link>
+            <HeroAuthAction />
             <Link
               href="/examples"
               className={cn(buttonVariants({ size: "lg", variant: "outline" }), "px-4")}

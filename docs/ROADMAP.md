@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T078 ✅, 다음 작업 T079 (홈·사이트 문구 교체)
+- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T080 ✅, 다음 작업 T081 (기존 인증·설정 회귀 단위·E2E)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -451,10 +451,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
   - See: `docs/tasks/T076-remove-orders-and-mock.md`
 - [x] T077 기존 테스트 정리 — 케이스: 예제 레지스트리 무결성 / 세션 리다이렉트 경로 / 삭제된 모듈 참조 없음 (상세: T076 파일). 661개 통과(주문·목업 테스트 34개 삭제) ✅
 - [x] T078 Playwright MCP 검증 — `/dashboard/orders`·`/api/orders` 404, 커맨드 팔레트에 "주문" 없음, 예제 상세의 사용처 링크 (상세: T076 파일). 시나리오 1~5 통과 ✅
-- [ ] T079 홈·사이트 문구 🔜 다음 — `siteConfig.name`·`description`, Hero 문구. Stats·기능·예제·FAQ는 변경하지 않음
+- [x] T079 홈·사이트 문구 — `siteConfig.name`·`description`, Hero 문구. Stats·기능·예제·FAQ는 변경하지 않음. 서비스명 "지급 요청·승인 트래커", Hero 주 버튼 로그인 상태별 전환(`HeroAuthAction`), Hero `break-keep`, `site.test.ts` 4개 ✅
   - See: `docs/tasks/T079-home-copy.md`
-- [ ] T080 Playwright MCP 검증 — 비로그인 "로그인" 버튼 → `/login`, 로그인 상태 대시보드 바로가기, 모바일 메뉴 (상세: T079 파일)
-- [ ] T081 기존 인증·설정·사이트 설정 단위 테스트 점검 (기존 기능 활용) — 만료·위조 쿠키, `next` 오픈 리다이렉트 방지, 표시 이름 검증, `siteConfig` 서비스명·`dashboardNav`에 주문 없음 (상세: T076 파일, `site.test.ts`는 T079 파일)
+- [x] T080 Playwright MCP 검증 — 비로그인 "로그인" 버튼 → `/login`, 로그인 상태 대시보드 바로가기, 모바일 메뉴 (상세: T079 파일). 시나리오 1~7 통과(1280·375px), 콘솔 오류 0건 ✅
+- [ ] T081 기존 인증·설정·사이트 설정 단위 테스트 점검 (기존 기능 활용) 🔜 다음 — 만료·위조 쿠키, `next` 오픈 리다이렉트 방지, 표시 이름 검증, `siteConfig` 서비스명·`dashboardNav`에 주문 없음 (상세: T076 파일, `site.test.ts`는 T079 파일)
 - [ ] T082 Playwright MCP 회귀 (기존 기능 활용) — 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 `/login` → `/dashboard`, 표시 이름 (상세: T076 파일)
 - [ ] T083 README·CLAUDE.md 갱신 — 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체
   - See: `docs/tasks/T083-update-docs.md`
