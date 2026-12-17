@@ -1,12 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { useQueryClient } from "@tanstack/react-query"
-import { RefreshCw, Search } from "lucide-react"
-import { toast } from "sonner"
+import { Search } from "lucide-react"
 import { useDebounceCallback } from "usehooks-ts"
 
-import { Button } from "@/components/ui/button"
+import { PaymentsRefreshButton } from "@/components/payments/payments-refresh-button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Label } from "@/components/ui/label"
 import {
@@ -18,10 +16,8 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { usePaymentsParams } from "@/hooks/use-payments-params"
-import { refreshPayments } from "@/lib/api/payments"
 import { PAYMENTS_QUERY_MAX_LENGTH } from "@/lib/validations/payments-query"
 import { PAYMENT_STATUS_LABELS, PAYMENT_STATUSES, type PaymentStatus } from "@/lib/payments/types"
-import { cn } from "@/lib/utils"
 
 const ALL = "all"
 const OVERDUE_SWITCH_ID = "payments-overdue-only"
@@ -38,9 +34,7 @@ function isPaymentStatus(value: string): value is PaymentStatus {
 // 지급 요청 목록 툴바: 검색(디바운스)·상태 필터·연체만 토글·새로고침
 // 조건을 바꾸면 page는 null(= 1, URL에서 제거)로 초기화
 export function PaymentsToolbar() {
-  const queryClient = useQueryClient()
   const [{ q, status, overdue }, setParams] = usePaymentsParams()
-  const [isRefreshing, setIsRefreshing] = useState(false)
 
   // 입력은 즉시 반영하고, URL(조회 조건) 갱신은 300ms 디바운스
   const [search, setSearch] = useState(q)
@@ -54,18 +48,6 @@ export function PaymentsToolbar() {
   const updateQuery = useDebounceCallback((value: string) => {
     void setParams({ q: value || null, page: null })
   }, 300)
-
-  async function handleRefresh() {
-    setIsRefreshing(true)
-    try {
-      await refreshPayments(queryClient)
-      toast.success("지급 요청을 새로 불러왔습니다.")
-    } catch {
-      toast.error("새로고침하지 못했습니다. 잠시 후 다시 시도해주세요.")
-    } finally {
-      setIsRefreshing(false)
-    }
-  }
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -114,15 +96,7 @@ export function PaymentsToolbar() {
         />
         <Label htmlFor={OVERDUE_SWITCH_ID}>연체만</Label>
       </div>
-      <Button
-        variant="outline"
-        className="sm:ml-auto"
-        disabled={isRefreshing}
-        onClick={() => void handleRefresh()}
-      >
-        <RefreshCw data-icon="inline-start" className={cn(isRefreshing && "animate-spin")} />
-        새로고침
-      </Button>
+      <PaymentsRefreshButton className="sm:ml-auto" />
     </div>
   )
 }

@@ -1318,7 +1318,7 @@
       "name": "[P5] T073+T074 요약 카드·대시보드 페이지 교체",
       "description": "payment-summary-cards: 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 Link(1건 이상이면 T031의 warning 토큰으로 경고 색상: border-warning, 아이콘 text-warning + \"연체\" 텍스트, 색 직접 지정 금지), 스켈레톤·재시도·새로고침. src/app/dashboard/page.tsx의 하드코딩 카드·최근 주문 제거. F005~F007·F009·F011. 상세: docs/tasks/T073-dashboard-summary-cards.md",
       "notes": "대시보드의 queryOrders 사용을 제거하되 주문 파일 삭제는 T076.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "1b674695-5b06-4ce0-988b-55e1c304b3d9"
@@ -1331,7 +1331,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:48.693Z",
-      "updatedAt": "2026-12-08T09:57:29.437Z",
+      "updatedAt": "2026-12-17T11:32:13.496Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payment-summary-cards.tsx",
@@ -1345,7 +1345,9 @@
         }
       ],
       "implementationGuide": "FadeIn/Stagger(immediate) 사용. T074 Playwright: 시나리오 1~9(카드 값 = 목록 total, 카드 클릭 URL, 새로고침, 375px·1280px).",
-      "verificationCriteria": "카드 7종 표시, 연체 경고 색상, 시나리오 1~9 통과"
+      "verificationCriteria": "카드 7종 표시, 연체 경고 색상, 시나리오 1~9 통과",
+      "summary": "payment-summary-cards.tsx(카드 7종: 금액 2 표시 전용+툴팁, 연체 Link sm·xl 2칸·1건 이상 ring-warning·text-warning, 상태 4 Link, 스켈레톤·오류 재시도·401 안내, unknown 안내), payments-refresh-button.tsx 공용 분리(툴바도 사용), dashboard/page.tsx 주문 코드 제거. T074 Playwright 시나리오 1~9 통과(1280·768·375px, 승인 8·연체 4 = 목록 total, 새로고침 반영, 502 재시도), 샘플 금액 원복, 콘솔은 의도된 502만. 테스트 695개·lint·tsc 통과",
+      "completedAt": "2026-12-17T11:32:13.495Z"
     },
     {
       "id": "93a8ada0-cd3c-4d5a-a710-59e71a35557f",

@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069~T072 ✅, 다음 작업 T073 (요약 카드·대시보드 교체)
+- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069~T074 ✅, 다음 작업 T075 (Phase 5 마무리)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -409,10 +409,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T071 링크 빌더 — `use-payments-params.ts`의 키·직렬화와 일치. `buildPaymentsHref`·`DASHBOARD_CARD_LINKS` ✅
   - See: `docs/tasks/T071-dashboard-card-links.md`
 - [x] T072 T071 단위 테스트 — 케이스: 4개 상태 / 연체(상태 전체) / 인수 없음 / 조회 스키마 왕복 파싱 (상세: T071 파일). 24개, nuqs 파서 파싱까지 확인 ✅
-- [ ] T073 요약 카드·대시보드 교체 🔜 다음 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침
+- [x] T073 요약 카드·대시보드 교체 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침. 연체 카드 2칸·`ring-warning`, 새로고침 버튼 공용 컴포넌트로 분리 ✅
   - See: `docs/tasks/T073-dashboard-summary-cards.md`
-- [ ] T074 Playwright MCP 검증 — 카드 값 = 목록 total, 카드 클릭 URL, 새로고침, 반응형 (상세: T073 파일)
-- [ ] T075 Phase 5 마무리 — `/check` (`src/app/dashboard/page.tsx`는 Phase 6 최종 리뷰에서 함께 점검)
+- [x] T074 Playwright MCP 검증 — 카드 값 = 목록 total, 카드 클릭 URL, 새로고침, 반응형 (상세: T073 파일). 시나리오 1~9 통과(1280·768·375px), 샘플 금액 원복 ✅
+- [ ] T075 Phase 5 마무리 🔜 다음 — `/check` (`src/app/dashboard/page.tsx`는 Phase 6 최종 리뷰에서 함께 점검)
 
 **Playwright 회귀 시나리오 (Phase 5 완료 확인)** — Notion 샘플 데이터 기준
 
@@ -638,7 +638,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
   - `overdue`는 `"true"`만 허용해 `?overdue=false`는 400 → T029에서 nuqs가 `false`를 쿼리에 싣지 않게(`parseAsBoolean` 기본값 `false` + `clearOnDefault`) 하고, API 호출 시 `false`를 보내지 않을 것. `PaymentsQueryInput`의 `page`·`pageSize`는 `z.coerce` 때문에 `unknown` 타입
   - `payment-status.ts:19` 한 줄이 약 130자 → 가독성용 줄바꿈 (기능 무관)
 - [2026-12-16] **T040 `code-reviewer` 권장 사항 (반드시 수정 0건)**
-  - `src/app/dashboard/page.tsx:79` 대시보드 "주문" 바로가기가 `/dashboard/orders`를 가리킴 → 대시보드 교체(T073)·주문 제거(T076)에서 정리 (미반영)
+  - ✅ 반영(T073): `src/app/dashboard/page.tsx:79` 대시보드 "주문" 바로가기가 `/dashboard/orders`를 가리킴 → 대시보드 교체로 최근 주문 카드와 함께 제거
   - ✅ 반영 (사용자 결정): 목록·상세에서 401(세션 만료) 시 "다시 시도"만 보이고 반복 실패 → `isUnauthorizedError`(`client.ts`) + `SessionExpiredAlert`(`src/components/common/session-expired-alert.tsx`)로 "다시 로그인" 안내, `buildLoginHref`(`src/lib/auth/login-href.ts`)가 현재 경로·쿼리를 `next`에 담아 로그인 후 복귀. 전역 `QueryCache.onError` 대신 화면별 처리(오류 위치에서 안내, 목록·상세 2곳뿐). T060 이후 상태 변경 mutation의 401도 같은 판별 함수로 처리할 것
   - ✅ 반영 (사용자 결정): `?page=0`·`?page=-1`·100자 초과 `q`가 API 400에 갇힘 → `normalizePaymentsParams`(`src/lib/api/payments.ts`)로 page 1 미만·정수 아님은 1, q는 최대 길이로 잘라 조회하고 URL도 보정. 검색 입력에 `maxLength` 추가. 단위 테스트 14개 추가(전체 461개), Playwright로 `?page=0`·`?page=-1&q=<150자>`·목록/상세 401 → 로그인 → 원래 URL 복귀 확인
   - 참고: `payments-table.tsx:97` 행 `animate-in fade-in` 직접 지정(`<tr>`에 motion 래퍼가 어려워 타당), `badge.tsx` `warning`·`success` variant는 `shadcn add --overwrite` 시 사라짐(파일 내 주석 있음)
