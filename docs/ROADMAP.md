@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). 다음 작업 T069 (Phase 5 대시보드 집계)
+- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069·T070 ✅, 다음 작업 T071 (카드 → 목록 링크 빌더)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -403,10 +403,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 | T074 | T073 화면 검증 | E2E | F005, F006, F007, F009 | - (Playwright MCP) | T073 | S | T073 파일 시나리오 1~9 통과, 375px·1280px |
 | T075 | Phase 5 마무리 | 마무리 | - | - | T069~T074 | S | `/check` 통과, 회귀 시나리오 통과 |
 
-- [ ] T069 요약 API 🔜 다음 — `getSession()` 401 → `getCachedPaymentRecords()` → `summarizePayments(records, toKstDateString(new Date()))`, `paymentsSummaryQueryOptions`(키 `["payments","summary"]`)
+- [x] T069 요약 API — `getSession()` 401 → `listPaymentRecords()`(= `getCachedPaymentRecords`, 목록과 같은 캐시) → `summarizePayments(records, toKstDateString(new Date()))`, `paymentsSummaryQueryOptions`(키 `["payments","summary"]`). 정적 `summary`가 `[id]`보다 우선 실측 확인 ✅
   - See: `docs/tasks/T069-payments-summary-api.md`
-- [ ] T070 T069 테스트 — 케이스: 401 / 200 형태 / 캐시 함수 사용 / KST 날짜 경계 / Notion 오류 503·502 / 쿼리 키가 `["payments"]` 접두 (상세: T069 파일)
-- [ ] T071 링크 빌더 — `use-payments-params.ts`의 키·직렬화와 일치
+- [x] T070 T069 테스트 — 케이스: 401 / 200 형태 / 캐시 함수 사용 / KST 날짜 경계 / Notion 오류 503·502 / 쿼리 키가 `["payments"]` 접두 (상세: T069 파일). route 12개·client 2개 추가 ✅
+- [ ] T071 링크 빌더 🔜 다음 — `use-payments-params.ts`의 키·직렬화와 일치
   - See: `docs/tasks/T071-dashboard-card-links.md`
 - [ ] T072 T071 단위 테스트 — 케이스: 4개 상태 / 연체(상태 전체) / 인수 없음 / 조회 스키마 왕복 파싱 (상세: T071 파일)
 - [ ] T073 요약 카드·대시보드 교체 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침
@@ -675,6 +675,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [2026-12-17] **Vercel 프로젝트 설정 (T087)**: Team Hermes-blue(Hobby), Production 도메인 `notion-cms-project-xi.vercel.app`(이름 충돌로 `-xi` 접미사), Function Region `iad1` 유지(Notion API도 미국 → 이후 Notion 호출에 유리), `SESSION_SECRET`은 Secret 타입·Production and Preview, `NEXT_PUBLIC_SITE_URL`은 Config 타입·Production만(Preview는 기본값 localhost, `metadataBase`에만 쓰여 동작 영향 없음)
 - [2026-12-17] **T043 변환 규칙 (`[확인 필요]` 2건 기본안으로 확정)**: ① 금액이 정수가 아니면 반올림 + 경고(PRD 원 단위 정수), 유한수 아니면 null ② 날짜는 날짜만 → 그대로, 오프셋 있는 시각(`+09:00`·`Z` 등) → 그 순간의 KST 날짜, 오프셋 없는 시각(`time_zone` 지정 응답) → 앞 10자리, 존재하지 않는 날짜 → null + 경고. 경고 로그는 속성 이름·페이지 ID만(값 금지). 쓰기 페이로드 반려 사유는 생략 시 미변경, 빈 문자열이면 `[]`로 비움
 - [2026-12-17] **Vercel 미리보기 썸네일의 한글 □ 표시는 앱 문제 아님**: 폰트가 Geist `latin` 서브셋이라 한글은 기기 시스템 폰트로 표시되고, Vercel 썸네일 렌더러에는 한글 폰트가 없음. 실제 브라우저(Playwright 375·1280px)는 정상. 기기 간 일관성이 필요하면 한글 웹폰트 추가를 별도 작업으로 검토 (MVP 범위 밖)
+- [2026-12-17] **T069 요약 API 데이터 진입점**: 명세의 `getCachedPaymentRecords()` 직접 호출 대신 `listPaymentRecords()`(data.ts) 사용 — Route Handler는 data.ts만 거친다는 T023 규칙 유지, 같은 캐시 항목(태그 `payments`, 60초) 공유. 정적 세그먼트 `summary`·`refresh`가 동적 `[id]`보다 우선함을 dev 서버 실측으로 확인(로컬 문서에 명시 문장 없음)
 
 ### PRD ↔ 코드 불일치·확인 사항 (작업에 반영됨)
 

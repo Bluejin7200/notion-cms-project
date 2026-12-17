@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/reac
 
 import { apiFetch, apiPost, isApiRequestError } from "@/lib/api/client"
 import type { PaymentAction } from "@/lib/payments/transitions"
-import type { PaymentDetail, PaymentsResponse } from "@/lib/payments/types"
+import type { PaymentDetail, PaymentsResponse, PaymentsSummary } from "@/lib/payments/types"
 import type { PaymentStatusRequest } from "@/lib/validations/payment-status"
 import { PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
 
@@ -68,6 +68,18 @@ export function paymentDetailQueryOptions(id: string) {
     // 상세는 항상 최신 조회 (PRD 캐시·반영 정책). 앱 기본 staleTime 60초를 덮어써
     // 다시 열 때 캐시를 먼저 보여주고 곧바로 재조회 → 상태 변경 시 lastEditedTime 충돌 감소
     staleTime: 0,
+  })
+}
+
+export function fetchPaymentsSummary() {
+  return apiFetch<PaymentsSummary>("/api/payments/summary")
+}
+
+/** 대시보드 요약 (키가 "payments" 접두 → 상태 변경·새로고침 시 목록과 함께 무효화) */
+export function paymentsSummaryQueryOptions() {
+  return queryOptions({
+    queryKey: paymentsKeys.summary,
+    queryFn: fetchPaymentsSummary,
   })
 }
 

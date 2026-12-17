@@ -10,6 +10,8 @@ import {
   paymentDetailQueryOptions,
   paymentsKeys,
   paymentsQueryOptions,
+  fetchPaymentsSummary,
+  paymentsSummaryQueryOptions,
   refreshPayments,
   STATUS_UPDATE_ERROR_MESSAGES,
   STATUS_UPDATE_SUCCESS_MESSAGES,
@@ -188,6 +190,32 @@ describe("paymentDetailQueryOptions", () => {
 
     await expect(new QueryClient().fetchQuery(options)).resolves.toEqual({ id: "abc" })
     expect(calledUrl()).toBe("/api/payments/abc")
+  })
+})
+
+describe("요약 조회", () => {
+  it("fetchPaymentsSummary는 /api/payments/summary를 호출한다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ unknownCount: 0 }))
+
+    await expect(fetchPaymentsSummary()).resolves.toEqual({ unknownCount: 0 })
+    expect(calledUrl()).toBe("/api/payments/summary")
+  })
+
+  it("쿼리 키는 [\"payments\", \"summary\"]이고 전체 무효화 대상에 포함된다", async () => {
+    const options = paymentsSummaryQueryOptions()
+    expect(options.queryKey).toEqual(["payments", "summary"])
+
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(options.queryKey, {
+      counts: { requested: 0, approved: 0, paid: 0, rejected: 0 },
+      unknownCount: 0,
+      thisWeekAmount: 0,
+      thisMonthAmount: 0,
+      overdue: { count: 0, amount: 0 },
+    })
+    await queryClient.invalidateQueries({ queryKey: paymentsKeys.all, refetchType: "none" })
+
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(true)
   })
 })
 

@@ -1255,7 +1255,7 @@
       "id": "8816f730-9d57-494a-b04b-19c5f6242975",
       "name": "[P5] T069+T070 요약 API GET /api/payments/summary",
       "description": "getSession() 401 → getCachedPaymentRecords() → summarizePayments(records, toKstDateString(new Date())), 클라이언트 paymentsSummaryQueryOptions(키 ['payments','summary']). F005~F007·F009. 상세: docs/tasks/T069-payments-summary-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e11a9273-fc67-4031-9008-d531ff5c1354"
@@ -1268,7 +1268,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:48.693Z",
-      "updatedAt": "2026-11-15T16:48:48.693Z",
+      "updatedAt": "2026-12-17T11:11:37.585Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/summary/route.ts",
@@ -1282,7 +1282,9 @@
         }
       ],
       "implementationGuide": "목록과 같은 캐시 함수 사용. T070: 401/200 형태/캐시 함수 사용/KST 날짜 경계/Notion 오류 503·502/쿼리 키 ['payments'] 접두.",
-      "verificationCriteria": "200 응답이 PaymentsSummary 형태, 미인증 401, 테스트 2파일 통과"
+      "verificationCriteria": "200 응답이 PaymentsSummary 형태, 미인증 401, 테스트 2파일 통과",
+      "summary": "GET /api/payments/summary 추가(세션 401 → listPaymentRecords(=getCachedPaymentRecords, 목록과 같은 60초 태그 캐시) → summarizePayments(KST 오늘), Notion 오류 list 범위 503·502). fetchPaymentsSummary·paymentsSummaryQueryOptions(키 ['payments','summary']). route.test.ts 12개·payments.test.ts 2개 추가, 67개 통과. dev 실측: 401, 200 건수 합 30 = 목록 total 30, 정적 summary가 [id]보다 우선",
+      "completedAt": "2026-12-17T11:11:37.584Z"
     },
     {
       "id": "167e1043-97c2-4b88-8e80-6f159eb94c47",
