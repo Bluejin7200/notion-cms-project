@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-지급 요청·승인 트래커: Next.js 16 (App Router) + React 19 스타터킷 위에서 Notion 데이터베이스를 CMS로 쓰는 웹앱. Route Handler가 서버에서 Notion API를 호출하며(토큰 서버 전용), 마케팅 페이지·데모 인증·대시보드·지급 요청 목록/상세·기능별 예제(`/examples`)를 포함한다. 상세 설명은 `README.md` 참고.
+지급 요청·승인 트래커: Next.js 16 (App Router) + React 19 스타터킷 위에서 Notion 데이터베이스를 CMS로 쓰는 웹앱. Route Handler가 서버에서 Notion API를 호출하며(토큰 서버 전용), 서비스 소개 홈·데모 인증·대시보드·지급 요청 목록/상세를 포함한다 (스타터킷 예제 페이지는 T093에서 삭제). 상세 설명은 `README.md` 참고.
 
 - Next.js 16은 학습 데이터와 API가 다르다. 코드 작성 전 `node_modules/next/dist/docs/`의 해당 가이드를 확인할 것 (AGENTS.md)
 - 전역 CLAUDE.md에는 Next.js 15로 되어 있으나 이 프로젝트는 **Next.js 16.5.1** (2026-12-12 보안 업데이트로 16.3.8에서 올림)
@@ -36,7 +36,7 @@ npx shadcn@latest add <이름>             # shadcn 컴포넌트 추가
 ## 아키텍처
 
 ### 라우트 그룹과 레이아웃
-- `src/app/(marketing)/` — 헤더·푸터 레이아웃, 홈과 `/examples` (정적 생성)
+- `src/app/(marketing)/` — 헤더·푸터 레이아웃, 서비스 소개 홈 (정적 생성)
 - `src/app/(auth)/` — 중앙 카드 레이아웃 (`/login`, `/signup`)
 - `src/app/dashboard/` — 사이드바 레이아웃, 로그인 필요
 - `src/app/api/` — `auth/{login,signup,logout}`, `payments`(목록·`[id]` 상세·`[id]/status` 상태 변경·`summary` 집계·`refresh` 캐시 만료) Route Handler. `/api`는 proxy 대상이 아니므로 각 핸들러가 `getSession()`으로 401 처리
@@ -61,14 +61,6 @@ npx shadcn@latest add <이름>             # shadcn 컴포넌트 추가
 - 서버 상태: TanStack Query (`src/lib/query-client.ts` — 서버는 요청마다 새 클라이언트, 브라우저는 싱글톤)
 - 클라이언트 전역 상태: Zustand. localStorage persist 스토어는 하이드레이션 불일치 방지를 위해 `skipHydration: true`로 만들고 `src/components/providers.tsx`에서 `rehydrate()` (예: `src/stores/preferences-store.ts`)
 - Providers 순서: Theme → QueryClient → Nuqs → MotionConfig(reducedMotion="user") → Tooltip
-
-### 예제 시스템 (`/examples`)
-예제 추가 시 세 곳을 함께 수정해야 한다:
-1. `src/examples/<기능 slug>/<예제 id>.tsx` — `export default`, 한 파일에서 완결
-2. `src/config/examples.ts` — 기능의 `examples`에 `{ id, title, description }` 추가 (보조 파일은 `files`, 홈 호버 팝업 대표 예제는 `featured`)
-3. `src/examples/registry.tsx` — `exampleComponents`에 `"<slug>/<id>"` 등록 (서버 페이지에서만 import해 클라이언트 번들에 섞이지 않게 함)
-
-코드 탭은 `src/lib/examples/source.ts`가 빌드 시 실제 파일을 읽어 shiki로 강조한다. `src/config/examples.test.ts`가 파일 누락·미등록·id 중복을 검사.
 
 ### 설정 지점
 - `src/config/site.ts`: `mainNav`(상단 메뉴), `dashboardNav`(사이드바·커맨드 팔레트·breadcrumb 공용)

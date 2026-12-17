@@ -12,7 +12,7 @@ type FeatureCardProps = {
   icon: LucideIcon
   title: string
   description: string
-  // 카드 하단 행동 요소 (예: 예제 미리보기 칩)
+  // 카드 하단 행동 요소 (선택)
   action?: React.ReactNode
 }
 

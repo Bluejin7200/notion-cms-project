@@ -16,7 +16,7 @@ PRD를 면밀히 분석해 **개발팀이 이 문서만 보고 순서대로 작�
 2. `CLAUDE.md`, `README.md` — 아키텍처, 목업 → 실제 백엔드 교체 지점, 예제·인증·데이터 흐름 규칙
 3. `package.json` — 설치된 라이브러리와 버전 (`@notionhq/client` 설치 여부 등은 기억이 아니라 이 파일로 판단)
 4. `src/` 현재 상태 — Glob/Grep으로 PRD 기능과 관련된 기존 코드 확인
-   - `src/app/` 라우트, `src/config/site.ts` 메뉴, `src/lib/api/`, `src/lib/mock/`, `src/lib/validations/`, `src/proxy.ts`, `src/lib/env.ts`
+   - `src/app/` 라우트, `src/config/site.ts` 메뉴, `src/lib/api/`, `src/lib/notion/`, `src/lib/payments/`, `src/lib/validations/`, `src/proxy.ts`, `src/lib/env.ts`
 5. `docs/ROADMAP.md`가 이미 있으면 먼저 읽고, 완료 표시(`[x]`·✅)와 진행 메모는 보존한 채 갱신
 6. `docs/tasks/`가 이미 있으면 Glob으로 목록을 확인한다. **완료된 작업 파일은 수정하지 않고**, 미착수 작업 파일만 갱신한다. 작업 ID가 바뀌면 파일 이름도 맞춘다
 

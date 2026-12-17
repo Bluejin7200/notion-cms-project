@@ -26,7 +26,7 @@ allowed-tools:
 
 ```
 /check                  # git 변경 파일 전체
-/check src/examples     # 특정 폴더
+/check src/components/payments   # 특정 폴더
 /check src/app/api/products/route.ts
 ```
 

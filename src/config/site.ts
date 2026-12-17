@@ -22,7 +22,6 @@ export const siteConfig = {
   mainNav: [
     { title: "홈", href: "/" },
     { title: "기능", href: "/#features" },
-    { title: "예제", href: "/examples" },
     { title: "FAQ", href: "/#faq" },
   ] satisfies NavItem[],
   // 대시보드 사이드바 메뉴 (사이드바·커맨드 팔레트·breadcrumb 공용)
@@ -31,7 +30,4 @@ export const siteConfig = {
     { title: "지급 요청", href: "/dashboard/payments", icon: Banknote },
     { title: "설정", href: "/dashboard/settings", icon: Settings },
   ] satisfies SidebarNavItem[],
-  links: {
-    github: "https://github.com",
-  },
 }

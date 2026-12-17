@@ -1,6 +1,6 @@
 ---
 name: vitest-writer
-description: Vitest 단위 테스트 작성·실행 담당. src/lib/validations Zod 스키마·src/lib/mock 목업·src/lib 유틸을 새로 만들거나 수정한 뒤, /api:resource로 리소스를 생성한 직후, session.ts·proxy.ts 등 인증 로직을 고친 뒤, /check에서 테스트가 실패해 원인 분석·수정이 필요할 때 사용. UI 컴포넌트(.tsx)만 바꾼 경우에는 사용하지 않음.
+description: Vitest 단위 테스트 작성·실행 담당. src/lib/validations Zod 스키마·src/lib 유틸·Route Handler를 새로 만들거나 수정한 뒤, session.ts·proxy.ts 등 인증 로직을 고친 뒤, /check에서 테스트가 실패해 원인 분석·수정이 필요할 때 사용. UI 컴포넌트(.tsx)만 바꾼 경우에는 사용하지 않음.
 tools: Read, Grep, Glob, Edit, Write, Bash(npx vitest run:*), Bash(npm test:*)
 model: sonnet
 color: green
@@ -16,7 +16,7 @@ color: green
 
 ## 작성 전 반드시 참고할 기존 테스트
 - 스키마: `src/lib/validations/auth.test.ts`, `src/lib/validations/settings.test.ts`
-- 목업·조회 로직: `src/lib/mock/orders.test.ts`, `src/lib/orders.test.ts`, `src/lib/pagination.test.ts`
+- 조회 로직: `src/lib/payments/query.test.ts`, `src/lib/payments/data.test.ts`, `src/lib/pagination.test.ts`
 - 인증: `src/lib/auth/session.test.ts`
 - 유틸: `src/lib/format.test.ts`
 - 예제 설정: `src/config/examples.test.ts`

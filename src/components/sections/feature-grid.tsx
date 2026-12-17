@@ -20,14 +20,14 @@ type FeatureGridProps = {
   features: Feature[]
 }
 
-// 기능 카드 그리드 섹션 (모바일 1열 → 태블릿 2열 → 데스크톱 3열)
+// 기능 카드 그리드 섹션 (모바일 1열 → 태블릿 2열 → 데스크톱 4열)
 export function FeatureGrid({ id, title, description, features }: FeatureGridProps) {
   return (
     <Section id={id} className="border-t">
       <FadeIn>
         <SectionHeading title={title} description={description} />
       </FadeIn>
-      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {features.map((feature) => (
           <StaggerItem key={feature.title}>
             <FeatureCard {...feature} />

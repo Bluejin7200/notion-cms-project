@@ -24,11 +24,10 @@ describe("siteConfig.dashboardNav", () => {
 })
 
 describe("siteConfig.mainNav", () => {
-  it("홈·기능·예제·FAQ 4개를 그대로 유지한다 (PRD: 스타터킷 메뉴 변경 없음)", () => {
+  it("홈·기능·FAQ 3개만 둔다 (스타터킷 예제 메뉴 삭제, T093)", () => {
     expect(siteConfig.mainNav).toEqual([
       { title: "홈", href: "/" },
       { title: "기능", href: "/#features" },
-      { title: "예제", href: "/examples" },
       { title: "FAQ", href: "/#faq" },
     ])
   })

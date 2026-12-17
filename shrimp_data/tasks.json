@@ -1506,10 +1506,13 @@
         },
         {
           "taskId": "c3d0c842-1e8c-47ea-92eb-b87fc14d4bbf"
+        },
+        {
+          "taskId": "38c05e66-364e-4dda-b091-b04a8b205c7e"
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-12-17T11:35:45.215Z",
+      "updatedAt": "2026-12-17T17:21:08.759Z",
       "implementationGuide": "배포·외부 설정은 사용자 확인 후 진행. npm audit fix --force 금지.",
       "verificationCriteria": "토큰 없는 빌드 통과, audit 0건, 배포 스모크 시나리오 1~7 통과"
     },
@@ -1527,10 +1530,13 @@
         },
         {
           "taskId": "c3d0c842-1e8c-47ea-92eb-b87fc14d4bbf"
+        },
+        {
+          "taskId": "38c05e66-364e-4dda-b091-b04a8b205c7e"
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-12-17T11:35:45.291Z",
+      "updatedAt": "2026-12-17T17:21:08.837Z",
       "implementationGuide": "상태 변경 시나리오는 Notion 샘플에서만.",
       "verificationCriteria": "npm run build·npm test·npm run lint·/check·code-reviewer 통과, 회귀 시나리오 1~11 통과"
     },
@@ -1571,6 +1577,44 @@
       "verificationCriteria": "점검표 전 항목 수정/유지(사유) 정리, 다크 모드 배지·연체 대비 기준 충족 또는 유지 결정 기록, 빈 상태·오류 문구 말투 통일, lint·test 통과, T092 시나리오 1~5 통과",
       "summary": "착수 전 결정(반려 배지만 조정, 웹폰트 미추가, ui-reviewer 만들지 않음) 후 60장 스크린샷으로 점검표 15항목 작성, 사용자 선택 9개 수정(768px 넘침 min-w-0, 표 컨테이너 쿼리·제목 아래 상태 배지, 연체만 nowrap, --destructive-text로 반려 배지 5.53, 전역 keep-all, 로그인 데모 안내, Hero 줄바꿈, 모바일 2열 카드, 상세 h1), 6개 유지 사유 기록. 문구는 모두 합니다체로 통일돼 있고 띄어쓰기 차이(10번)만 사용자 제외. T092 1~5 통과(넘침 0, 대비 기준 충족, 키보드 흐름·확인창 포커스 가둠·Esc, 오류·로딩·빈 상태 구성 일치), 테스트 679·tsc·lint 통과",
       "completedAt": "2026-12-17T15:33:16.560Z"
+    },
+    {
+      "id": "38c05e66-364e-4dda-b091-b04a8b205c7e",
+      "name": "[P6] T093+T094 스타터킷 예제·섹션 정리",
+      "description": "지급 요청 관리 전용 웹으로 정리(2026-12-18 사용자 결정). /examples·예제 코드·예제 전용 UI 컴포넌트 9개·copy-button·shiki·es-toolkit 삭제, 검색창 예제 그룹 삭제, mainNav 홈·기능·FAQ, 홈 숫자 섹션 삭제·기능 카드 4장·FAQ 4개 서비스 내용으로 교체, README·CLAUDE.md·/example:add·/api:resource 정리. F013. 상세: docs/tasks/T093-starter-cleanup.md",
+      "notes": "지급 화면·API·인증 동작 변경 금지. push(T084) 전에 진행.",
+      "status": "completed",
+      "dependencies": [
+        {
+          "taskId": "c3d0c842-1e8c-47ea-92eb-b87fc14d4bbf"
+        },
+        {
+          "taskId": "6c4b691c-6f38-4bef-882a-8504840fd94b"
+        }
+      ],
+      "createdAt": "2026-12-17T17:21:02.672Z",
+      "updatedAt": "2026-12-17T17:24:46.606Z",
+      "relatedFiles": [
+        {
+          "path": "docs/tasks/T093-starter-cleanup.md",
+          "type": "REFERENCE",
+          "description": "작업 명세"
+        },
+        {
+          "path": "src/app/(marketing)/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "홈 섹션"
+        },
+        {
+          "path": "src/config/site.ts",
+          "type": "TO_MODIFY",
+          "description": "상단 메뉴"
+        }
+      ],
+      "implementationGuide": "1) 삭제 대상 import 재확인 2) 예제 시스템·UI·의존성 삭제 3) site.ts mainNav·site.test.ts 수정 4) 홈 섹션 교체 5) 문서·명령 정리 6) build·test·lint. T094 Playwright 시나리오 1~6.",
+      "verificationCriteria": "src에 examples·예제 언급 0건(예외 기록), /examples 404, 메뉴·검색창에 예제 없음, 홈 기능·FAQ 서비스 내용, build·test·lint 통과, T094 시나리오 1~6 통과",
+      "summary": "예제 시스템(/examples·src/examples·components/examples·lib/examples·config/examples)과 예제 전용 UI 9개·copy-button·animated-number·stats 섹션, shiki·es-toolkit 의존성, /example:add·/api:resource 명령 삭제. 홈을 기능 카드 4장·FAQ 4개 서비스 내용으로 교체, mainNav 홈·기능·FAQ, ⌘K 예제 그룹 삭제, README·CLAUDE.md·에이전트 옛 경로 갱신. build·tsc·lint·test(672) 통과, T094 Playwright 시나리오 1~6 통과, 콘솔 오류 0건. 지급 화면·API·인증 동작 변경 없음.",
+      "completedAt": "2026-12-17T17:24:46.605Z"
     }
   ]
 }

@@ -1,60 +1,63 @@
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Database, FileCheck2, LayoutDashboard, ListFilter } from "lucide-react"
 
-import { ExamplePeek } from "@/components/examples/example-peek"
 import { Cta } from "@/components/sections/cta"
 import { Faq, type FaqItem } from "@/components/sections/faq"
 import { FeatureGrid, type Feature } from "@/components/sections/feature-grid"
 import { Hero } from "@/components/sections/hero"
 import { HeroAuthAction } from "@/components/sections/hero-auth-action"
-import { Stats, type StatItem } from "@/components/sections/stats"
 import { buttonVariants } from "@/components/ui/button"
-import { exampleCount, exampleFeatures } from "@/config/examples"
 import { cn } from "@/lib/utils"
 
-// 핵심 수치
-const stats: StatItem[] = [
-  { label: "UI 컴포넌트", value: "40+" },
-  { label: "기능별 예제", value: String(exampleCount) },
-  { label: "TypeScript", value: "100%" },
-  { label: "지원 테마", value: "3" },
+// 서비스 기능 소개 (스타터킷 기술 소개를 지급 요청 기능으로 교체, T093)
+const features: Feature[] = [
+  {
+    icon: LayoutDashboard,
+    title: "대시보드 요약",
+    description:
+      "이번 주·이번 달 지급 예정 금액과 연체 건수·금액, 상태별 건수를 한 화면에서 확인합니다. 카드를 누르면 해당 조건의 목록으로 이동합니다.",
+  },
+  {
+    icon: ListFilter,
+    title: "목록 검색·필터",
+    description:
+      "제목·수령처·요청자로 검색하고 상태와 \"연체만\"으로 좁힙니다. 조건은 주소에 남아 새로고침·링크 공유 후에도 유지됩니다.",
+  },
+  {
+    icon: FileCheck2,
+    title: "상세 확인·처리",
+    description:
+      "증빙 링크와 마스킹된 계좌를 확인하고 승인·지급완료·반려(사유 필수)를 처리합니다. 처리일은 자동으로 기록됩니다.",
+  },
+  {
+    icon: Database,
+    title: "Notion 연동",
+    description:
+      "지급 요청 등록은 Notion에서 하고, 웹에서 처리한 상태·처리일·반려 사유는 Notion 데이터베이스에 바로 기록됩니다.",
+  },
 ]
 
-// 랜딩 페이지에 노출할 기능 목록 (예제 레지스트리와 공유)
-// 카드에는 "예제" 칩을 달고, 호버 시 대표 예제 결과를 미리 보여줌 → 상세는 /examples에서
-const features: Feature[] = exampleFeatures.map((feature) => ({
-  icon: feature.icon,
-  title: feature.title,
-  description: feature.description,
-  action: <ExamplePeek feature={feature} />,
-}))
-
-// 자주 묻는 질문
+// 서비스 FAQ (스타터킷 기술 FAQ를 교체, T093)
 const faqs: FaqItem[] = [
   {
-    question: "어떤 기술 스택으로 구성되어 있나요?",
+    question: "로그인은 어떻게 하나요?",
     answer:
-      "Next.js App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui를 기반으로 하며 Zustand, TanStack Query, React Hook Form, Zod가 포함되어 있습니다.",
+      "데모 로그인입니다. 형식만 맞으면 아무 이메일·비밀번호로 로그인되고, 회원가입을 하면 바로 대시보드로 이동합니다.",
   },
   {
-    question: "새 UI 컴포넌트는 어떻게 추가하나요?",
+    question: "Notion에서 고친 내용은 언제 반영되나요?",
     answer:
-      "npx shadcn@latest add <컴포넌트명> 명령으로 src/components/ui에 컴포넌트를 추가한 뒤 자유롭게 수정해 사용하면 됩니다.",
+      "목록과 대시보드는 최대 60초 늦게 반영됩니다. 바로 확인하려면 목록·대시보드의 새로고침 버튼을 누르세요. 웹에서 처리한 결과는 즉시 반영됩니다.",
   },
   {
-    question: "로그인 기능이 실제로 동작하나요?",
+    question: "어떤 상태로 바꿀 수 있나요?",
     answer:
-      "로그인 화면은 폼 검증까지 구현된 데모입니다. 인증 백엔드(예: Auth.js, Supabase)를 연결해 실제 로그인으로 확장할 수 있습니다.",
+      "요청은 승인 또는 반려, 승인은 지급완료 또는 반려로 바꿀 수 있습니다. 반려에는 사유가 필요하고, 지급완료·반려는 최종 상태라 웹에서 되돌릴 수 없습니다.",
   },
   {
-    question: "설정 값은 어디에 저장되나요?",
+    question: "실제 지급 데이터인가요?",
     answer:
-      "대시보드 설정은 Zustand persist 미들웨어로 브라우저 localStorage에 저장되어 새로고침 후에도 유지됩니다.",
-  },
-  {
-    question: "환경변수는 어떻게 관리하나요?",
-    answer:
-      ".env.example을 복사해 .env.local을 만들고, src/lib/env.ts의 Zod 스키마에 변수를 추가하면 타입과 함께 검증됩니다.",
+      "아니요. 스터디용 프로젝트라 Notion에는 샘플 데이터만 들어 있으며, 계좌는 마스킹된 값만 저장합니다.",
   },
 ]
 
@@ -74,21 +77,19 @@ export default function Home() {
           <>
             <HeroAuthAction />
             <Link
-              href="/examples"
+              href="/#features"
               className={cn(buttonVariants({ size: "lg", variant: "outline" }), "px-4")}
             >
-              예제 보기
+              기능 보기
             </Link>
           </>
         }
       />
 
-      <Stats items={stats} />
-
       <FeatureGrid
         id="features"
-        title="포함된 기능"
-        description="프로젝트에 바로 필요한 구성이 갖춰져 있습니다. 카드의 예제 버튼에 마우스를 올리면 결과를 미리 볼 수 있습니다."
+        title="주요 기능"
+        description="지급 요청의 확인부터 처리까지 필요한 기능만 담았습니다."
         features={features}
       />
 
@@ -96,7 +97,7 @@ export default function Home() {
 
       <Cta
         title="지금 바로 시작하세요"
-        description="대시보드와 설정 화면에서 포함된 컴포넌트가 실제로 어떻게 동작하는지 확인해 보세요."
+        description="데모 계정으로 로그인해 지급 현황을 확인하고 요청을 처리해 보세요."
         actions={
           <>
             <Link

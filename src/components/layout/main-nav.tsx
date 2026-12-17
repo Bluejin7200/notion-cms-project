@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/navigation-menu"
 import { siteConfig } from "@/config/site"
 
-// 홈은 정확히 일치할 때만, 그 외 메뉴는 하위 경로(/examples/*)에서도 활성 표시 (앵커 링크 제외)
+// 홈은 정확히 일치할 때만, 그 외 메뉴는 하위 경로에서도 활성 표시 (앵커 링크 제외)
 function isActive(pathname: string, href: string) {
   if (href.includes("#")) return false
   if (href === "/") return pathname === "/"

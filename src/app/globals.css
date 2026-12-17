@@ -148,17 +148,3 @@
     @apply font-sans;
   }
 }
-/* shiki 코드 강조: 라이트/다크 테마 색상을 CSS 변수로 전환 (배경은 앱 토큰 사용) */
-@layer components {
-  .shiki,
-  .shiki span {
-    color: var(--shiki-light);
-  }
-  .dark .shiki,
-  .dark .shiki span {
-    color: var(--shiki-dark);
-  }
-  .shiki {
-    background-color: transparent;
-  }
-}

@@ -28,9 +28,9 @@ color: orange
 
 ### 3. 데이터 흐름 패턴
 - Route Handler: `parseBody(request, schema)` / `apiError(message, status)` 사용 (`src/lib/api/response.ts`)
-- 클라이언트: `apiFetch`/`apiPost`(`src/lib/api/client.ts`) + `src/lib/api/<이름>.ts`에 `queryOptions` (참고: `src/lib/api/orders.ts`)
+- 클라이언트: `apiFetch`/`apiPost`(`src/lib/api/client.ts`) + `src/lib/api/<이름>.ts`에 `queryOptions` (참고: `src/lib/api/payments.ts`)
 - 컴포넌트 안 직접 `fetch` 호출, queryKey 하드코딩
-- 목록 조회 조건은 nuqs 훅으로 URL 동기화 (참고: `src/hooks/use-orders-params.ts`)
+- 목록 조회 조건은 nuqs 훅으로 URL 동기화 (참고: `src/hooks/use-payments-params.ts`)
 
 ### 4. 상태 관리
 - persist Zustand 스토어에 `skipHydration: true` 누락, `src/components/providers.tsx`에 `rehydrate()` 누락 (참고: `src/stores/preferences-store.ts`)

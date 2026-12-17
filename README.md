@@ -45,7 +45,7 @@ Notion 데이터베이스를 CMS로 사용해 **지급 요청의 승인·지급�
 
 ---
 
-아래는 이 프로젝트의 기반인 **Next.js 16 스타터킷** 설명을 지급 요청 구현에 맞춰 고친 것입니다. 홈·예제(`/examples`)·FAQ 등 마케팅 화면은 스타터킷 그대로입니다.
+아래는 이 프로젝트의 기반인 **Next.js 16 스타터킷** 설명을 지급 요청 구현에 맞춰 고친 것입니다. 스타터킷의 예제 페이지와 기술 소개 섹션은 삭제하고, 홈은 서비스 소개로 바꿨습니다.
 
 ## 목차
 
@@ -75,8 +75,7 @@ Notion 데이터베이스를 CMS로 사용해 **지급 요청의 승인·지급�
 | 애니메이션 | motion (구 Framer Motion) |
 | 폼·검증 | React Hook Form, Zod 4, @hookform/resolvers |
 | 상태 관리 | Zustand (클라이언트), TanStack Query (서버 상태), nuqs (URL 상태) |
-| 유틸리티 | date-fns, es-toolkit, usehooks-ts, cmdk |
-| 코드 강조 | shiki (예제 페이지, 빌드 시 서버에서 실행) |
+| 유틸리티 | date-fns, usehooks-ts, cmdk |
 | 테마·알림 | next-themes, sonner |
 | 테스트 | Vitest |
 
@@ -126,9 +125,7 @@ npm run dev                  # http://localhost:3000
 
 | 경로 | 설명 | 접근 |
 | --- | --- | --- |
-| `/` | 랜딩 페이지 (Hero, 통계, 기능, FAQ, CTA) | 누구나 |
-| `/examples` | 예제 인덱스: 21개 예제를 기능별로 나열 + 검색 | 누구나 |
-| `/examples/[기능]` | 기능별 동작 예제 + 소스 코드 (9개 기능, 21개 예제) | 누구나 |
+| `/` | 서비스 소개 홈 (Hero, 주요 기능, FAQ, CTA) | 누구나 |
 | `/login` | 로그인 | 비로그인 사용자 |
 | `/signup` | 회원가입 | 비로그인 사용자 |
 | `/dashboard` | 대시보드 (지급 예정 금액·연체·상태별 건수 카드) | 로그인 필요 |
@@ -151,7 +148,7 @@ npm run dev                  # http://localhost:3000
 ```
 src/
 ├─ app/
-│  ├─ (marketing)/          # 헤더·푸터가 있는 마케팅 영역 (홈, 예제) — 정적 생성
+│  ├─ (marketing)/          # 헤더·푸터가 있는 마케팅 영역 (홈) — 정적 생성
 │  ├─ (auth)/               # 화면 중앙 카드 레이아웃 (로그인, 회원가입)
 │  ├─ dashboard/            # 사이드바 레이아웃 (대시보드, 지급 요청 목록·상세, 설정)
 │  │  ├─ loading.tsx        # 페이지 전환 스켈레톤
@@ -161,20 +158,17 @@ src/
 │  ├─ error.tsx · global-error.tsx · not-found.tsx
 │  └─ globals.css           # Tailwind 및 테마 토큰
 ├─ components/
-│  ├─ ui/                   # shadcn/ui 컴포넌트 (40여 개)
+│  ├─ ui/                   # shadcn/ui 컴포넌트 (30여 개)
 │  ├─ common/               # 범용 컴포넌트 (확인창, 빈 상태, 오류 화면, 페이지네이션 등)
 │  ├─ form/                 # React Hook Form 연동 필드 (input, textarea, select, checkbox, switch)
 │  ├─ layout/               # 헤더, 푸터, 사이드바, 대시보드 헤더, 커맨드 팔레트 등
-│  ├─ sections/             # 마케팅 섹션 (hero, stats, feature-grid, faq, cta)
-│  ├─ motion/               # 애니메이션 (FadeIn, Stagger, AnimatedNumber)
-│  ├─ examples/             # 예제 페이지 UI (ExampleBlock, 기능 목록, 오류 격리)
+│  ├─ sections/             # 홈 섹션 (hero, feature-grid, faq, cta)
+│  ├─ motion/               # 애니메이션 (FadeIn, Stagger)
 │  ├─ payments/             # 지급 요청 표·툴바·상세·처리 버튼·반려 창·요약 카드·배지
 │  ├─ auth/ · settings/     # 기능별 컴포넌트
 │  └─ providers.tsx         # 테마 → Query → nuqs → Motion → Tooltip
 ├─ config/
-│  ├─ site.ts               # 사이트 이름, 설명, 상단 메뉴, 대시보드 메뉴
-│  └─ examples.ts           # 예제 레지스트리 (기능·예제 메타데이터)
-├─ examples/                # 예제 소스 (<기능>/<예제>.tsx) + registry.tsx (컴포넌트 매핑)
+│  └─ site.ts               # 사이트 이름, 설명, 상단 메뉴, 대시보드 메뉴
 ├─ hooks/                   # 커스텀 훅 (모바일 감지, 스토어 복원, 로그인 힌트, 목록 URL 조건, 상태 변경)
 ├─ lib/
 │  ├─ api/                  # API 호출 함수 (클라이언트) + Route Handler 공통 헬퍼
@@ -193,12 +187,8 @@ src/
 - **지급 요청 처리**: 목록·상세·요약을 TanStack Query로 조회, 검색어(디바운스)·상태 필터·연체만·페이지를 URL에 동기화 → 새로고침·링크 공유 시 조건 유지. 처리 전 확인창, 처리 중 버튼 비활성화, 성공·실패 토스트, 충돌(409) 시 최신 상태 재조회, 로딩 스켈레톤·빈 상태·오류 재시도
 - **폼**: Zod 스키마 + React Hook Form 필드 컴포넌트, 한국어 오류 메시지. 입력값과 검증 후 값의 타입이 다른 스키마(예: 문자열 → 숫자 변환)도 지원
 - **환경설정**: Zustand persist로 localStorage 저장, 설정한 표시 이름을 사이드바에 반영
-- **기능별 예제**: 역할을 나눠 중복 없이 구성
-  - 홈 "기능" 섹션: 무엇이 있는지 훑어보기. 카드의 **예제 칩에 마우스를 올리면 대표 예제 결과 화면**이 팝업 (터치 기기는 탭하면 이동)
-  - `/examples`: 어떻게 쓰는지 찾기. 21개 예제를 기능별로 바로 나열하고 검색으로 좁힘
-  - `/examples/[기능]`: 예제별 미리보기/코드 탭, 코드 복사. 코드 탭은 실제 예제 파일을 빌드 시 읽어 표시하므로 설명과 코드가 어긋나지 않음
-- **커맨드 팔레트**: `⌘K` / `Ctrl+K`로 페이지 이동·예제 검색·테마 전환 (헤더 어디서나)
-- **애니메이션**: 스크롤 진입 페이드, 카드 순차 등장, 숫자 카운트업. OS의 "동작 줄이기" 설정을 존중
+- **커맨드 팔레트**: `⌘K` / `Ctrl+K`로 페이지 이동·테마 전환 (헤더 어디서나)
+- **애니메이션**: 스크롤 진입 페이드, 카드 순차 등장. OS의 "동작 줄이기" 설정을 존중
 - **반응형**: 모바일 메뉴(Sheet), 모바일에서 자동으로 Sheet로 바뀌는 사이드바, 반응형 그리드
 - **다크 모드**: 라이트/다크/시스템 테마
 - **오류 처리**: 전역·대시보드 오류 경계, 404 페이지
@@ -237,15 +227,6 @@ export default function ReportsPage() {
 1. `src/app/api/<이름>/route.ts`에 Route Handler를 작성합니다. 요청 본문은 `parseBody(request, schema)`, 오류 응답은 `apiError(message, status)`를 사용합니다. (`src/lib/api/response.ts`)
 2. 클라이언트 호출 함수는 `src/lib/api/<이름>.ts`에 `apiFetch` / `apiPost`로 작성하고, 조회는 `queryOptions`로 묶습니다. (예: `src/lib/api/payments.ts`)
 3. 로그인이 필요한 API는 Route Handler 첫 줄에서 `getSession()`(`src/lib/auth/get-session.ts`)으로 확인하고 없으면 401을 반환합니다.
-
-### 예제 추가
-
-1. `src/examples/<기능 slug>/<예제 id>.tsx`에 예제 컴포넌트를 `export default`로 작성합니다. (복사해 쓸 수 있도록 한 파일에서 완결되게)
-2. `src/config/examples.ts`의 해당 기능 `examples`에 `{ id, title, description }`을 추가합니다. 보조 파일이 있으면 `files`에 함께 적습니다. 홈 호버 팝업에 보여줄 대표 예제는 기능의 `featured`로 지정합니다.
-3. `src/examples/registry.tsx`의 `exampleComponents`에 `"<slug>/<id>": 컴포넌트`를 등록합니다.
-4. `npm test`의 레지스트리 무결성 테스트가 파일 누락·미등록·id 중복을 검사합니다.
-
-새 기능을 추가하면 홈 기능 카드, `/examples` 목록, 커맨드 팔레트에 자동으로 나타납니다.
 
 ### 전역 상태 추가
 
@@ -303,7 +284,7 @@ npm run test:watch   # 변경 감시
 - **지급 요청 도메인**: 상태 전이 규칙, KST 기준 오늘·주·월·연체 판단(UTC 실행 환경 포함), 주·월 합계와 상태별 건수, 계좌 마스킹 형식 판별, NFC 정규화 검색·필터·정렬·페이지, 대시보드 카드 링크
 - **Notion 연동**: 속성 → 도메인 변환(빈 값·알 수 없는 상태·잘못된 증빙 URL), 저장소 커서 반복·상한, 오류 코드 → HTTP 상태 변환, 캐시 태그 만료, 상태 변경(재조회·충돌 409·전이 거부)
 - **Route Handler**: 지급 요청 목록·상세·상태 변경·요약·새로고침(401·검증 실패·Notion 오류), 로그인·가입 세션 쿠키
-- **공통**: 검증 스키마, 포맷 유틸, 페이지 번호 계산, 세션 서명·만료·복귀 경로, 서버 환경변수, 사이트 설정, 예제 레지스트리 무결성
+- **공통**: 검증 스키마, 포맷 유틸, 페이지 번호 계산, 세션 서명·만료·복귀 경로, 서버 환경변수, 사이트 설정
 날짜 테스트가 실행 환경에 영향받지 않도록 `vitest.config.mts`에서 시간대를 `Asia/Seoul`로 고정합니다.
 
 ## 보안 점검 (npm audit)
