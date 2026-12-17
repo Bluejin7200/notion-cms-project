@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T083·T091·T092 ✅, T093·T094 ✅, 다음 작업 T084 (최종 배포 점검)
+- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T083·T091·T092 ✅, T093·T094·T084·T085 ✅ (`5064bf4` Production 배포), 다음 작업 T086 (최종 마무리)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -466,10 +466,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T093 스타터킷 예제·섹션 정리 — `/examples`·예제 코드·예제 전용 UI 컴포넌트·`shiki`·`es-toolkit` 삭제, 검색창 "예제" 그룹 삭제, 상단 메뉴 홈·기능·FAQ, 홈 숫자 섹션 삭제·기능 카드 4장·FAQ 4개를 서비스 내용으로, README·CLAUDE.md·`/example:add`·`/api:resource` 정리
   - See: `docs/tasks/T093-starter-cleanup.md`
 - [x] T094 Playwright MCP 검증 — `/examples` 404, 메뉴·검색창, 홈 섹션·앵커, 375/768/1280 (상세: T093 파일). 시나리오 1~6 통과, 콘솔 오류 0건 ✅
-- [ ] T084 최종 배포 점검 🔜 다음 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포
+- [x] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포 1~7단계 통과, 8단계(샘플 날짜)는 제출 직전 진행 ✅
   - See: `docs/tasks/T084-deploy-preparation.md`
-- [ ] T085 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T084 파일)
-- [ ] T086 최종 마무리 — `/check`, `code-reviewer`로 전체 변경 점검
+- [x] T085 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T084 파일). 시나리오 1~4·6·7 통과, 5는 운영 데이터 보호로 건너뜀(사용자 결정) ✅
+- [ ] T086 최종 마무리 🔜 다음 — `/check`, `code-reviewer`로 전체 변경 점검
 
 **Playwright 회귀 시나리오 (Phase 6 / MVP 완료 확인)** — 사용자 여정 전체, Notion 샘플 데이터에서만
 
@@ -718,6 +718,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [2026-12-17] **T091 UI 점검 결정 (사용자 선택)**: ① 반려 배지만 전용 토큰 `--destructive-text`로 조정(라이트 3.97 → 5.53) — 2026-12-16 "그대로 둠" 결정을 과제 제출 전 변경, 공용 `destructive`는 유지 ② 한글 웹폰트는 추가하지 않음(MVP 범위 밖 유지) ③ `ui-reviewer`는 만들지 않음(불일치가 적고 반응형 문제는 Playwright로 충분, MVP 이후 재검토) ④ 목록 열 숨김을 화면 폭 대신 표 영역 폭(컨테이너 쿼리) 기준으로 — 사이드바가 보이는 768px에서 상태 열이 밀려나던 문제 ⑤ 한글 줄바꿈을 전역 `word-break: keep-all`로 통일
 - [2026-12-18] **스타터킷 예제·섹션 정리 (사용자 결정)**: 지급 요청 관리 전용 웹으로 정리하기 위해 `/examples`·예제 메뉴·홈 기술 소개 섹션을 삭제하고, 홈 기능·FAQ를 서비스 내용으로 교체 (PRD F013·비범위·메뉴 구조 수정). 배포 사이트에 예제가 남지 않도록 push(T084) 전에 진행. 홈은 유지(F013, 바로 로그인 이동 방식은 채택하지 않음)
 
+- [2026-12-18] **T085 시나리오 5 생략 (사용자 결정)**: 운영 사이트에서 샘플 승인은 Notion 데이터를 바꾸므로 생략. Phase 4·5 E2E에서 같은 흐름을 실제 Notion으로 검증했고 운영도 같은 코드·데이터베이스. T084 8단계(샘플 날짜 맞추기)는 제출일 확정 후 진행
 ### 로드맵 개정 이력
 
 - [2026-11-15] 보완된 `roadmap-generator` 규칙으로 재작성. 이전판(Phase 0~6, T001~T053) 대비: 구현 작업마다 Vitest 작업 분리, UI 작업마다 Playwright MCP 작업 추가, Phase별 회귀 시나리오 추가, 모든 작업에 완료 기준 칸 추가, 목업 우선 진행(Phase 2 목업 읽기 슬라이스 → Phase 3 Notion 교체 → Phase 6 목업 제거)으로 Phase 2·3 순서 변경, 작업 ID 전체 재부여(T001~T086), `docs/tasks/` 작업 파일 39개 신설

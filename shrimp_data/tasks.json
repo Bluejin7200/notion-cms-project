@@ -1496,7 +1496,7 @@
       "id": "1f84c0af-8f2b-4f6f-b521-bb91ef07b0cc",
       "name": "[P6] T084+T085 최종 배포 점검·배포 스모크",
       "description": "토큰 없이 npm run build 통과, npm audit --omit=dev 0건, .env.local 미커밋 확인, Vercel 변수 4개·Node 24.x 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포. T085: 배포 주소에서 Playwright 스모크(시나리오 1~7). F009·F010. 상세: docs/tasks/T084-deploy-preparation.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "6c4b691c-6f38-4bef-882a-8504840fd94b"
@@ -1512,9 +1512,11 @@
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-12-17T17:21:08.759Z",
+      "updatedAt": "2026-12-17T17:46:16.744Z",
       "implementationGuide": "배포·외부 설정은 사용자 확인 후 진행. npm audit fix --force 금지.",
-      "verificationCriteria": "토큰 없는 빌드 통과, audit 0건, 배포 스모크 시나리오 1~7 통과"
+      "verificationCriteria": "토큰 없는 빌드 통과, audit 0건, 배포 스모크 시나리오 1~7 통과",
+      "summary": "토큰 없는 빌드 통과, npm audit --omit=dev 0건, .env.example만 추적. Vercel 변수는 운영 동작으로 확인, Node 24.x·Standard Protection 확인. 5064bf4 push로 Production Ready, Runtime Logs 0건·로그 코드에 민감값 없음 재확인. 배포 스모크 1~4·6·7 통과(가입 즉시 로그인·데모 안내·/examples 404 포함), 시나리오 5는 운영 Notion 데이터 보호로 사용자 결정에 따라 생략. 8단계(샘플 날짜)는 제출 직전 진행으로 보류.",
+      "completedAt": "2026-12-17T17:46:16.743Z"
     },
     {
       "id": "4928aa80-ebed-4402-b408-8f8d314ba921",
