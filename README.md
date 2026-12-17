@@ -1,12 +1,15 @@
 # 지급 요청·승인 트래커 (Notion CMS)
 
+- **Vercel 배포 URL**: [Vercel 배포 링크](https://notion-cms-project-xi.vercel.app)
+- **GitHub 저장소 URL**: [GitHub 저장소 링크](https://github.com/Bluejin7200/notion-cms-project)
+- **Notion 공개 URL**: [Notion 공개 링크](https://fluff-aphid-e5d.notion.site/43589e5ae3068091b4c6fe21d3d28e0c?v=43589e5ae30680248aa1000c74ee91c1)
+
 Notion 데이터베이스를 CMS로 사용해 **지급 요청의 승인·지급완료·반려 처리와 지급 일정(연체 포함)을 한 화면에서 관리**하는 웹앱입니다. Next.js 16 스타터킷 위에서 만든 스터디·과제용 프로젝트입니다.
 
 ## 바로 확인하기
 
 | 항목 | 내용 |
 | --- | --- |
-| 배포 주소 | https://notion-cms-project-xi.vercel.app |
 | 로그인 | 데모 로그인입니다. **형식만 맞으면 아무 이메일·비밀번호로 로그인**됩니다 (예: `demo@example.com` / `demo1234`). 회원가입을 하면 바로 로그인되어 대시보드로 이동합니다. |
 | Notion 원본 (읽기 전용) | [지급 요청 데이터베이스 공개 페이지](https://fluff-aphid-e5d.notion.site/43589e5ae3068091b4c6fe21d3d28e0c?v=43589e5ae30680248aa1000c74ee91c1) — 웹앱에서 처리한 결과가 Notion에 기록되는 것을 볼 수 있습니다. |
 
