@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 4 완료 ✅ (`phase-4-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 5 진행 중 — T069~T074 ✅, 다음 작업 T075 (Phase 5 마무리)
+- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). 다음 작업 T076 (Phase 6 주문 예제·개발용 목업 제거)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -388,7 +388,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 | 8 | 요청 상태 샘플 건 상세에서 `browser_evaluate`로 `fetch("/api/payments/<id>/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pay", lastEditedTime }) })` 실행 (화면 버튼 우회) | 응답 422, 새로고침 후 상태 "요청" 그대로 (서버 측 전이 거부) |
 | 9 | 375px에서 반려 다이얼로그 | Drawer 형태로 표시, 콘솔 오류 0건 |
 
-### Phase 5: 대시보드 집계
+### Phase 5: 대시보드 집계 ✅
 
 **목표**: 대시보드에서 지급 현황을 한눈에 보고 카드로 조건 목록에 이동한다
 **완료 기준**: `/dashboard`에 이번 주·이번 달 금액, 상태별 건수 4종, 연체 카드(0건이면 정상 색상) 표시, 상태·연체 카드 클릭 시 PRD "대시보드 카드 → 목록 조건"과 같은 URL로 이동, 상태 변경 후 대시보드 재방문 시 최신 값, 새로고침 버튼 동작, `npm test`·`/check` 통과, 회귀 시나리오 통과
@@ -412,7 +412,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T073 요약 카드·대시보드 교체 — 금액 카드 2개(표시 전용, 중복 집계 안내), 상태 카드 4개·연체 카드 `Link`, 스켈레톤·재시도·새로고침. 연체 카드 2칸·`ring-warning`, 새로고침 버튼 공용 컴포넌트로 분리 ✅
   - See: `docs/tasks/T073-dashboard-summary-cards.md`
 - [x] T074 Playwright MCP 검증 — 카드 값 = 목록 total, 카드 클릭 URL, 새로고침, 반응형 (상세: T073 파일). 시나리오 1~9 통과(1280·768·375px), 샘플 금액 원복 ✅
-- [ ] T075 Phase 5 마무리 🔜 다음 — `/check` (`src/app/dashboard/page.tsx`는 Phase 6 최종 리뷰에서 함께 점검)
+- [x] T075 Phase 5 마무리 — `/check` (`src/app/dashboard/page.tsx`는 Phase 6 최종 리뷰에서 함께 점검). lint·`tsc --noEmit`·테스트 695개 통과, 규칙 위반 0건. 회귀 1~7 통과(Notion 샘플, 1280·375px, 콘솔 오류·경고 0건), 다크 모드 연체 카드 대비 실측("연체" 글자 다크 8.49·라이트 5.59, warning 링 다크 11.49·라이트 6.05). 시나리오 5·6에서 바꾼 샘플 1건("촬영 장비 렌탈": 상태·처리일·금액) 원복 ✅
 
 **Playwright 회귀 시나리오 (Phase 5 완료 확인)** — Notion 샘플 데이터 기준
 
@@ -447,7 +447,7 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 | T085 | 배포 환경 스모크 | E2E | F009, F010 | - (Playwright MCP) | T084 | S | 배포 주소에서 T084 파일 시나리오 1~7 통과 |
 | T086 | 최종 마무리 | 마무리 | - | - | T076~T085, T091·T092 | S | `/check`·`code-reviewer`(인증·토큰·캐시 만료 경로) 통과, 최종 회귀 시나리오 통과 |
 
-- [ ] T076 주문 예제·개발용 목업 제거 — 주문 파일 11개 삭제, `src/lib/mock/payments.ts`(+테스트) 삭제, `examples.ts` `usedIn` 3곳·`session.test.ts` 경로 교체
+- [ ] T076 주문 예제·개발용 목업 제거 🔜 다음 — 주문 파일 11개 삭제, `src/lib/mock/payments.ts`(+테스트) 삭제, `examples.ts` `usedIn` 3곳·`session.test.ts` 경로 교체
   - See: `docs/tasks/T076-remove-orders-and-mock.md`
 - [ ] T077 기존 테스트 정리 — 케이스: 예제 레지스트리 무결성 / 세션 리다이렉트 경로 / 삭제된 모듈 참조 없음 (상세: T076 파일)
 - [ ] T078 Playwright MCP 검증 — `/dashboard/orders`·`/api/orders` 404, 커맨드 팔레트에 "주문" 없음, 예제 상세의 사용처 링크 (상세: T076 파일)

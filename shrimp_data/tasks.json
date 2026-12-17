@@ -1353,16 +1353,18 @@
       "id": "93a8ada0-cd3c-4d5a-a710-59e71a35557f",
       "name": "[P5] T075 Phase 5 마무리",
       "description": "/check, 회귀 시나리오 1~7(Notion 샘플: 카드 7종, 카드 클릭 URL, 승인 후 건수 반영, 새로고침, 반응형) 통과 후 Phase 5 ✅.",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "cda3f167-01f2-4cee-8918-00016f1aea6f"
         }
       ],
       "createdAt": "2026-11-15T16:48:48.693Z",
-      "updatedAt": "2026-11-15T16:48:48.693Z",
+      "updatedAt": "2026-12-17T11:41:16.142Z",
       "implementationGuide": "dashboard/page.tsx 리뷰는 Phase 6 최종 리뷰에서 함께.",
-      "verificationCriteria": "npm test·/check 통과, 회귀 시나리오 1~7 통과"
+      "verificationCriteria": "npm test·/check 통과, 회귀 시나리오 1~7 통과",
+      "summary": "/check 통과(lint·tsc·테스트 695개, asChild·buttonVariants·middleware·NEXT_PUBLIC 위반 0건). Phase 5 회귀 1~7 통과(Notion 샘플): 카드 7종·summary 200·스켈레톤, 요청 10 = total, 연체 4 = total·상태 전체, 금액 카드 이동 없음, 승인 후 요청 −1·승인 +1, Notion 금액 수정 → 새로고침 +1,000 반영, 375px 1열·1280px 4열, 콘솔 오류 0건. 다크 모드 연체 카드 대비 8.49/링 11.49. 샘플 1건 원복",
+      "completedAt": "2026-12-17T11:41:16.141Z"
     },
     {
       "id": "0518ffe3-10a2-4f06-887e-a19151300419",
