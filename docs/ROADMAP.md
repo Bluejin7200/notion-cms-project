@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058·T059 완료 ✅, 다음 작업 T060
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T061 완료 ✅, 다음 작업 T062
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -360,10 +360,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T058 상태 변경 서버 로직 — 재조회 → `lastEditedTime` 비교(409) → `canTransition`(422) → `pages.update`(상태·처리일·반려 사유) → 갱신 상세 반환. `now` 주입. 도메인 오류 3종(404·409·422), `updatePaymentPage`(부분 응답이면 재조회), 검사 순서 없음→충돌→전이 ✅
   - See: `docs/tasks/T058-update-status-service.md`
 - [x] T059 T058 단위 테스트 — 케이스: 허용 4전이 성공 / 불허 전이·unknown 422 / 충돌 409 / 없음 404 / 처리일 KST 경계 / 반려 사유 trim / Notion 오류 전파 (상세: T058 파일). `update-status` 23개·저장소 6개·오류 3개(전체 617개), 충돌 검사 제거·순서 변경 시 실패 확인 ✅
-- [ ] T060 상태 변경 API 🔜 다음 — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`
+- [x] T060 상태 변경 API — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`. 경로 id 우선, 쓰기 성공 후 만료 실패는 200 유지(로그만). Notion 샘플로 401·422·200(처리일 KST)·409·목록 즉시 반영 확인 ✅
   - See: `docs/tasks/T060-payment-status-api.md`
-- [ ] T061 T060 Route Handler 테스트 — 케이스: 401 / 400 / 409 / 422 / 404 / 503·502 / 200 + 만료 호출 / 실패 시 만료 미호출 (상세: T060 파일)
-- [ ] T062 mutation 훅 — `updatePaymentStatus(id, body)`, `getStatusUpdateErrorMessage(error)` 순수 함수, 토스트·재조회
+- [x] T061 T060 Route Handler 테스트 — 케이스: 401 / 400 / 409 / 422 / 404 / 503·502 / 200 + 만료 호출 / 실패 시 만료 미호출 (상세: T060 파일). 21개, 전체 638개 ✅
+- [ ] T062 mutation 훅 🔜 다음 — `updatePaymentStatus(id, body)`, `getStatusUpdateErrorMessage(error)` 순수 함수, 토스트·재조회
   - See: `docs/tasks/T062-status-mutation-hook.md`
 - [ ] T063 T062 단위 테스트 — 케이스: 요청 URL·본문 / 409·422·404·503·500·네트워크 오류 메시지 (상세: T062 파일)
 - [ ] T064 처리 버튼·확인창 — `getAllowedActions`로 버튼 노출, `ConfirmDialog`, `isPending` 비활성화, 본문에 `lastEditedTime`

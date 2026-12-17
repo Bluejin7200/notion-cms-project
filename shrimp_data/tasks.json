@@ -1108,7 +1108,7 @@
       "id": "5892d759-9b91-484b-810b-7851f979bc15",
       "name": "[P4] T060+T061 상태 변경 API POST /api/payments/[id]/status",
       "description": "getSession() 401 → parseBody 400 → 서비스 → 성공 시에만 expirePaymentsCache() → 200 갱신 상세. 409·422·404·502/503. F003·F004·F009. 상세: docs/tasks/T060-payment-status-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "6be933aa-0925-41d5-8dec-a2518068d618"
@@ -1118,7 +1118,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T16:48:36.018Z",
+      "updatedAt": "2026-12-17T10:33:46.886Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/[id]/status/route.ts",
@@ -1127,7 +1127,9 @@
         }
       ],
       "implementationGuide": "메서드는 진행 메모 T060 결론(기본 POST). 실패 시 캐시 만료 금지. T061: 401/400/409/422/404/503·502/200+만료/실패 시 만료 미호출.",
-      "verificationCriteria": "응답 코드별 테스트 통과, 성공 시에만 만료 호출"
+      "verificationCriteria": "응답 코드별 테스트 통과, 성공 시에만 만료 호출",
+      "summary": "POST /api/payments/[id]/status 추가(세션 401·parseBody 400·서비스·성공 시에만 캐시 만료, 도메인 404·409·422와 Notion 502·503 매핑). route.test.ts 21개, 전체 638개 통과. Notion 샘플로 401·422·200(처리일 KST)·409·목록 즉시 반영 확인. 경로 id 우선, 만료 실패 시 200 유지",
+      "completedAt": "2026-12-17T10:33:46.885Z"
     },
     {
       "id": "29eb93a0-0f77-45bb-a479-171e500f78ec",
