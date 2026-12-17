@@ -1467,14 +1467,14 @@
       "id": "6c4b691c-6f38-4bef-882a-8504840fd94b",
       "name": "[P6] T083 README·CLAUDE.md 문서 갱신",
       "description": "README 라우트 표(지급 요청 페이지 2개·API 5종)·폴더 구조·'실제 백엔드로 교체하기' 표·환경변수·테스트 설명 갱신, CLAUDE.md 주문 예시 참조 교체, last_edited_time 정밀도에 따른 남은 경합 위험 명시. F009. 상세: docs/tasks/T083-update-docs.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "0518ffe3-10a2-4f06-887e-a19151300419"
         }
       ],
       "createdAt": "2026-11-15T16:49:06.863Z",
-      "updatedAt": "2026-11-15T16:49:06.863Z",
+      "updatedAt": "2026-12-17T12:13:49.882Z",
       "relatedFiles": [
         {
           "path": "README.md",
@@ -1488,7 +1488,9 @@
         }
       ],
       "implementationGuide": "한국어 문서. orders 언급 0건.",
-      "verificationCriteria": "README·CLAUDE.md에 orders 언급 0건, 라우트 표 반영"
+      "verificationCriteria": "README·CLAUDE.md에 orders 언급 0건, 라우트 표 반영",
+      "summary": "README 맨 위 '바로 확인하기'(배포 주소·데모 로그인·Notion 공개 링크·확인 순서·지연 안내)와 'Notion 연동'(캐시·즉시 만료·409·분 단위 정밀도 경합 위험·마스킹) 신설, 라우트 표(페이지 2개·API 5종)·폴더 구조·교체 표·환경변수·테스트 설명 갱신. CLAUDE.md 개요·API·데이터 흐름을 payments 기준으로 교체. orders|주문 0건, 경로·앵커·외부 링크 200 확인",
+      "completedAt": "2026-12-17T12:13:49.880Z"
     },
     {
       "id": "1f84c0af-8f2b-4f6f-b521-bb91ef07b0cc",

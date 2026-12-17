@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T082 ✅, 다음 작업 T083 (README·CLAUDE.md, 과제 확인용 안내)
+- **현재 진행**: Phase 5 완료 ✅ (`phase-5-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 6 진행 중 — T076~T083 ✅, 다음 작업 T091 (전 화면 UI 점검·다듬기)
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -456,9 +456,9 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 ─ T091 UI 점검·다�
 - [x] T080 Playwright MCP 검증 — 비로그인 "로그인" 버튼 → `/login`, 로그인 상태 대시보드 바로가기, 모바일 메뉴 (상세: T079 파일). 시나리오 1~7 통과(1280·375px), 콘솔 오류 0건 ✅
 - [x] T081 기존 인증·설정·사이트 설정 단위 테스트 점검 (기존 기능 활용) — 만료·위조 쿠키, `next` 오픈 리다이렉트 방지, 표시 이름 검증, `siteConfig` 서비스명·`dashboardNav`에 주문 없음 (상세: T076 파일, `site.test.ts`는 T079 파일). 복귀 경로 3개·표시 이름 4개 추가, 회원가입 즉시 로그인(`setSessionCookies` 공용화, 가입·로그인 Route Handler 테스트 7개), 테스트 679개 ✅
 - [x] T082 Playwright MCP 회귀 (기존 기능 활용) — 로그인·회원가입·로그아웃, 보호 리다이렉트·복귀, 로그인 상태 `/login` → `/dashboard`, 표시 이름 (상세: T076 파일). 시나리오 1~8 통과(가입 → 바로 대시보드), 콘솔 오류 0건 ✅
-- [ ] T083 README·CLAUDE.md 갱신 🔜 다음 — 과제 확인용 안내(배포 주소·데모 로그인·확인 시나리오·Notion 공개 링크) 포함, 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체
+- [x] T083 README·CLAUDE.md 갱신 — 과제 확인용 안내(배포 주소·데모 로그인·확인 시나리오·Notion 공개 링크) 포함, 라우트·폴더 구조·"실제 백엔드로 교체하기" 표·환경변수·테스트 설명, `CLAUDE.md`의 주문 예시 참조 교체. README 맨 위 "바로 확인하기"·"Notion 연동" 신설, `orders|주문` 0건, 경로·앵커·링크 확인 ✅
   - See: `docs/tasks/T083-update-docs.md`
-- [ ] T091 전 화면 UI 점검·다듬기 — 화면 확정(T078·T080) 후 라이트·다크 × 375/768/1280px로 색·간격·빈 상태·오류 문구·포커스·태블릿 레이아웃 점검표 작성 → 사용자 선택 항목만 수정. 미룬 항목(반려 배지 대비, 한글 웹폰트, `ui-reviewer`) 처리 여부 착수 시 확인
+- [ ] T091 전 화면 UI 점검·다듬기 🔜 다음 — 화면 확정(T078·T080) 후 라이트·다크 × 375/768/1280px로 색·간격·빈 상태·오류 문구·포커스·태블릿 레이아웃 점검표 작성 → 사용자 선택 항목만 수정. 미룬 항목(반려 배지 대비, 한글 웹폰트, `ui-reviewer`) 처리 여부 착수 시 확인
   - See: `docs/tasks/T091-ui-polish.md`
 - [ ] T092 Playwright MCP 검증 — 라이트·다크 스크린샷, 가로 넘침, 다크 대비, 키보드만으로 처리 흐름, 빈 상태·오류·로딩 (상세: T091 파일)
 - [ ] T084 최종 배포 점검 — 토큰 없는 빌드, `npm audit --omit=dev`, `.env.local` 미커밋, Vercel 변수·Node 버전 재확인(설정은 T087·T089), 마무리 푸시 후 Production 배포
