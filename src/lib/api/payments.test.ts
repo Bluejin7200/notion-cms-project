@@ -5,13 +5,18 @@ import { ApiRequestError } from "@/lib/api/client"
 import {
   fetchPaymentDetail,
   fetchPayments,
+  getStatusUpdateErrorMessage,
   normalizePaymentsParams,
   paymentDetailQueryOptions,
   paymentsKeys,
   paymentsQueryOptions,
   refreshPayments,
+  STATUS_UPDATE_ERROR_MESSAGES,
+  STATUS_UPDATE_SUCCESS_MESSAGES,
   toPaymentsSearchParams,
+  updatePaymentStatus,
 } from "@/lib/api/payments"
+import { PAYMENT_ACTIONS } from "@/lib/payments/transitions"
 import { paymentsQuerySchema, PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -102,6 +107,7 @@ describe("paymentsKeys", () => {
   it.each([
     ["list", paymentsKeys.list(BASE), ["payments", "list", BASE]],
     ["detail", paymentsKeys.detail("abc"), ["payments", "detail", "abc"]],
+    ["lists", paymentsKeys.lists, ["payments", "list"]],
     ["summary", paymentsKeys.summary, ["payments", "summary"]],
   ])("%s 키는 paymentsKeys.all 접두를 가진다", (_, key, expected) => {
     expect(key).toEqual(expected)
@@ -249,5 +255,100 @@ describe("refreshPayments", () => {
 
     await expect(refreshPayments(queryClient)).rejects.toMatchObject({ status, message })
     expect(invalidate).not.toHaveBeenCalled()
+  })
+})
+
+describe("updatePaymentStatus", () => {
+  const LAST_EDITED = "2026-12-13T13:59:00.000Z"
+
+  it("POST /api/payments/<id>/status로 JSON 본문을 보내고 갱신된 상세를 돌려준다", async () => {
+    const detail = { id: "abc", status: "approved" }
+    fetchMock.mockResolvedValue(jsonResponse(detail))
+
+    const result = await updatePaymentStatus("abc", { action: "approve", lastEditedTime: LAST_EDITED })
+
+    expect(result).toEqual(detail)
+    expect(calledUrl()).toBe("/api/payments/abc/status")
+    const init = fetchMock.mock.calls[0]?.[1]
+    expect(init?.method).toBe("POST")
+    expect(JSON.parse(String(init?.body))).toEqual({ action: "approve", lastEditedTime: LAST_EDITED })
+  })
+
+  it("반려 사유를 본문에 담는다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}))
+
+    await updatePaymentStatus("abc", { action: "reject", reason: "증빙 누락", lastEditedTime: LAST_EDITED })
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
+      action: "reject",
+      reason: "증빙 누락",
+      lastEditedTime: LAST_EDITED,
+    })
+  })
+
+  it("ID의 특수문자를 인코딩해 경로를 벗어나지 않게 한다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}))
+
+    await updatePaymentStatus("a/b?c", { action: "pay", lastEditedTime: LAST_EDITED })
+
+    expect(calledUrl()).toBe("/api/payments/a%2Fb%3Fc/status")
+  })
+
+  it("실패하면 상태 코드와 서버 메시지를 담은 ApiRequestError", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: "다른 곳에서 수정됨" }, 409))
+
+    await expect(
+      updatePaymentStatus("abc", { action: "approve", lastEditedTime: LAST_EDITED }),
+    ).rejects.toMatchObject({ name: "ApiRequestError", status: 409, message: "다른 곳에서 수정됨" })
+  })
+})
+
+describe("STATUS_UPDATE_SUCCESS_MESSAGES", () => {
+  it("모든 처리 동작에 성공 문구가 있다", () => {
+    for (const action of PAYMENT_ACTIONS) {
+      expect(STATUS_UPDATE_SUCCESS_MESSAGES[action]).toMatch(/\S/)
+    }
+  })
+})
+
+describe("getStatusUpdateErrorMessage", () => {
+  it.each<[string, unknown, string]>([
+    ["409 수정 충돌", new ApiRequestError("다른 곳에서 수정됨", 409), STATUS_UPDATE_ERROR_MESSAGES.conflict],
+    ["422 전이 불가", new ApiRequestError("현재 상태에서는 처리할 수 없습니다.", 422), STATUS_UPDATE_ERROR_MESSAGES.transition],
+    ["404 없음", new ApiRequestError("지급 요청을 찾을 수 없습니다.", 404), STATUS_UPDATE_ERROR_MESSAGES.notFound],
+    ["401 세션 만료", new ApiRequestError("로그인이 필요합니다.", 401), STATUS_UPDATE_ERROR_MESSAGES.unauthorized],
+    ["503 서버 메시지", new ApiRequestError("요청이 많아 잠시 후 다시 시도해 주세요.", 503), "요청이 많아 잠시 후 다시 시도해 주세요."],
+    ["502 서버 메시지", new ApiRequestError("Notion 연결을 확인해 주세요.", 502), "Notion 연결을 확인해 주세요."],
+    ["500 서버 메시지", new ApiRequestError("요청을 처리하지 못했습니다.", 500), "요청을 처리하지 못했습니다."],
+    ["메시지 없는 HTTP 오류", new ApiRequestError("", 500), STATUS_UPDATE_ERROR_MESSAGES.fallback],
+    ["네트워크 오류(TypeError)", new TypeError("Failed to fetch"), STATUS_UPDATE_ERROR_MESSAGES.fallback],
+    ["null", null, STATUS_UPDATE_ERROR_MESSAGES.fallback],
+    ["문자열", "oops", STATUS_UPDATE_ERROR_MESSAGES.fallback],
+  ])("%s → 기대 문구, 항상 재조회", (_, error, message) => {
+    expect(getStatusUpdateErrorMessage(error)).toEqual({ message, refetch: true })
+  })
+
+  it("409 문구는 '다른 곳에서 수정'을 포함한다 (완료 기준)", () => {
+    expect(getStatusUpdateErrorMessage(new ApiRequestError("x", 409)).message).toContain("다른 곳에서 수정")
+  })
+})
+
+describe("상태 변경 성공 후 무효화 범위", () => {
+  it("목록·요약만 무효화되고 상세는 그대로", async () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(paymentsKeys.list(BASE), { items: [] })
+    queryClient.setQueryData(paymentsKeys.list({ ...BASE, page: 2 }), { items: [] })
+    queryClient.setQueryData(paymentsKeys.detail("abc"), { id: "abc" })
+    queryClient.setQueryData(paymentsKeys.summary, {})
+
+    // 훅(useUpdatePaymentStatus) onSuccess와 같은 키로 무효화
+    await queryClient.invalidateQueries({ queryKey: paymentsKeys.lists })
+    await queryClient.invalidateQueries({ queryKey: paymentsKeys.summary })
+
+    const isInvalidated = (key: readonly unknown[]) => queryClient.getQueryState(key)?.isInvalidated
+    expect(isInvalidated(paymentsKeys.list(BASE))).toBe(true)
+    expect(isInvalidated(paymentsKeys.list({ ...BASE, page: 2 }))).toBe(true)
+    expect(isInvalidated(paymentsKeys.summary)).toBe(true)
+    expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(false)
   })
 })

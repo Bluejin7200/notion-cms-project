@@ -1135,7 +1135,7 @@
       "id": "29eb93a0-0f77-45bb-a479-171e500f78ec",
       "name": "[P4] T062+T063 상태 변경 호출 함수·mutation 훅",
       "description": "updatePaymentStatus(id, body), getStatusUpdateErrorMessage(error) 순수 함수, use-update-payment-status 훅: 성공 시 상세 setQueryData + 목록·요약 무효화, 409 시 '다른 곳에서 수정됨' 안내 후 재조회, sonner 토스트. F003·F009. 상세: docs/tasks/T062-status-mutation-hook.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "47385c2b-db92-46bd-9627-629b47ffafd4"
@@ -1148,7 +1148,7 @@
         }
       ],
       "createdAt": "2026-11-15T16:48:36.018Z",
-      "updatedAt": "2026-11-15T16:48:36.018Z",
+      "updatedAt": "2026-12-17T10:42:57.142Z",
       "relatedFiles": [
         {
           "path": "src/lib/api/payments.ts",
@@ -1162,7 +1162,9 @@
         }
       ],
       "implementationGuide": "ApiRequestError.status로 분기. T063: 요청 URL·본문/409·422·404·503·500·네트워크 오류 메시지.",
-      "verificationCriteria": "npx vitest run src/lib/api/payments.test.ts 통과(오류 메시지 매핑 포함)"
+      "verificationCriteria": "npx vitest run src/lib/api/payments.test.ts 통과(오류 메시지 매핑 포함)",
+      "summary": "updatePaymentStatus·getStatusUpdateErrorMessage(409·422·404·401 고정 문구, 그 외 서버 메시지, 네트워크·알 수 없음 기본 문구, 항상 재조회)·성공 문구·paymentsKeys.lists 추가, useUpdatePaymentStatus 훅(성공: 상세 취소 후 setQueryData·토스트·목록/요약 무효화, 실패: 토스트·상세 재조회). 테스트 19개 추가, 전체 657개 통과. 훅 동작 화면 검증은 T065",
+      "completedAt": "2026-12-17T10:42:57.141Z"
     },
     {
       "id": "f1445aaa-d58c-4ae3-9ca2-fab8a55d0a32",

@@ -15,7 +15,7 @@
   - **신규**: 서버 전용 환경변수 스키마, 지급 요청 도메인 규칙(상태 전이·KST 날짜·연체·마스킹·검색·집계), 개발용 목업 데이터 소스, Notion 클라이언트·변환·저장소·캐시, 지급 요청 API 5종, 목록·상세·처리 UI, 요약 카드
   - **제거**: 주문 예제 일체 + 개발용 지급 요청 목업 (Phase 6)
   - **미설치**: `node_modules` 자체가 없음(로컬 Next 문서 `node_modules/next/dist/docs/` 없음), `@notionhq/client`(PRD 기준 `^5.31`), `server-only`, `@date-fns/tz`(선택). `package.json`에 `engines` 없음, `typescript`는 `^5`
-- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T061 완료 ✅, 다음 작업 T062
+- **현재 진행**: Phase 3 완료 ✅ (`phase-3-done`, Production `https://notion-cms-project-xi.vercel.app`). Phase 4 진행 중 — T089·T090·T058~T063 완료 ✅, 다음 작업 T064
 
 ### 기존 주문 예제 → 지급 요청 대체 계획
 
@@ -363,10 +363,10 @@ Phase 6: T076 주문·목업 제거 ─ T079 홈 문구 / T083 문서 ─ T084 �
 - [x] T060 상태 변경 API — `getSession()` 401 → `parseBody` 400 → 서비스 → 성공 시 `expirePaymentsCache()`. 경로 id 우선, 쓰기 성공 후 만료 실패는 200 유지(로그만). Notion 샘플로 401·422·200(처리일 KST)·409·목록 즉시 반영 확인 ✅
   - See: `docs/tasks/T060-payment-status-api.md`
 - [x] T061 T060 Route Handler 테스트 — 케이스: 401 / 400 / 409 / 422 / 404 / 503·502 / 200 + 만료 호출 / 실패 시 만료 미호출 (상세: T060 파일). 21개, 전체 638개 ✅
-- [ ] T062 mutation 훅 🔜 다음 — `updatePaymentStatus(id, body)`, `getStatusUpdateErrorMessage(error)` 순수 함수, 토스트·재조회
+- [x] T062 mutation 훅 — `updatePaymentStatus(id, body)`, `getStatusUpdateErrorMessage(error)` 순수 함수, 토스트·재조회. 성공 시 상세 취소 후 교체·목록(`paymentsKeys.lists`)·요약 무효화, 401은 재조회로 로그인 안내 ✅
   - See: `docs/tasks/T062-status-mutation-hook.md`
-- [ ] T063 T062 단위 테스트 — 케이스: 요청 URL·본문 / 409·422·404·503·500·네트워크 오류 메시지 (상세: T062 파일)
-- [ ] T064 처리 버튼·확인창 — `getAllowedActions`로 버튼 노출, `ConfirmDialog`, `isPending` 비활성화, 본문에 `lastEditedTime`
+- [x] T063 T062 단위 테스트 — 케이스: 요청 URL·본문 / 409·422·404·503·500·네트워크 오류 메시지 (상세: T062 파일). 19개 추가, 전체 657개 ✅
+- [ ] T064 처리 버튼·확인창 🔜 다음 — `getAllowedActions`로 버튼 노출, `ConfirmDialog`, `isPending` 비활성화, 본문에 `lastEditedTime`
   - See: `docs/tasks/T064-payment-action-buttons.md`
 - [ ] T065 Playwright MCP 검증 — 승인 → 확인창 → 토스트·배지·처리일 갱신, Notion 선수정 후 409 안내 (상세: T064 파일)
 - [ ] T066 반려 사유 다이얼로그 — `ResponsiveDialog` + RHF + `zodResolver` + `form-textarea`, 글자 수 표시
