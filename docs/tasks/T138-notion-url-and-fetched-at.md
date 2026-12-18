@@ -3,6 +3,7 @@
 > Phase 10 | 관련 기능: F016 (F002·F009 수정) | 선행 작업: T101 | 크기: M | 상태: 대기
 
 ## 명세
+- (2026-12-18 prd-validator) 실측 추가: (a) `url` 값이 https인지와 도메인 (b) `dataSources.query` 결과 각 페이지에 `url`이 있는지 (c) 휴지통으로 옮긴 페이지를 `pages.retrieve`하면 200+`in_trash: true`인지 404인지 → T112 내역서 조회의 없는 건 처리에 반영. `fetchedAt` = Notion에서 가져와 캐시에 저장한 시각(PRD F016).
 - **Notion URL**: Notion 페이지 객체의 `url` → `PaymentRecord.notionUrl: string | null`. `https:`가 아니면 `null`. `toDetail`에만 포함(`PaymentDetail.notionUrl`). `toListRecord`·`toListItem`·캐시·CSV·내역서에는 넣지 않음 (명시 선택이라 추가하지 않으면 자동 제외 — 테스트로 고정).
 - **조회 시각**: 캐시 함수가 `{ records, fetchedAt }`(ISO, Notion 조회를 마친 시각)을 저장·반환. stale-while-revalidate 특성상 `fetchedAt`은 "이 데이터를 Notion에서 가져온 시각"이며 요청 시각이 아님.
   - `src/lib/payments/cache.ts`: `getCachedPaymentsSnapshot(): Promise<PaymentsSnapshot>`, 캐시 키 `["payments-records-v2"]` (형태 변경 → 이전 배포 캐시 항목과 분리, v1 리스크 표 대응)

@@ -3,6 +3,7 @@
 > Phase 8 | 관련 기능: F014 | 선행 작업: T112 | 크기: M | 상태: 대기
 
 ## 명세
+- (2026-12-18 prd-validator) 동적 페이지 기본 `Cache-Control`이 `private, no-cache, no-store`이므로 `headers()` 설정 없이 실측만 한다. robots·referrer는 정적 `export const metadata`로 둔다(`generateMetadata`는 스트리밍되어 body 끝에 붙을 수 있음). `notFound()` 응답은 자동 noindex.
 - 요청자는 웹앱에 로그인하지 않는다. `/statements/[id]?t=<토큰>`으로 열면 서버 컴포넌트가 `getStatement(id, t, new Date())`로 조회해 내역서를 렌더한다.
 - **공개 라우트**: `src/proxy.ts` matcher(`/dashboard/:path*`, `/login`, `/signup`)에 추가하지 않는다. 마케팅(헤더·푸터)·대시보드(사이드바) 레이아웃과 분리된 `src/app/statements/layout.tsx` 사용 — 서비스명 한 줄과 본문만, 로그인·메뉴 링크 없음.
 - 실패 처리 (ROADMAP 가정 7): `not-found` 결과·`t` 누락·배열 값 → `notFound()` → `src/app/statements/[id]/not-found.tsx` "내역서를 찾을 수 없습니다. 링크가 만료되었거나 올바르지 않습니다. 발급한 담당자에게 새 링크를 요청해 주세요." (모든 원인에 같은 문구·같은 상태 코드 404)

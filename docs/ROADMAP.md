@@ -28,11 +28,11 @@
 4. **서명 키**: `SESSION_SECRET` **재사용** + 서명 대상 앞에 용도 접두사 `"statement:v1:"`를 붙여 세션 쿠키 값과 서로 바꿔 쓸 수 없게 함. 새 환경변수·Vercel 설정 불필요. 단점: `SESSION_SECRET`을 바꾸면 모든 로그인 세션과 내역서 링크가 함께 무효 (대안 `STATEMENT_LINK_SECRET` 분리는 채택하지 않음 — 2026-12-18 사용자 확정)
 5. **만료**: 발급 후 **30일**. 연장·폐기 기능 없음 (재발급하면 새 링크가 생기고 이전 링크도 만료 전까지 유효)
 6. **대상**: 상태가 **지급완료**인 건만. 발급 시(422 "지급완료 건만 내역서를 발급할 수 있습니다.")와 조회·PDF 시점(재조회 후 다시 확인) 모두 검사
-7. **실패 응답 통일**: 형식 오류·서명 불일치·만료·`id` 불일치·없는 건·지급완료 아님 → 모두 **같은 404 화면/응답** ("내역서를 찾을 수 없습니다. 링크가 만료되었거나 올바르지 않습니다."). 토큰 검증 실패는 Notion을 호출하기 전에 거름. Notion 장애(429·5xx)만 별도 안내("잠시 후 다시 시도해 주세요.")
+7. **실패 응답 통일**: 형식 오류·서명 불일치·만료·`id` 불일치·없는 건(Notion 휴지통·보관 처리 `in_trash` 포함)·지급완료 아님 → 모두 **같은 404 화면/응답** ("내역서를 찾을 수 없습니다. 링크가 만료되었거나 올바르지 않습니다."). 토큰 검증 실패는 Notion을 호출하기 전에 거름. Notion 장애(429·5xx)만 별도 안내("잠시 후 다시 시도해 주세요.")
 8. **내역서 표시 항목**: 제목, 요청자, 수령처, 마스킹 계좌(`toSafeAccount` 재사용, 형식이 다르면 `(가려짐)`, 공개 화면에는 경고 문구 없음), 금액, 분류, 지급 예정일, 처리일(= 지급일), 발급 일시(페이지·PDF를 만든 시각, KST `YYYY-MM-DD HH:mm`), 링크 만료일. **노출 금지**: 메모, 반려 사유, 증빙 URL, Notion URL, `lastEditedTime`. 페이지 ID는 URL에만 있고 화면 본문에는 표시하지 않음
 9. **공개 페이지 캐시·검색 노출**: 캐시하지 않음(`findPaymentRecord` 직접 호출, `Cache-Control: private, no-store`), `robots: noindex, nofollow`, `referrer: no-referrer`(토큰이 Referer로 새지 않게), PDF 응답에 `X-Robots-Tag: noindex`
-10. **PDF**: `@react-pdf/renderer` + Node 런타임 Route Handler, 글꼴 Noto Sans KR(OFL) Regular·Bold를 한글 음절 전체(U+AC00–D7A3)·자모·ASCII·라틴-1·일반 기호로 서브셋한 TTF를 `assets/fonts/`에 두고 `outputFileTracingIncludes`로 함수에 포함 `[확인 필요: T102]`
-11. **PDF 파일명**: `지급내역서_<제목>_<처리일 YYYYMMDD>.pdf`. 제목의 `/ \ : * ? " < > |`·제어문자 제거, 공백은 `_`, 제목은 최대 50자, 빈 제목이면 `지급내역서_<처리일>.pdf`. 헤더는 `attachment; filename="statement-<YYYYMMDD>.pdf"; filename*=UTF-8''<퍼센트 인코딩>` (RFC 6266·5987)
+10. **PDF**: `@react-pdf/renderer` + Node 런타임 Route Handler, 글꼴 Noto Sans KR(OFL) Regular·Bold를 한글 음절 전체(U+AC00–D7A3)·자모·ASCII·라틴-1·일반 기호로 서브셋한 TTF를 `assets/fonts/`에 두고 `outputFileTracingIncludes`로 함수에 포함(키는 picomatch glob이라 `[id]` 대괄호를 이스케이프하거나 `/api/statements/**` 사용). 공백 없는 긴 한글은 자동 줄바꿈되지 않으므로 `Font.registerHyphenationCallback`으로 글자 단위 분할. 내역서 문서 컴포넌트는 hook 없는 순수 함수(React 사본 2개 가능성), robots·referrer는 정적 `export const metadata` `[확인 필요: T102]`
+11. **PDF 파일명**: `지급내역서_<제목>_<처리일 YYYYMMDD>.pdf`. 제목의 `/ \ : * ? " < > |`·제어문자 제거, 공백은 `_`, 제목은 최대 50자, 빈 제목이면 `지급내역서_<처리일>.pdf`, 처리일이 비면 날짜 부분 생략(`지급내역서_<제목>.pdf`, 화면·PDF의 지급일은 `-`). 헤더는 `attachment; filename="statement-<YYYYMMDD>.pdf"; filename*=UTF-8''<퍼센트 인코딩>` (RFC 6266·5987)
 12. **스파이크 실패 시 대안 전환 기준** (하나라도 해당하면 인쇄 CSS로 전환 — `@media print` 스타일 + "PDF로 저장(인쇄)" 버튼 `window.print()`. F015 문구 변경은 사용자 확인 후 PRD 수정)
     - React 19.2.8·Next 16.5.1에서 `--force`·`--legacy-peer-deps` 없이 설치되지 않거나 `npm run build` 실패
     - 글꼴 등록 후에도 한글이 깨지거나 빈칸으로 출력
@@ -40,8 +40,8 @@
     - Vercel 배포에서 글꼴 파일 누락·함수 크기 한도 초과가 설정으로 해결되지 않음
 13. **목록 합계**: 현재 검색·필터 결과 **전체**(페이지와 무관)의 건수와 금액 합계. 금액 `null`은 0. 상태 필터가 전체면 반려·지급완료 건도 합계에 포함(필터 결과 그대로)
 14. **분류 필터**: URL 키 `category`, 값은 옵션 이름 그대로(`정산금`·`용역비`·`경비`·`기타`). 옵션 밖 분류 값은 필터 대상 아님(v1 가정 유지)
-15. **CSV**: 열 = 제목, 요청자, 수령처, 금액, 지급 예정일, 분류, 상태, 처리일, 연체 여부. 계좌·증빙·메모·반려 사유·Notion URL 제외(캐시 레코드에 없는 필드라 자연히 제외). 목록과 같은 정렬, 페이지 무시(최대 10,000행). UTF-8 BOM + CRLF + RFC 4180 따옴표. **수식 주입 방지**: 문자열 셀이 `=` `+` `-` `@` 탭·CR로 시작하면 앞에 `'`를 붙임. 숫자 셀(금액)은 숫자 그대로. 파일명 `지급요청_<YYYYMMDD KST>.csv`
-16. **마지막 갱신 시각**: 캐시 항목에 조회 시각 `fetchedAt`(ISO) 포함 → 목록·요약 응답에 `fetchedAt`. 표시는 "마지막 갱신 n초 전/n분 전", 30초마다 다시 계산, 마우스 오버 시 KST 절대 시각. 캐시 형태가 바뀌므로 캐시 키를 `payments-records-v2`로 올림
+15. **CSV**: 열 = 제목, 요청자, 수령처, 금액, 지급 예정일, 분류, 상태, 처리일, 연체 여부. 계좌·증빙·메모·반려 사유·Notion URL 제외(캐시 레코드에 없는 필드라 자연히 제외). 목록과 같은 정렬, 페이지 무시(최대 10,000행). UTF-8 BOM + CRLF + RFC 4180 따옴표. **수식 주입 방지**: 문자열 셀이 `=` `+` `-` `@` 탭·CR·LF 또는 전각 `＝` `＋` `－` `＠`로 시작하면 앞에 `'`를 붙임(OWASP, 엑셀 열람 기준·재저장 후 보장 안 함). 응답은 `ReadableStream`으로 스트리밍해 Vercel 버퍼 응답 4.5MB 상한을 피함, `Cache-Control: no-store` 직접 지정. 숫자 셀(금액)은 숫자 그대로. 파일명 `지급요청_<YYYYMMDD KST>.csv`
+16. **마지막 갱신 시각**: = 서버가 Notion에서 가져와 캐시에 저장한 시각. 캐시 항목에 `fetchedAt`(ISO) 포함(오래 미접속 후 첫 조회는 60초보다 오래된 시각이 정상 표시) → 목록·요약 응답에 `fetchedAt`. 표시는 "마지막 갱신 n초 전/n분 전", 30초마다 다시 계산, 마우스 오버 시 KST 절대 시각. 캐시 형태가 바뀌므로 캐시 키를 `payments-records-v2`로 올림
 17. **Notion에서 열기**: Notion 페이지 객체의 `url`을 `notionUrl`로 읽어 **상세 응답에만** 포함(목록·캐시·CSV·내역서 제외). `https:`가 아니면 링크 숨김. Notion 권한이 없는 사람은 열 수 없음(관리자용)
 18. **임박 판단**: 상태 요청·승인이고 `오늘 ≤ 지급 예정일 ≤ 오늘 + 6일`(오늘 포함 7일). 미리보기는 연체·임박 각각 예정일 오름차순 상위 5건 + 전체 건수, 요약 API 응답(`preview`)에 포함(같은 60초 캐시)
 19. **임박 목록 링크**: 목록에 새 조건 `upcoming=true`(툴바 "7일 내" 토글) 추가. `overdue`와 `upcoming`을 함께 켜면 결과는 빈 목록(두 조건이 겹치지 않음, PRD의 "연체만 + 지급완료" 안내와 같은 방식)
@@ -123,9 +123,9 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T108 | T107 단위 테스트 | 테스트 | F015, F018 | `src/lib/http/content-disposition.test.ts`, `src/lib/date-kst.test.ts` | T107 | S | 두 파일 `npx vitest run` 통과 |
 | T109 | Phase 7 마무리 | 마무리 | - | - | T101~T108 | S | `/check`·`code-reviewer`(`session.ts` 리팩터·`next.config.ts`) 통과, 회귀 시나리오 통과, `phase-7-done` 푸시 후 배포 주소에서 pdf-check 200 |
 
-- [ ] T101 PRD 고도화 범위 반영 — `prd-generator`로 F014~F019·공개 내역서 페이지·메뉴 구조·데이터 모델(읽기 전용 `url` 메타) 추가 → `prd-validator` 검증 → 지적 반영. 가정 4(서명 키)·5(만료 30일)·18(임박 7일)·19(`upcoming` 조건)를 사용자에게 확인 🔜 다음
+- [x] T101 PRD 고도화 범위 반영 ✅ — `prd-generator`로 F014~F019·공개 내역서 페이지·메뉴 구조·데이터 모델(읽기 전용 `url` 메타) 추가 → `prd-validator` 조건부 통과 → 지적 전부 반영. 가정 4·5·18·19 사용자 확정(2026-12-18)
   - See: `docs/tasks/T101-prd-v2-update.md`
-- [ ] T102 PDF 생성 스파이크 — 설치(React 19 호환 확인), 글꼴 서브셋·등록, `outputFileTracingIncludes`, Node 런타임, 생성 시간 측정. 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안으로 전환하고 사용자 확인 (T101과 병렬 가능)
+- [ ] T102 PDF 생성 스파이크 🔜 다음 — 설치(React 19 호환 확인), 글꼴 서브셋·등록, `outputFileTracingIncludes`, Node 런타임, 생성 시간 측정. 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안으로 전환하고 사용자 확인 (T101과 병렬 가능)
   - See: `docs/tasks/T102-pdf-spike.md`
 - [ ] T103 T102 단위 테스트 — 케이스: 결과 버퍼 `%PDF-` 시작 / 한글·빈 문자열·긴 문자열 렌더 오류 없음 / 글꼴 파일 경로 존재 / 확인 라우트 401·200 헤더 (상세: T102 파일)
 - [ ] T104 Playwright MCP 검증 — 비로그인 401, 로그인 후 응답 헤더, 사용자 PDF 육안 확인 (상세: T102 파일)
@@ -387,7 +387,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | `@react-pdf/renderer`와 React 19.2.8·Next 16.5.1 호환 `[확인 필요]` | 설치 충돌·빌드 실패 | T102 스파이크에서 Context7·설치 결과로 확인, Next 기본 `serverExternalPackages`에 포함되어 번들 제외(로컬 문서 확인). 실패 기준(가정 12) 해당 시 인쇄 CSS로 전환 | T102 |
 | 한글 글꼴 크기·Vercel 함수 포함 `[확인 필요]` | 함수 크기 증가·콜드 스타트 지연, 글꼴 파일 누락 시 런타임 오류 | 한글 음절 범위 서브셋, `outputFileTracingIncludes`로 PDF 라우트에만 포함, Phase 7 마무리에서 배포 주소 확인, T152에서 함수 크기 기록 | T102, T109, T152 |
 | 서브셋 밖 문자(한자·이모지·특수 기호) | PDF에서 해당 글자가 빈칸·두부 문자 | 서브셋 범위 문서화, T120에서 렌더 오류 없음 확인, 깨짐은 수용(README 안내) | T102, T119, T120 |
-| Vercel 함수 실행 시간·메모리 한도 `[확인 필요: Hobby 기본 최대 실행 시간]` | PDF 생성 시간 초과 | T102에서 로컬 생성 시간 측정(3초 기준), T109·T152에서 배포 주소 응답 시간 기록 | T102, T109, T152 |
+| Vercel 함수 실행 시간·메모리 한도 (Hobby 최대 300초·비압축 250MB 확인, 2026-12-18 prd-validator) | PDF 생성 시간 초과 | T102에서 로컬 생성 시간 측정(3초 기준), T109·T152에서 배포 주소 응답 시간 기록 | T102, T109, T152 |
 | 세션 서명 코드 리팩터로 로그인 회귀 | 로그인·proxy 리다이렉트 오류 | 동작 변경 없는 함수 추출, 기존 `session.test.ts` 그대로 통과, Phase 7 회귀 1~3, `code-reviewer` | T105, T106, T109 |
 | 토큰과 세션 쿠키가 같은 키로 서명됨 | 한쪽 값을 다른 쪽으로 재사용하는 공격 | 서명 대상에 용도 접두사(`statement:v1:`), 페이로드 스키마도 서로 다름, 교차 사용 테스트(T106) | T105, T106 |
 | 캐시 형태 변경(`fetchedAt`) 후 이전 배포의 캐시 항목 | 배포 직후 최대 60초 동안 이전 형태 응답 → 화면 오류 | 캐시 키를 `payments-records-v2`로 변경(v1 리스크 표의 대응 방식) | T138, T150 |
@@ -395,7 +395,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | CSV 수식 주입·엑셀 한글 깨짐 | 엑셀에서 열 때 수식 실행, 한글 깨짐 | 시작 문자 `'` 접두, UTF-8 BOM, 테스트 표 | T130, T131 |
 | `Content-Disposition` 한글 파일명 브라우저 차이 | 파일명 깨짐·다운로드 실패 | ASCII `filename` + `filename*=UTF-8''` 동시 지정, 금지 문자 제거 | T107, T108 |
 | 클립보드 API 실패(권한·비보안 컨텍스트) | 링크 복사 실패 | 실패 시 링크를 선택 가능한 입력란으로 대화상자에 표시 | T114 |
-| `next.config.ts` `headers()`가 동적 페이지 응답에 적용되는지 `[확인 필요]` | `no-store` 미적용 시 공유 캐시에 내역서 저장 | T117 착수 시 `next16-docs`로 확인, Playwright로 응답 헤더 실측. 적용 안 되면 proxy가 아닌 다른 방법(페이지가 이미 동적이라 Next 기본 헤더 확인) 기록 | T117 |
+| 공개 내역서 응답이 공유 캐시에 저장 | 토큰 있는 페이지가 CDN에 남음 | 동적 페이지 기본 헤더가 `private, no-cache, no-store`(Next 문서 `guides/cdn-caching.md`)라 `headers()` 설정 불필요. PDF·CSV Route Handler는 `no-store` 직접 지정. T117에서 Playwright로 실측만 | T117, T121, T132 |
 
 ## 📦 백로그 (MVP·v2 이후)
 
@@ -425,6 +425,8 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-18] **로컬 Next 문서 확인**: `@react-pdf/renderer`는 Next 16.5.1 기본 `serverExternalPackages` 목록에 포함(`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`), 파일 포함 설정은 `outputFileTracingIncludes`(`.../next-config-js/output.md`)
 
 - [2026-12-18] **가정 4·5·18·19 확정 (사용자, 제안대로)**: 서명 키는 `SESSION_SECRET` 재사용 + `"statement:v1:"` 용도 접두사, 링크 유효기간 발급 후 30일(연장·폐기 없음), 임박 = 오늘 포함 7일(오늘 ~ 오늘+6), 목록에 `upcoming=true`("7일 내" 토글) 추가하고 "연체만"과 함께 켜면 빈 목록
+
+- [2026-12-18] **PRD 검증 결과 반영 (prd-validator 조건부 통과, 사용자 승인)**: 마지막 갱신 시각 정의 통일, 미리보기 건 클릭은 상세·전체 보기는 목록, 휴지통 건은 없는 건 처리, 처리일 빈 건 '-'·파일명 날짜 생략, CSV 수식 주입 문자 확장·스트리밍, 카드 링크 조건 명시. 가정 7·10·11·15·16과 리스크 표에 반영
 
 ### 로드맵 개정 이력
 

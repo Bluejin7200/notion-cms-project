@@ -14,7 +14,7 @@
 - 참고: `src/lib/payments/rules.ts`(`isOverdue`), `src/lib/payments/types.ts`(`PAYMENT_STATUS_LABELS`), `src/lib/payments/views.ts`(필드 명시 선택 원칙)
 
 ## 착수 전 확인
-- [ ] OWASP CSV Injection 권고의 시작 문자 목록 확인(`=`, `+`, `-`, `@`, 탭, CR)
+- [ ] OWASP CSV Injection 권고의 시작 문자 목록 확인(`=`, `+`, `-`, `@`, 탭, CR, LF, 전각 `＝` `＋` `－` `＠` — 2026-12-18 prd-validator 확인, 가정 15). 응답은 `ReadableStream` 스트리밍(Vercel 4.5MB 상한) — T132에 반영
 
 ## 구현 단계
 - [ ] 1. `escapeCsvCell` (타입별 분기)

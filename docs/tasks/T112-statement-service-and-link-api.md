@@ -3,6 +3,7 @@
 > Phase 8 | 관련 기능: F014 | 선행 작업: T105, T110 | 크기: M | 상태: 대기
 
 ## 명세
+- (2026-12-18 prd-validator) Notion에서 휴지통·보관 처리된 페이지(`in_trash`/`is_archived` 참)도 "없는 건"과 같은 404로 처리한다. 실제 응답(200+`in_trash` 또는 404)은 T138에서 실측하고 결과에 맞춰 검사 위치를 정한다.
 - **조회 서비스** `getStatement(id, token, now)` (서버 전용): 공개 페이지(T117)·PDF(T121)가 공유.
   1. `verifyStatementToken(token, id, now)` 실패 → `{ kind: "not-found" }` (**Notion 호출 없음** — 무작위 요청이 Notion 속도 제한에 닿지 않게)
   2. `findPaymentRecord(id)` (캐시 없음, `src/lib/payments/data.ts`) → `null`이면 not-found
