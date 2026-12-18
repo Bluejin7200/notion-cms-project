@@ -46,3 +46,6 @@ next-env.d.ts
 
 # playwright MCP 스크린샷·로그 출력
 .playwright-mcp/
+
+# shrimp 작업 관리자 웹 GUI 안내 파일 (로컬 전용)
+shrimp_data/WebGUI.md
