@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 7 진행 중, T101~T108 완료, 다음 작업 T109 (Phase 7 마무리)
+- **현재 진행**: Phase 7 완료(`phase-7-done`), 다음 작업 T110
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -106,7 +106,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 
 ## 📋 Phase별 작업
 
-### Phase 7: 고도화 기반
+### Phase 7: 고도화 기반 ✅
 
 **목표**: PRD를 고도화 범위로 갱신하고, 가장 위험한 PDF 생성 방식(한글 글꼴·Vercel 함수)과 공개 링크 서명을 먼저 검증한다
 **완료 기준**: PRD에 F014~F019·공개 내역서 페이지가 있고 `prd-validator` 지적 반영 완료, 로그인 후 `GET /api/statements/pdf-check`가 로컬·배포 주소 모두 200 `application/pdf`이고 사용자가 연 PDF에서 한글이 정상 표시, `npx vitest run src/lib/statements src/lib/auth src/lib/http src/lib/date-kst.test.ts` 통과, `/check`·`code-reviewer`(세션 서명 리팩터) 통과, 회귀 시나리오 통과
@@ -135,7 +135,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [x] T107 다운로드 헤더·KST 일시 유틸 ✅ — RFC 6266·5987 `Content-Disposition`, 파일명 안전 문자 정리, `formatKstDateTime`
   - See: `docs/tasks/T107-download-header-utils.md`
 - [x] T108 T107 단위 테스트 ✅ (41개 추가) — 케이스: 한글·공백·따옴표·금지 문자·제어문자·50자 초과 / ASCII 대체 이름 / KST 자정 경계 일시 (상세: T107 파일)
-- [ ] T109 Phase 7 마무리 🔜 다음 — `/check`, `code-reviewer`(세션 서명 리팩터가 로그인·proxy에 회귀 없는지, `server-only`·`node:crypto` 경계), 회귀 시나리오, `phase-7-done` 태그·푸시 → Vercel 배포 후 배포 주소에서 로그인 → pdf-check 다운로드·한글 확인
+- [x] T109 Phase 7 마무리 ✅ — `/check` 통과(lint·`tsc --noEmit`·테스트 774개, 규칙 위반 0건). `code-reviewer` 반드시 수정 0건, 권장 2건 반영(아래 진행 메모). 회귀 1~5 통과(콘솔 오류 0건, 5번 승인 샘플 "행사 대관료"는 Notion API로 원복·재조회 일치·집계 복귀). 회귀 4의 `filename*`를 위해 pdf-check 헤더를 T107 유틸로 교체. `phase-7-done` 태그·푸시, 배포 주소 확인(회귀 6)은 진행 메모에 기록
 
 **Playwright 회귀 시나리오 (Phase 7 완료 확인)**
 
@@ -171,7 +171,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T123 | T121 화면 검증 | E2E | F014, F015 | - (Playwright MCP) | T122 | S | T121 파일 시나리오 1~6 통과 |
 | T124 | Phase 8 마무리 | 마무리 | - | - | T110~T123 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-8-done` 푸시 후 배포 주소 스모크(회귀 7~9) 통과 |
 
-- [ ] T110 내역서 도메인 타입·변환·파일명 — `PaymentStatement` 타입, `toStatement`(필드 명시 선택, 스프레드 금지), `buildStatementFileName`
+- [ ] T110 내역서 도메인 타입·변환·파일명 🔜 다음 — `PaymentStatement` 타입, `toStatement`(필드 명시 선택, 스프레드 금지), `buildStatementFileName`
   - See: `docs/tasks/T110-statement-view.md`
 - [ ] T111 T110 단위 테스트 — 케이스: 상태 5종 `it.each` / 결과 키 허용 목록 일치 / 계좌 마스킹·비마스킹·빈 값 / 금액·날짜 null / 파일명 규칙 (상세: T110 파일)
 - [ ] T112 내역서 조회 서비스 + 링크 발급 API — `getStatement(id, token, now)`가 토큰 검증 → `findPaymentRecord` → 지급완료 확인 → `toStatement`. 발급 API는 세션 401 → 재조회 404 → 지급완료 아님 422 → 200
@@ -435,6 +435,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - `outputFileTracingIncludes` 키는 picomatch 라우트 글롭 `"/api/statements/**"` → 트레이스에 글꼴 포함 확인, 다른 라우트에는 없음. Node 런타임 기본이라 `runtime` 지정 안 함
   - 생성 시간: dev 웜 5회 평균 약 16ms (기준 3초), 결과 PDF 18KB
 - [2026-12-20] **T105 서명 유틸 위치**: `src/lib/auth/signing.ts`는 `server-only` 없이 `node:crypto`로 서버 전용 유지 (Proxy가 Node 런타임 기본이고 `session.ts`를 통해 사용). 세션은 접두사 없이 기존 형식 유지, 내역서 토큰만 `statement:v1:` 접두사
+- [2026-12-20] **T109 code-reviewer 권장 반영**: ① 파일명에 짝 없는 서로게이트가 있으면 `encodeURIComponent`가 `URIError`를 던짐 → `sanitizeFileName`·`encodeRfc5987Value`에서 `toWellFormed()`로 U+FFFD 치환 ② 한글 단어 글자 분할이 `1,234,567원`처럼 붙은 숫자까지 쪼갬 → 한글은 글자 단위, 숫자·영문·기호 구간은 묶음으로 분할 (`Font.registerHyphenationCallback`은 전역 설정이라 T119 금액 칸에도 적용됨). 참고: 이후 공개 라우트에서 Notion page id 형식(UUID) 선검사 권장(T112·T117), 클라이언트에서 `session.ts` 값 import가 필요해지면 상수 분리
 
 ### 로드맵 개정 이력
 

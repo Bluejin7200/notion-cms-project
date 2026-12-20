@@ -1750,7 +1750,7 @@
       "id": "5b199691-44b1-4e5b-b431-48e4dce214a1",
       "name": "[P7] T109 Phase 7 마무리",
       "description": "/check, code-reviewer(session.ts 리팩터·next.config.ts, server-only·node:crypto 경계), 회귀 시나리오, phase-7-done 태그·푸시 후 배포 주소에서 pdf-check 다운로드·한글 확인",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "ba8c7ad7-bbb2-4156-acaf-3b387e099348"
@@ -1763,7 +1763,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:18.719Z",
-      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T13:16:03.000Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -1773,7 +1773,9 @@
       ],
       "implementationGuide": "ROADMAP Phase 7 회귀 시나리오 수행",
       "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 주소 pdf-check 200",
-      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md.",
+      "completedAt": "2026-12-20T13:16:03.000Z",
+      "summary": "/check 통과(테스트 774개), code-reviewer 반드시 수정 0건·권장 2건 반영(toWellFormed, 한글만 글자 분할), 회귀 1~5 통과(샘플 승인 Notion API 원복), pdf-check 헤더 T107 유틸 적용, phase-7-done 태그·푸시"
     },
     {
       "id": "598b4ee2-bf6a-4ef5-a07c-491afbea121c",

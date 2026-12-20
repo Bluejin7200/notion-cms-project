@@ -50,6 +50,13 @@ describe("sanitizeFileName", () => {
     expect(result).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/)
   })
 
+  it("짝 없는 서로게이트는 U+FFFD로 바꿔 인코딩 오류가 나지 않게 한다", () => {
+    const result = sanitizeFileName("가\uD800나")
+
+    expect(result).toBe("가\uFFFD나")
+    expect(() => encodeURIComponent(result)).not.toThrow()
+  })
+
   it("자른 끝에 남은 _는 제거한다", () => {
     expect(sanitizeFileName("가나 다라", 3)).toBe("가나")
   })
@@ -65,6 +72,10 @@ describe("encodeRfc5987Value", () => {
     ["%", "%25"],
   ])("%s → %s", (char, encoded) => {
     expect(encodeRfc5987Value(char)).toBe(encoded)
+  })
+
+  it("짝 없는 서로게이트가 있어도 예외 없이 U+FFFD로 인코딩", () => {
+    expect(encodeRfc5987Value("가\uDC00")).toBe("%EA%B0%80%EF%BF%BD")
   })
 
   it("한글은 UTF-8 퍼센트 인코딩", () => {
@@ -91,6 +102,10 @@ describe("buildAttachmentDisposition", () => {
 
     expect(value).toContain('filename="abcd.csv"')
     expect(value).not.toMatch(/[\r\n]/)
+  })
+
+  it("파일명에 짝 없는 서로게이트가 있어도 예외 없이 헤더를 만든다", () => {
+    expect(() => buildAttachmentDisposition("지급\uD83D.pdf", "statement.pdf")).not.toThrow()
   })
 
   it("결과는 Headers에 넣어도 오류가 나지 않는다", () => {

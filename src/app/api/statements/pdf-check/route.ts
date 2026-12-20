@@ -1,5 +1,6 @@
 import { apiError } from "@/lib/api/response"
 import { getSession } from "@/lib/auth/get-session"
+import { buildAttachmentDisposition } from "@/lib/http/content-disposition"
 import { renderSamplePdf } from "@/lib/statements/pdf/render"
 
 // PDF 생성 확인용 임시 라우트: GET /api/statements/pdf-check (T102 스파이크, T121에서 삭제)
@@ -14,7 +15,8 @@ export async function GET() {
     return new Response(new Uint8Array(buffer), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="pdf-check.pdf"',
+        // 한글 파일명 헤더(T107)도 함께 확인: 브라우저는 filename*의 한글 이름으로 저장
+        "Content-Disposition": buildAttachmentDisposition("PDF확인용_샘플.pdf", "pdf-check.pdf"),
         "Cache-Control": "private, no-store",
       },
     })

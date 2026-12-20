@@ -36,7 +36,9 @@ describe("GET /api/statements/pdf-check", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-type")).toBe("application/pdf")
-    expect(response.headers.get("content-disposition")).toBe('attachment; filename="pdf-check.pdf"')
+    expect(response.headers.get("content-disposition")).toBe(
+      "attachment; filename=\"pdf-check.pdf\"; filename*=UTF-8''PDF%ED%99%95%EC%9D%B8%EC%9A%A9_%EC%83%98%ED%94%8C.pdf",
+    )
     expect(response.headers.get("cache-control")).toBe("private, no-store")
     expect(Buffer.from(await response.arrayBuffer())).toEqual(FAKE_PDF)
     expect(renderMock).toHaveBeenCalledTimes(1)

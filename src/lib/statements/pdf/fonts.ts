@@ -19,6 +19,8 @@ export const PDF_FONT_FILES = {
 } as const
 
 const HANGUL_PATTERN = /[\u3130-\u318F\uAC00-\uD7A3]/
+// 한글 한 글자 또는 연속된 비한글 구간 (숫자·영문·기호 묶음은 쪼개지 않음)
+const LINE_BREAK_UNIT = /[\u3130-\u318F\uAC00-\uD7A3]|[^\u3130-\u318F\uAC00-\uD7A3]+/g
 
 // react-pdf 분할 결과 한 조각 (@react-pdf/font의 HyphenatedPart와 같은 형태)
 // - 문자열만 돌려주면 끊긴 자리에 하이픈 '-'이 붙으므로, 한글 조각은 hyphen: null로 하이픈을 끈다
@@ -27,12 +29,14 @@ export type LineBreakPart = string | { string: string; hyphen: null }
 /**
  * 줄바꿈 단위 분할 콜백
  * - 기본 콜백은 영어 하이픈 규칙을 써서 공백 없는 긴 한글이 줄을 넘어간다
- * - 한글이 들어 있는 단어는 글자 단위로 나눠 어디서든 하이픈 없이 줄바꿈되게 하고
- * - 그 외 단어는 나누지 않는다 (영문·숫자·금액이 중간에서 끊기지 않게)
+ * - 한글이 들어 있는 단어는 한글을 글자 단위로 나눠 하이픈 없이 줄바꿈되게 하되,
+ *   단어 안의 숫자·영문·기호 구간은 한 덩어리로 둔다 (예: "1,234,567원" → "1,234,567" + "원")
+ * - 한글이 없는 단어는 나누지 않는다 (영문·숫자·금액이 중간에서 끊기지 않게)
+ * - Font.registerHyphenationCallback은 전역 설정이라 모든 PDF 문서에 적용된다
  */
 export function splitWordForLineBreak(word: string): LineBreakPart[] {
   if (!HANGUL_PATTERN.test(word)) return [word]
-  return Array.from(word, (char) => ({ string: char, hyphen: null }))
+  return (word.match(LINE_BREAK_UNIT) ?? [word]).map((part) => ({ string: part, hyphen: null }))
 }
 
 let registered = false

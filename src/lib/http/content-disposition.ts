@@ -14,7 +14,10 @@ const EDGE_TRIM = /^[_.]+|[_.]+$/g
  * - 결과가 비면 빈 문자열 → 호출자가 대체 이름을 쓴다
  */
 export function sanitizeFileName(name: string, maxLength = Number.POSITIVE_INFINITY): string {
-  const cleaned = name.replace(FORBIDDEN_CHARS, "").replace(WHITESPACE_RUN, "_").replace(EDGE_TRIM, "")
+  // 짝 없는 서로게이트는 U+FFFD로 바꿔 둔다 (encodeURIComponent의 URIError 방지)
+  const cleaned = name
+    .toWellFormed()
+    .replace(FORBIDDEN_CHARS, "").replace(WHITESPACE_RUN, "_").replace(EDGE_TRIM, "")
   const truncated = Array.from(cleaned).slice(0, Math.max(0, maxLength)).join("")
   // 잘린 끝에 "_"·"."가 남을 수 있어 한 번 더 정리
   return truncated.replace(EDGE_TRIM, "")
@@ -23,9 +26,11 @@ export function sanitizeFileName(name: string, maxLength = Number.POSITIVE_INFIN
 /**
  * RFC 5987 ext-value 인코딩
  * - encodeURIComponent가 남기는 ' ( ) * 도 attr-char가 아니므로 퍼센트 인코딩
+ * - 짝 없는 서로게이트는 U+FFFD로 바꿔 예외 없이 인코딩
  */
 export function encodeRfc5987Value(value: string): string {
-  return encodeURIComponent(value).replace(
+  // 짝 없는 서로게이트가 있으면 encodeURIComponent가 URIError를 던지므로 U+FFFD로 바꾼 뒤 인코딩
+  return encodeURIComponent(value.toWellFormed()).replace(
     /['()*]/g,
     (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
   )

@@ -24,8 +24,13 @@ describe("splitWordForLineBreak", () => {
     ])
   })
 
-  it("한글·숫자가 섞인 단어도 글자 단위로 나눈다", () => {
-    expect(splitWordForLineBreak("12월")).toHaveLength(3)
+  it.each([
+    ["1,234,567원", ["1,234,567", "원"]],
+    ["2026-12-24일", ["2026-12-24", "일"]],
+    ["프로젝트A2팀", ["프", "로", "젝", "트", "A2", "팀"]],
+    ["(주)한빛", ["(", "주", ")", "한", "빛"]],
+  ])("한글이 든 단어 %s는 한글만 글자 단위로, 숫자·영문·기호 구간은 묶어서 나눈다", (word, expected) => {
+    expect(splitWordForLineBreak(word)).toEqual(expected.map((part) => ({ string: part, hyphen: null })))
   })
 
   it.each(["Hanbit", "₩1,234,567", "2026-12-24", "***-1234"])(
