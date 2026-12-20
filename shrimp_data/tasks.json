@@ -2255,14 +2255,14 @@
       "id": "298ffdad-2ec2-4737-adee-3d01a16fe198",
       "name": "[P10] T150 Phase 10 마무리",
       "description": "/check, code-reviewer(캐시 형태·키 변경, notionUrl 누출 경로), 회귀, phase-10-done 태그·푸시, 배포 직후 새로고침 버튼으로 캐시 만료 확인",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "fd8d85c8-4998-4ab1-8d95-bc3bf2784078"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T17:12:40.252Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -2271,7 +2271,9 @@
         }
       ],
       "implementationGuide": "ROADMAP Phase 10 회귀 시나리오 1~7",
-      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인"
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인",
+      "summary": "/check 통과(lint·tsc·1059개, 규칙 위반 0), code-reviewer 반드시 수정 0건·권장 3건 반영, 회귀 1~7 통과(콘솔 0건), phase-10-done 태그·푸시(65aff33), 배포 주소에서 미리보기·새로고침 캐시 만료·Notion 링크 확인",
+      "completedAt": "2026-12-20T17:12:40.252Z"
     },
     {
       "id": "c5a0fde2-b78a-466e-bf5f-ef5126c9601d",

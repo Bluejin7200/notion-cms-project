@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 10 진행 중, T138~T149 완료, 다음 작업 T150
+- **현재 진행**: Phase 10 완료(`phase-10-done`), 다음 작업 T151 (Phase 11)
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -297,7 +297,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - See: `docs/tasks/T147-dashboard-preview-and-upcoming-toggle.md`
 - [x] T148 T147 단위 테스트 ✅ (신규 4개) — 케이스: `toPaymentsSearchParams` `upcoming` 포함·생략, `normalizePaymentsParams` 영향 없음 (상세: T147 파일)
 - [x] T149 Playwright MCP 검증 ✅ — 미리보기 행 → 상세, "전체 보기" → 목록 total 일치, 토글 URL, 빈 상태, 375·1280px (상세: T147 파일)
-- [ ] T150 Phase 10 마무리 🔜 다음 — `/check`, `code-reviewer`(캐시 형태·키 변경, `notionUrl` 누출 경로), 회귀, `phase-10-done` 태그·푸시, 배포 직후 새로고침 버튼으로 캐시 만료 확인
+- [x] T150 Phase 10 마무리 ✅ — `/check` 통과(lint·`tsc --noEmit`·테스트 1059개, 대상 45개 파일 규칙 위반 0건). `code-reviewer` 반드시 수정 0건, 권장 3건 모두 반영(아래 진행 메모). 회귀 1~7 통과(콘솔 오류·경고 0건, Notion 쓰기 없음). `phase-10-done` 태그·푸시, 배포 확인은 진행 메모에 기록 — `/check`, `code-reviewer`(캐시 형태·키 변경, `notionUrl` 누출 경로), 회귀, `phase-10-done` 태그·푸시, 배포 직후 새로고침 버튼으로 캐시 만료 확인
 
 **Playwright 회귀 시나리오 (Phase 10 완료 확인)**
 
@@ -323,7 +323,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T153 | 배포 환경 스모크 | E2E | F014~F019 | - (Playwright MCP) | T152 | S | 배포 주소에서 T152 파일 시나리오 1~8 통과 |
 | T154 | 최종 마무리 | 마무리 | - | - | T151~T153 | S | `/check`·`code-reviewer`(phase-6-done..HEAD) 반드시 수정 0건, 최종 회귀 통과, `phase-11-done` |
 
-- [ ] T151 README·CLAUDE.md 고도화 반영 — 라우트·API 표, 공개 내역서 흐름·위험(링크 전달 시 30일간 누구나 열람), 글꼴(OFL) 출처, CLAUDE.md 아키텍처 절에 `statements` 공개 라우트·`src/lib/statements/`
+- [ ] T151 README·CLAUDE.md 고도화 반영 🔜 다음 — 라우트·API 표, 공개 내역서 흐름·위험(링크 전달 시 30일간 누구나 열람), 글꼴(OFL) 출처, CLAUDE.md 아키텍처 절에 `statements` 공개 라우트·`src/lib/statements/`
   - See: `docs/tasks/T151-docs-v2.md`
 - [ ] T152 최종 배포 점검 — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
   - See: `docs/tasks/T152-final-deploy-check.md`
@@ -450,6 +450,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-21] **T138 결정**: 응답 타입은 `PaymentsResponse`·`PaymentsSummary`(순수 계산 결과)를 그대로 두고 `WithFetchedAt<T>`로 `fetchedAt`을 붙임 (`queryPayments`·`summarizePayments`는 캐시 시각을 모름). CSV 내보내기는 `listPaymentRecords()`(스냅샷의 records)를 그대로 사용
 - [2026-12-21] **T150 리뷰 반영**: `code-reviewer`(phase-9-done..HEAD, src 45개) 반드시 수정 0건. 권장 3건 모두 반영 — 미리보기 "전체 보기" 링크의 `aria-label`을 없애고 보이는 글자로 시작하는 이름 + 숨김 글자 " - 연체/7일 내 지급 예정"(WCAG 2.5.3), 미리보기 스켈레톤에 `role="status"` + 숨김 안내, `PAYMENTS_PREVIEW_LIMIT`을 `types.ts`로 옮겨 클라이언트가 `preview.ts → query.ts`를 끌어오지 않게 함(`preview.ts`는 re-export). 참고 중 주석 위치 2건(`toStatusCode`, `PaymentsSummary`)·CSV 라우트 주석의 `upcoming` 예시 반영. 확인만: 캐시 키 v2로 옛 형태 항목을 읽지 않음, 같은 태그라 만료 경로 유지, `notionUrl`은 상세에만, `LastUpdated` 하이드레이션 안전
 - [2026-12-21] **T150 회귀 방법**: Playwright MCP 브라우저 프로필이 이전 MCP 인스턴스의 Chrome에 잠겨 있어(종료하지 않음) T149·T150 화면 확인은 같은 Playwright 라이브러리(npx 캐시)로 임시 헤드리스 Chrome을 띄워 실행. 회귀 1~7 통과: 대시보드 카드 9장(요약 7 + 미리보기 2)·"마지막 갱신", 새로고침 후 `datetime` 갱신·"방금 전", 임박 전체 보기 1건 = 목록 1건, 상세 Notion 링크 `_blank`·`noopener noreferrer`·https, 분류+7일 내 CSV 요청 `category=용역비&upcoming=true`·BOM·머리글+1행, 지급완료 내역서 링크를 쿠키 없는 컨텍스트에서 열어 Notion 문구·주소 없음, 375·1280px 대시보드·목록·상세 넘침 없음, 콘솔 오류·경고 0건
+- [2026-12-21] **T150 배포 확인**: `phase-10-done`(65aff33) 푸시 후 40초 안에 배포 반영. 배포 주소에서 요약 API에 `preview`(연체 8 = `overdue.count` 8, 임박 1), 대시보드 "마지막 갱신 12초 전" → 새로고침 후 `datetime` 갱신·"방금 전"(캐시 키 v2 반영·태그 만료 정상), "전체 보기 (8건) - 연체"·"(1건) - 7일 내 지급 예정", 임박 전체 보기 → 목록 1건, 상세 "Notion에서 열기" `_blank`·`noopener noreferrer`·https, 콘솔 오류·경고 0건
 
 ### 로드맵 개정 이력
 
