@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 7 대기, 다음 작업 T101
+- **현재 진행**: Phase 7 진행 중, T101~T104 완료, 다음 작업 T105
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -125,11 +125,11 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 
 - [x] T101 PRD 고도화 범위 반영 ✅ — `prd-generator`로 F014~F019·공개 내역서 페이지·메뉴 구조·데이터 모델(읽기 전용 `url` 메타) 추가 → `prd-validator` 조건부 통과 → 지적 전부 반영. 가정 4·5·18·19 사용자 확정(2026-12-18)
   - See: `docs/tasks/T101-prd-v2-update.md`
-- [ ] T102 PDF 생성 스파이크 🔜 다음 — 설치(React 19 호환 확인), 글꼴 서브셋·등록, `outputFileTracingIncludes`, Node 런타임, 생성 시간 측정. 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안으로 전환하고 사용자 확인 (T101과 병렬 가능)
+- [x] T102 PDF 생성 스파이크 ✅ — 결론 **진행**(4.9.2, 글꼴 각 2.4MB, 웜 평균 약 16ms). 설치(React 19 호환 확인), 글꼴 서브셋·등록, `outputFileTracingIncludes`, Node 런타임, 생성 시간 측정. 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안으로 전환하고 사용자 확인 (T101과 병렬 가능)
   - See: `docs/tasks/T102-pdf-spike.md`
-- [ ] T103 T102 단위 테스트 — 케이스: 결과 버퍼 `%PDF-` 시작 / 한글·빈 문자열·긴 문자열 렌더 오류 없음 / 글꼴 파일 경로 존재 / 확인 라우트 401·200 헤더 (상세: T102 파일)
-- [ ] T104 Playwright MCP 검증 — 비로그인 401, 로그인 후 응답 헤더, 사용자 PDF 육안 확인 (상세: T102 파일)
-- [ ] T105 서명 유틸 추출 + 내역서 토큰 — `session.ts`의 `getSecret`·`sign`·상수 시간 비교를 `signing.ts`로 옮기고 세션·내역서가 공용. 내역서는 용도 접두사 `statement:v1:`
+- [x] T103 T102 단위 테스트 ✅ (13개 통과) — 케이스: 결과 버퍼 `%PDF-` 시작 / 한글·빈 문자열·긴 문자열 렌더 오류 없음 / 글꼴 파일 경로 존재 / 확인 라우트 401·200 헤더 (상세: T102 파일)
+- [x] T104 Playwright MCP 검증 ✅ (시나리오 1~4 통과, 2026-12-20 사용자 PDF 육안 확인) — 비로그인 401, 로그인 후 응답 헤더, 사용자 PDF 육안 확인 (상세: T102 파일)
+- [ ] T105 서명 유틸 추출 + 내역서 토큰 🔜 다음 — `session.ts`의 `getSecret`·`sign`·상수 시간 비교를 `signing.ts`로 옮기고 세션·내역서가 공용. 내역서는 용도 접두사 `statement:v1:`
   - See: `docs/tasks/T105-statement-token.md`
 - [ ] T106 T105 단위 테스트 — 케이스: 정상 / 만료 경계(`exp == now`) / 서명·페이로드 변조 / 다른 id / 형식 오류(`it.each`) / 세션 쿠키 값을 토큰으로 사용 / 키 변경 (상세: T105 파일)
 - [ ] T107 다운로드 헤더·KST 일시 유틸 — RFC 6266·5987 `Content-Disposition`, 파일명 안전 문자 정리, `formatKstDateTime`
@@ -415,7 +415,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 ### 미확인·미확정 (착수 시 기록)
 
 - ~~**T101**: 서명 키(가정 4), 만료 30일(가정 5), 임박 7일 범위(가정 18), `upcoming` 목록 조건(가정 19) 사용자 확정~~ → 2026-12-18 확정 (결정 사항 참고). T101에서는 PRD 반영만 진행
-- **T102**: `@react-pdf/renderer` 버전·React 19 호환, 글꼴 서브셋 크기, `outputFileTracingIncludes` 경로 키, 생성 시간, 진행/대안 전환 결론
+- ~~**T102**: `@react-pdf/renderer` 버전·React 19 호환, 글꼴 서브셋 크기, `outputFileTracingIncludes` 경로 키, 생성 시간, 진행/대안 전환 결론~~ → 2026-12-20 확인 (결정 사항 참고). Vercel 함수 크기·글꼴 포함은 T109에서 확인
 - **T117**: `next.config.ts` `headers()`의 동적 페이지 적용 여부, `metadata.referrer` 지원 여부
 
 ### 결정 사항
@@ -427,6 +427,13 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-18] **가정 4·5·18·19 확정 (사용자, 제안대로)**: 서명 키는 `SESSION_SECRET` 재사용 + `"statement:v1:"` 용도 접두사, 링크 유효기간 발급 후 30일(연장·폐기 없음), 임박 = 오늘 포함 7일(오늘 ~ 오늘+6), 목록에 `upcoming=true`("7일 내" 토글) 추가하고 "연체만"과 함께 켜면 빈 목록
 
 - [2026-12-18] **PRD 검증 결과 반영 (prd-validator 조건부 통과, 사용자 승인)**: 마지막 갱신 시각 정의 통일, 미리보기 건 클릭은 상세·전체 보기는 목록, 휴지통 건은 없는 건 처리, 처리일 빈 건 '-'·파일명 날짜 생략, CSV 수식 주입 문자 확장·스트리밍, 카드 링크 조건 명시. 가정 7·10·11·15·16과 리스크 표에 반영
+
+- [2026-12-20] **T102 PDF 스파이크 결론: 진행 (대안 전환 안 함)**
+  - `@react-pdf/renderer` 4.9.2: peer `react ^19.0.0`, peer 경고·`--force` 없이 설치, `npm audit --omit=dev` 0건, `npm run build` 통과
+  - 글꼴: Noto Sans KR 가변 TTF(Google Fonts 저장소, OFL 1.1) → 400·700 정적 인스턴스 → 명세 범위 서브셋, 각 2.4MB(`assets/fonts/`, `OFL.txt` 포함). `Font.register`는 로컬 절대 경로 TTF를 받음
+  - 한글 줄바꿈: 하이픈 콜백이 문자열 조각을 돌려주면 끊긴 자리에 `-`가 붙는다. 한글이 든 단어만 `{ string, hyphen: null }` 글자 조각으로 분할 (`splitWordForLineBreak`)
+  - `outputFileTracingIncludes` 키는 picomatch 라우트 글롭 `"/api/statements/**"` → 트레이스에 글꼴 포함 확인, 다른 라우트에는 없음. Node 런타임 기본이라 `runtime` 지정 안 함
+  - 생성 시간: dev 웜 5회 평균 약 16ms (기준 3초), 결과 PDF 18KB
 
 ### 로드맵 개정 이력
 

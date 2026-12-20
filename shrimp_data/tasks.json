@@ -1645,14 +1645,14 @@
       "id": "ba8c7ad7-bbb2-4156-acaf-3b387e099348",
       "name": "[P7] T102+T103+T104 PDF 생성 스파이크",
       "description": "@react-pdf/renderer 설치(React 19 호환), Noto Sans KR 서브셋 TTF(assets/fonts), outputFileTracingIncludes, Node 런타임 확인용 GET /api/statements/pdf-check(로그인 필요, T121에서 삭제). 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안 전환 후 사용자 확인. T103 단위 테스트, T104 Playwright 검증. F015. 상세: docs/tasks/T102-pdf-spike.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
         }
       ],
       "createdAt": "2026-12-20T12:25:18.719Z",
-      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:56:13.000Z",
       "relatedFiles": [
         {
           "path": "next.config.ts",
@@ -1677,7 +1677,9 @@
       ],
       "implementationGuide": "T102 파일 구현 단계 순서대로. 글꼴 등록 fonts.ts, 렌더 render.tsx, 한글 긴 줄은 registerHyphenationCallback 글자 단위 분할. 생성 시간 측정 후 결론을 ROADMAP 진행 메모에 기록",
       "verificationCriteria": "로그인 후 pdf-check 200 application/pdf, 본문 %PDF- 시작, 사용자 육안 한글 정상, npm run build 통과, render.test.ts·route.test.ts 통과, T102 시나리오 1~4 통과",
-      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md.",
+      "completedAt": "2026-12-20T12:56:13.000Z",
+      "summary": "결론 진행. @react-pdf/renderer 4.9.2(peer react ^19, --force 불필요, prod audit 0), Noto Sans KR 서브셋 Regular·Bold 각 2.4MB(assets/fonts, OFL.txt), 한글 단어만 hyphen:null 글자 분할, outputFileTracingIncludes /api/statements/** 트레이스 확인, dev 웜 평균 약 16ms. Vitest 13개, Playwright 1~4 통과(사용자 육안 확인). Vercel 함수 크기는 T109"
     },
     {
       "id": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6",
