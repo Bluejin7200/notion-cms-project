@@ -1,6 +1,6 @@
-import { createHmac, timingSafeEqual } from "node:crypto"
-
 import { z } from "zod"
+
+import { signValue, verifySignature } from "@/lib/auth/signing"
 
 // 세션 쿠키: base64url(JSON) + "." + HMAC-SHA256 서명
 // 서명이 맞지 않거나 만료(exp)된 쿠키는 거부하므로 사용자가 값을 위조·연장할 수 없음
@@ -31,28 +31,15 @@ const payloadSchema = z.object({
   exp: z.number(),
 })
 
-// 개발·테스트 환경에서만 쓰는 기본 키 (운영에서는 SESSION_SECRET 필수)
-const DEV_SECRET = "dev-only-insecure-session-secret-change-me"
-
-function getSecret() {
-  const secret = process.env.SESSION_SECRET
-  if (secret && secret.length >= 32) return secret
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET 환경변수(32자 이상)를 설정해주세요. 예: openssl rand -base64 32")
-  }
-  return DEV_SECRET
-}
-
-function sign(value: string) {
-  return createHmac("sha256", getSecret()).update(value).digest("base64url")
-}
+// 서명 키·HMAC·상수 시간 비교는 signing.ts 공용 유틸 사용 (내역서 링크 토큰과 같은 키)
+// 세션은 용도 접두사 없이 서명한다 (기존 쿠키 형식 유지)
 
 /** 세션을 서명된 쿠키 값으로 변환 */
 export function encodeSession(session: Session, maxAge = SESSION_MAX_AGE.default, now = Date.now()) {
   const payload = Buffer.from(
     JSON.stringify({ user: session, exp: Math.floor(now / 1000) + maxAge })
   ).toString("base64url")
-  return `${payload}.${sign(payload)}`
+  return `${payload}.${signValue(payload)}`
 }
 
 /** 쿠키 값을 검증해 세션으로 복원 (서명 불일치·만료·형식 오류면 null) */
@@ -61,10 +48,7 @@ export function decodeSession(value: string | undefined, now = Date.now()): Sess
   const [payload, signature, ...rest] = value.split(".")
   if (!payload || !signature || rest.length > 0) return null
 
-  // 길이가 다르면 timingSafeEqual이 예외를 던지므로 먼저 비교 (타이밍 공격 방지용 상수 시간 비교)
-  const expected = Buffer.from(sign(payload))
-  const actual = Buffer.from(signature)
-  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null
+  if (!verifySignature(payload, signature)) return null
 
   try {
     const json: unknown = JSON.parse(Buffer.from(payload, "base64url").toString())

@@ -1685,14 +1685,14 @@
       "id": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6",
       "name": "[P7] T105+T106 서명 유틸 추출·내역서 토큰",
       "description": "session.ts의 getSecret·sign·상수 시간 비교를 src/lib/auth/signing.ts로 추출해 세션·내역서 공용, 내역서 토큰은 용도 접두사 statement:v1:, 30일 만료. T106 단위 테스트. F014·F015. 상세: docs/tasks/T105-statement-token.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
         }
       ],
       "createdAt": "2026-12-20T12:25:18.719Z",
-      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:58:23.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/auth/signing.ts",
@@ -1712,7 +1712,9 @@
       ],
       "implementationGuide": "createStatementToken(id, now) / verifyStatementToken(token, id, now) → { id, exp } | null",
       "verificationCriteria": "정상 토큰 검증 성공, 위조·만료(exp==now)·다른 id null, signing.test.ts·token.test.ts·기존 session.test.ts 통과",
-      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md.",
+      "completedAt": "2026-12-20T12:58:23.000Z",
+      "summary": "signing.ts(getSigningSecret·signValue·verifySignature) 추출, session.ts 동작·형식 변화 없음(기존 테스트 24개 무수정 통과, 기존 쿠키 유효). token.ts(server-only): statement:v1: 접두사, 30일, 검증 실패는 null 하나. signing 11·token 31개, 전체 727개 통과, proxy 회귀 확인"
     },
     {
       "id": "c6e72fce-6986-47bd-96cd-f34a2a17318a",
