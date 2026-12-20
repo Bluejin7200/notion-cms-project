@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-지급 요청·승인 트래커: Next.js 16 (App Router) + React 19 스타터킷 위에서 Notion 데이터베이스를 CMS로 쓰는 웹앱. Route Handler가 서버에서 Notion API를 호출하며(토큰 서버 전용), 서비스 소개 홈·데모 인증·대시보드·지급 요청 목록/상세를 포함한다 (스타터킷 예제 페이지는 T093에서 삭제). 상세 설명은 `README.md` 참고.
+지급 요청·승인 트래커: Next.js 16 (App Router) + React 19 스타터킷 위에서 Notion 데이터베이스를 CMS로 쓰는 웹앱. Route Handler가 서버에서 Notion API를 호출하며(토큰 서버 전용), 서비스 소개 홈·데모 인증·대시보드·지급 요청 목록/상세, (v2) 공개 지급 내역서·PDF·CSV 내보내기를 포함한다 (스타터킷 예제 페이지는 T093에서 삭제). 상세 설명은 `README.md` 참고.
 
 - Next.js 16은 학습 데이터와 API가 다르다. 코드 작성 전 `node_modules/next/dist/docs/`의 해당 가이드를 확인할 것 (AGENTS.md)
 - 전역 CLAUDE.md에는 Next.js 15로 되어 있으나 이 프로젝트는 **Next.js 16.5.1** (2026-12-12 보안 업데이트로 16.3.8에서 올림)
@@ -39,11 +39,13 @@ npx shadcn@latest add <이름>             # shadcn 컴포넌트 추가
 - `src/app/(marketing)/` — 헤더·푸터 레이아웃, 서비스 소개 홈 (정적 생성)
 - `src/app/(auth)/` — 중앙 카드 레이아웃 (`/login`, `/signup`)
 - `src/app/dashboard/` — 사이드바 레이아웃, 로그인 필요
-- `src/app/api/` — `auth/{login,signup,logout}`, `payments`(목록·`[id]` 상세·`[id]/status` 상태 변경·`summary` 집계·`refresh` 캐시 만료) Route Handler. `/api`는 proxy 대상이 아니므로 각 핸들러가 `getSession()`으로 401 처리
+- `src/app/statements/` — 공개 지급 내역서 `/statements/[id]?t=<토큰>` (v2). 별도 레이아웃(로그인·메뉴 없음), proxy 대상 아님. 저장·색인·Referer 금지는 `next.config.ts` headers + 페이지 정적 metadata
+- `src/app/api/` — `auth/{login,signup,logout}`, `payments`(목록·`export` CSV·`[id]` 상세·`[id]/status` 상태 변경·`[id]/statement-link` 내역서 링크 발급·`summary` 집계+미리보기·`refresh` 캐시 만료), `statements/[id]/pdf`(공개 PDF) Route Handler. `/api`는 proxy 대상이 아니므로 각 핸들러가 `getSession()`으로 401 처리 (내역서 PDF만 세션 대신 링크 토큰 검증)
 
 ### 인증 (서명 세션 쿠키)
 - `src/proxy.ts`: Next 16에서 middleware를 대체. `/dashboard/*` 미인증 시 `/login?next=...`로, 로그인 상태로 `/login`·`/signup` 접근 시 `/dashboard`로 리다이렉트. 만료·위조 쿠키는 삭제
 - `src/lib/auth/session.ts`(서버 전용, `node:crypto`): `session` 쿠키 = base64url(JSON) + HMAC-SHA256 서명 + `exp`. `SESSION_SECRET`(32자 이상) 없으면 개발 환경에서만 기본 키 사용, 운영에서는 오류
+- `src/lib/auth/signing.ts`: 세션·내역서 토큰 공용 HMAC 서명(`signValue`·`verifySignature`). 세션 외 용도는 서명 대상에 용도 접두사(예: `statement:v1:`)를 붙임. `SESSION_SECRET`을 바꾸면 세션과 내역서 링크가 함께 무효
 - 로그인·회원가입 Route Handler 모두 `setSessionCookies()`(`src/lib/auth/session-response.ts`)로 쿠키 발급 (가입 즉시 로그인)
 - `logged_in` 힌트 쿠키(httpOnly 아님)는 정적 헤더 표시 전용(`src/hooks/use-logged-in.ts`), 권한 확인에 쓰지 않음. 로그인/로그아웃 후 `notifySessionChange()` 호출로 헤더 갱신
 - 서버 컴포넌트·Route Handler에서는 `getSession()`(`src/lib/auth/get-session.ts`) 사용
@@ -52,9 +54,13 @@ npx shadcn@latest add <이름>             # shadcn 컴포넌트 추가
 ### 데이터 흐름 (API ↔ 클라이언트)
 - 서버: Route Handler에서 `parseBody(request, schema)` / `apiError(message, status)` 사용 (`src/lib/api/response.ts`)
 - 클라이언트: `apiFetch` / `apiPost`(`src/lib/api/client.ts`)로 호출 함수를 `src/lib/api/<이름>.ts`에 작성하고 조회는 `queryOptions`로 묶음 (예: `src/lib/api/payments.ts`, 쿼리 키는 `"payments"` 접두사)
-- 지급 요청 목록 조회 조건(q·status·overdue·page)은 nuqs로 URL과 동기화 (`src/hooks/use-payments-params.ts`), 대시보드 카드 링크는 `src/lib/payments/links.ts`
+- 지급 요청 목록 조회 조건(q·status·category·overdue·upcoming·page)은 nuqs로 URL과 동기화 (`src/hooks/use-payments-params.ts`), 대시보드 카드 링크는 `src/lib/payments/links.ts`
 - Notion 데이터: `src/lib/notion/`(클라이언트·변환·저장소, 서버 전용) → `src/lib/payments/data.ts`(60초 `payments` 태그 캐시). Route Handler는 `data.ts`만 사용하고 저장소를 직접 부르지 않음. 상태 변경 성공 시 `expirePaymentsCache()`로 태그 즉시 만료
-- 날짜 판단(오늘·주·월·연체)은 서버에서 KST `YYYY-MM-DD`로 (`src/lib/date-kst.ts`), 테스트는 `now` 주입
+- 캐시 항목은 `{ records, fetchedAt }` 스냅샷(키 `payments-records-v2`, `src/lib/payments/cache.ts`). `fetchedAt`(Notion에서 가져온 시각)을 목록·요약 응답에 붙여 "마지막 갱신" 표시. 캐시 항목 형태를 바꾸면 키 버전을 올릴 것
+- 민감 필드: 목록·CSV·미리보기·내역서에는 계좌·증빙·메모·반려 사유·`notionUrl`을 넣지 않음 (`notionUrl`은 상세 응답에만). 공개 내역서 변환은 스프레드 없이 필드를 골라 담음
+- 지급 내역서 (v2): `src/lib/statements/` — `token.ts`(링크 토큰, 30일)·`data.ts`(`getStatement`, 서버 전용: 검증 실패 시 Notion 미호출, 실패 사유는 not-found 하나)·`view.ts`(변환·파일명, 공용 순수 함수)·`pdf/`(`@react-pdf/renderer` 문서·글꼴 등록, 서버 전용). 한글 글꼴 `assets/fonts/`는 `outputFileTracingIncludes`로 `/api/statements/**`에만 포함
+- 다운로드 헤더: `src/lib/http/content-disposition.ts`(`sanitizeFileName`·`buildAttachmentDisposition`, PDF·CSV 공용)
+- 날짜 판단(오늘·주·월·연체·임박)은 서버에서 KST `YYYY-MM-DD`로 (`src/lib/date-kst.ts`), 테스트는 `now` 주입
 - 목업 데이터 없음 (T076에서 제거). 교체 지점은 README "실제 백엔드로 교체하기" 표 참고
 
 ### 상태 관리

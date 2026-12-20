@@ -2279,7 +2279,7 @@
       "id": "c5a0fde2-b78a-466e-bf5f-ef5126c9601d",
       "name": "[P11] T151 README·CLAUDE.md 고도화 반영",
       "description": "README 라우트·API 표(신규 4개), 공개 내역서 흐름·링크 위험(30일), 글꼴 OFL 출처, CLAUDE.md 아키텍처에 statements 공개 라우트·src/lib/statements/. 상세: docs/tasks/T151-docs-v2.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "298ffdad-2ec2-4737-adee-3d01a16fe198"
@@ -2289,7 +2289,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T17:20:39.876Z",
       "relatedFiles": [
         {
           "path": "README.md",
@@ -2298,7 +2298,9 @@
         }
       ],
       "implementationGuide": "T151 파일 구현 단계",
-      "verificationCriteria": "README 신규 경로 4개 반영, pdf-check 언급 0건"
+      "verificationCriteria": "README 신규 경로 4개 반영, pdf-check 언급 0건",
+      "summary": "README에 신규 경로 4개(/statements/[id], statement-link, statements/[id]/pdf, export)·목록 쿼리·응답 필드, 내역서 공유 링크 절, 글꼴 OFL·서브셋 범위, 위험 안내 4항목, 고도화 확인 순서를 반영. CLAUDE.md 아키텍처에 statements 공개 라우트·src/lib/statements·signing.ts·content-disposition.ts·캐시 키 v2 추가. pdf-check 언급 0건, 실제 파일 경로 누락 0건.",
+      "completedAt": "2026-12-20T17:20:39.875Z"
     },
     {
       "id": "fc734ce5-e18d-4f3c-af90-a2de7c0293b7",

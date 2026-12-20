@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 10 완료(`phase-10-done`), 다음 작업 T151 (Phase 11)
+- **현재 진행**: Phase 11 진행 중, 다음 작업 T152
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -323,9 +323,9 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T153 | 배포 환경 스모크 | E2E | F014~F019 | - (Playwright MCP) | T152 | S | 배포 주소에서 T152 파일 시나리오 1~8 통과 |
 | T154 | 최종 마무리 | 마무리 | - | - | T151~T153 | S | `/check`·`code-reviewer`(phase-6-done..HEAD) 반드시 수정 0건, 최종 회귀 통과, `phase-11-done` |
 
-- [ ] T151 README·CLAUDE.md 고도화 반영 🔜 다음 — 라우트·API 표, 공개 내역서 흐름·위험(링크 전달 시 30일간 누구나 열람), 글꼴(OFL) 출처, CLAUDE.md 아키텍처 절에 `statements` 공개 라우트·`src/lib/statements/`
+- [x] T151 README·CLAUDE.md 고도화 반영 ✅ — README 신규 경로 4개·위험 안내 4항목·내역서 절·글꼴 절, CLAUDE.md 아키텍처 갱신, `pdf-check` 0건 — 라우트·API 표, 공개 내역서 흐름·위험(링크 전달 시 30일간 누구나 열람), 글꼴(OFL) 출처, CLAUDE.md 아키텍처 절에 `statements` 공개 라우트·`src/lib/statements/`
   - See: `docs/tasks/T151-docs-v2.md`
-- [ ] T152 최종 배포 점검 — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
+- [ ] T152 최종 배포 점검 🔜 다음 — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
   - See: `docs/tasks/T152-final-deploy-check.md`
 - [ ] T153 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T152 파일)
 - [ ] T154 최종 마무리 — `/check`, `code-reviewer`로 v2 전체 점검, 최종 회귀, `phase-11-done` 태그·푸시
