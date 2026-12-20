@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 7 완료(`phase-7-done`), 다음 작업 T110
+- **현재 진행**: Phase 8 진행 중, T110·T111 완료, 다음 작업 T112
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -171,10 +171,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T123 | T121 화면 검증 | E2E | F014, F015 | - (Playwright MCP) | T122 | S | T121 파일 시나리오 1~6 통과 |
 | T124 | Phase 8 마무리 | 마무리 | - | - | T110~T123 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-8-done` 푸시 후 배포 주소 스모크(회귀 7~9) 통과 |
 
-- [ ] T110 내역서 도메인 타입·변환·파일명 🔜 다음 — `PaymentStatement` 타입, `toStatement`(필드 명시 선택, 스프레드 금지), `buildStatementFileName`
+- [x] T110 내역서 도메인 타입·변환·파일명 ✅ — `PaymentStatement` 타입, `toStatement`(필드 명시 선택, 스프레드 금지), `buildStatementFileName`
   - See: `docs/tasks/T110-statement-view.md`
-- [ ] T111 T110 단위 테스트 — 케이스: 상태 5종 `it.each` / 결과 키 허용 목록 일치 / 계좌 마스킹·비마스킹·빈 값 / 금액·날짜 null / 파일명 규칙 (상세: T110 파일)
-- [ ] T112 내역서 조회 서비스 + 링크 발급 API — `getStatement(id, token, now)`가 토큰 검증 → `findPaymentRecord` → 지급완료 확인 → `toStatement`. 발급 API는 세션 401 → 재조회 404 → 지급완료 아님 422 → 200
+- [x] T111 T110 단위 테스트 ✅ (24개) — 케이스: 상태 5종 `it.each` / 결과 키 허용 목록 일치 / 계좌 마스킹·비마스킹·빈 값 / 금액·날짜 null / 파일명 규칙 (상세: T110 파일)
+- [ ] T112 내역서 조회 서비스 + 링크 발급 API 🔜 다음 — `getStatement(id, token, now)`가 토큰 검증 → `findPaymentRecord` → 지급완료 확인 → `toStatement`. 발급 API는 세션 401 → 재조회 404 → 지급완료 아님 422 → 200
   - See: `docs/tasks/T112-statement-service-and-link-api.md`
 - [ ] T113 T112 단위 테스트 — 케이스: 토큰 실패 시 저장소 미호출 / 없는 건·지급완료 아님 → not-found / Notion 429·5xx 전파 / 발급 API 401·404·422·200·503 (상세: T112 파일)
 - [ ] T114 상세 페이지 "내역서 링크 복사" 버튼 — `useMutation` + `navigator.clipboard.writeText`, 실패 시 대화상자에 링크 표시

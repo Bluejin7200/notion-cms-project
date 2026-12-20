@@ -1781,14 +1781,14 @@
       "id": "598b4ee2-bf6a-4ef5-a07c-491afbea121c",
       "name": "[P8] T110+T111 내역서 도메인 타입·변환·파일명",
       "description": "PaymentStatement 타입, toStatement(필드 명시 선택·스프레드 금지, 지급완료 아니면 null), buildStatementFileName. T111 단위 테스트. F014·F015. 상세: docs/tasks/T110-statement-view.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "c6e72fce-6986-47bd-96cd-f34a2a17318a"
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:18:15.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/statements/view.ts",
@@ -1797,7 +1797,9 @@
         }
       ],
       "implementationGuide": "src/lib/statements/types.ts·view.ts 신규",
-      "verificationCriteria": "결과 키가 정확히 12개 허용 목록, 지급완료 아니면 null, 파일명 규칙 충족, view.test.ts 통과"
+      "verificationCriteria": "결과 키가 정확히 12개 허용 목록, 지급완료 아니면 null, 파일명 규칙 충족, view.test.ts 통과",
+      "completedAt": "2026-12-20T13:18:15.000Z",
+      "summary": "types.ts(PaymentStatement 12필드)·view.ts(toStatement 명시 선택·paid만, buildStatementFileName·buildStatementAsciiFileName) 추가, view.test.ts 24개, 전체 798개 통과"
     },
     {
       "id": "b7886bb3-7f8a-4d8c-837f-0446cf52651d",
