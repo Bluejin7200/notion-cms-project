@@ -1922,7 +1922,7 @@
       "id": "0dc71901-26f1-42b3-8b63-6bf3985611d4",
       "name": "[P8] T121+T122+T123 PDF Route Handler·다운로드 버튼",
       "description": "GET /api/statements/[id]/pdf: runtime nodejs, 토큰 실패 404(본문 동일), 파일명 헤더, no-store·X-Robots-Tag. 내역서 페이지에 PDF 다운로드 링크, pdf-check 라우트·테스트 삭제. T122 단위 테스트, T123 Playwright 검증. F015. 상세: docs/tasks/T121-statement-pdf-route.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "2f9f4b8d-8369-4a6e-aee9-e0d0408a1373"
@@ -1932,7 +1932,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:45:23.000Z",
       "relatedFiles": [
         {
           "path": "src/app/api/statements/[id]/pdf/route.ts",
@@ -1941,7 +1941,9 @@
         }
       ],
       "implementationGuide": "T121 파일 구현 단계",
-      "verificationCriteria": "유효 토큰 200 application/pdf + attachment filename*=, 잘못된 토큰 404, pdf-check 404, route.test.ts 통과, T121 시나리오 1~6 통과"
+      "verificationCriteria": "유효 토큰 200 application/pdf + attachment filename*=, 잘못된 토큰 404, pdf-check 404, route.test.ts 통과, T121 시나리오 1~6 통과",
+      "completedAt": "2026-12-20T13:45:23.000Z",
+      "summary": "GET /api/statements/[id]/pdf(세션 미사용, 실패 같은 404, Notion 429→503, 렌더 실패 500, no-store·X-Robots-Tag·한글 filename*)·내역서 페이지 PDF 다운로드 링크·pdf-check와 renderSamplePdf 삭제. 테스트 10개, 전체 858개, 빌드 트레이스에 글꼴 포함, Playwright 다운로드 확인"
     },
     {
       "id": "2a639715-b842-4dd1-8a37-2a9e13f00200",

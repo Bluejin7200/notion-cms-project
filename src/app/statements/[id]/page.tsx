@@ -51,5 +51,7 @@ export default async function StatementPage({ params, searchParams }: PageProps<
   }
 
   if (result.kind === "not-found") notFound()
-  return <StatementView statement={result.statement} />
+  // PDF 다운로드도 같은 토큰으로 검증 (T121)
+  const pdfHref = `/api/statements/${encodeURIComponent(id)}/pdf?t=${encodeURIComponent(t)}`
+  return <StatementView statement={result.statement} pdfHref={pdfHref} />
 }

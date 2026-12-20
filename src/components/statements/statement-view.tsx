@@ -1,9 +1,12 @@
 import type { ReactNode } from "react"
+import { Download } from "lucide-react"
 
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
+import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatCurrency, formatIsoDate } from "@/lib/format"
 import type { PaymentStatement } from "@/lib/statements/types"
+import { cn } from "@/lib/utils"
 
 const EMPTY_VALUE = "-"
 
@@ -21,8 +24,9 @@ function StatementRow({ label, children }: { label: string; children: ReactNode 
  * 지급 내역서 본문 (서버 컴포넌트, 표시만)
  * - PaymentStatement에 있는 필드만 표시 (메모·반려 사유·증빙·Notion 주소·페이지 id는 타입에 없음)
  * - 인쇄해도 읽을 수 있게 그림자·배경 없이 단순 구성
+ * - PDF 다운로드는 일반 링크(GET + download): 요청자 브라우저가 그대로 파일로 저장 (인쇄 시 숨김)
  */
-export function StatementView({ statement }: { statement: PaymentStatement }) {
+export function StatementView({ statement, pdfHref }: { statement: PaymentStatement; pdfHref: string }) {
   return (
     <Card className="print:border-0 print:shadow-none">
       <CardHeader>
@@ -57,10 +61,18 @@ export function StatementView({ statement }: { statement: PaymentStatement }) {
           </StatementRow>
         </dl>
       </CardContent>
-      <CardFooter className="flex flex-col items-start gap-1 text-xs text-muted-foreground sm:flex-row sm:gap-3">
+      <CardFooter className="flex flex-col items-start gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-3">
         <span className="tabular-nums">발급 일시 {statement.issuedAt} (KST)</span>
         <span aria-hidden className="hidden sm:inline">·</span>
         <span className="tabular-nums">링크 만료일 {formatIsoDate(statement.expiresAt)}</span>
+        <a
+          href={pdfHref}
+          download={statement.fileName}
+          className={cn(buttonVariants({ size: "sm" }), "mt-2 w-full sm:mt-0 sm:ml-auto sm:w-auto print:hidden")}
+        >
+          <Download data-icon="inline-start" />
+          PDF 다운로드
+        </a>
       </CardFooter>
     </Card>
   )

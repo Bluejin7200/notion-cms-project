@@ -3,7 +3,7 @@ import { existsSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 
 import { PDF_FONT_FILES, splitWordForLineBreak } from "@/lib/statements/pdf/fonts"
-import { renderSamplePdf, renderStatementPdf } from "@/lib/statements/pdf/render"
+import { renderStatementPdf } from "@/lib/statements/pdf/render"
 import { toPdfTitle, toStatementRows } from "@/lib/statements/pdf/statement-document"
 import type { PaymentStatement } from "@/lib/statements/types"
 
@@ -41,24 +41,6 @@ describe("splitWordForLineBreak", () => {
       expect(splitWordForLineBreak(word)).toEqual([word])
     },
   )
-})
-
-describe("renderSamplePdf", () => {
-  it("PDF 버퍼를 만든다 (%PDF- 시작, 1KB 초과)", async () => {
-    const buffer = await renderSamplePdf()
-
-    expect(Buffer.isBuffer(buffer)).toBe(true)
-    expect(buffer.subarray(0, 5).toString("latin1")).toBe("%PDF-")
-    expect(buffer.length).toBeGreaterThan(1024)
-  })
-
-  it("두 번 호출해도 글꼴 중복 등록 없이 같은 결과를 낸다", async () => {
-    const first = await renderSamplePdf()
-    const second = await renderSamplePdf()
-
-    expect(second.subarray(0, 5).toString("latin1")).toBe("%PDF-")
-    expect(second.length).toBe(first.length)
-  })
 })
 
 const SAMPLE_STATEMENT: PaymentStatement = {
@@ -165,6 +147,14 @@ describe("renderStatementPdf", () => {
 
     expect(buffer.subarray(0, 5).toString("latin1")).toBe("%PDF-")
     expect(pageCount(buffer)).toBe(1)
+  })
+
+  it("두 번 호출해도 글꼴 중복 등록 없이 같은 크기의 결과를 낸다", async () => {
+    const first = await renderStatementPdf(SAMPLE_STATEMENT)
+    const second = await renderStatementPdf(SAMPLE_STATEMENT)
+
+    expect(second.subarray(0, 5).toString("latin1")).toBe("%PDF-")
+    expect(second.length).toBe(first.length)
   })
 
   it("입력에 없는 민감 문자열은 PDF 원문에 없다 (메모 필드가 타입에 없음을 확인하는 회귀)", async () => {
