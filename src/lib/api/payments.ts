@@ -1,10 +1,14 @@
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query"
 
-import { apiFetch, apiPost, isApiRequestError } from "@/lib/api/client"
+import { apiFetch, apiPost, ApiRequestError, isApiRequestError } from "@/lib/api/client"
 import type { PaymentAction } from "@/lib/payments/transitions"
 import type { PaymentDetail, PaymentsResponse, PaymentsSummary } from "@/lib/payments/types"
 import type { PaymentStatusRequest } from "@/lib/validations/payment-status"
-import { PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
+import {
+  PAYMENTS_QUERY_MAX_LENGTH,
+  type PaymentsFilter,
+  type PaymentsQuery,
+} from "@/lib/validations/payments-query"
 
 // 지급 요청 API 호출과 TanStack Query 설정 (클라이언트 공용)
 // 모든 쿼리 키는 "payments" 접두 → 상태 변경·새로고침 시 한 번에 무효화
@@ -23,13 +27,83 @@ export const paymentsKeys = {
  * page·pageSize는 항상, q·status·category는 값이 있을 때, overdue는 true일 때만 싣는다
  * (API는 overdue에 "true"만 허용하므로 false를 보내면 400)
  */
-export function toPaymentsSearchParams({ q, status, overdue, category, page, pageSize }: PaymentsQuery): string {
+export function toPaymentsSearchParams({ page, pageSize, ...filter }: PaymentsQuery): string {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
+  appendFilterParams(params, filter)
+  return params.toString()
+}
+
+/** 필터 조건(q·status·overdue·category)을 쿼리스트링에 싣는다 (목록·CSV 공용, 값 없는 조건은 생략) */
+function appendFilterParams(params: URLSearchParams, { q, status, overdue, category }: PaymentsFilter) {
   if (q) params.set("q", q)
   if (status) params.set("status", status)
   if (overdue) params.set("overdue", "true")
   if (category) params.set("category", category)
+}
+
+/** CSV 내보내기 조회 조건 → 쿼리스트링 (page·pageSize 없음, F018) */
+export function toPaymentsExportSearchParams(filter: PaymentsFilter): string {
+  const params = new URLSearchParams()
+  appendFilterParams(params, filter)
   return params.toString()
+}
+
+/** CSV 내려받기 실패 기본 문구 (서버 메시지가 없을 때) */
+const EXPORT_ERROR_MESSAGE = "CSV 파일을 내려받지 못했습니다."
+
+/** CSV 파일명을 응답 헤더에서 읽지 못했을 때 쓰는 이름 */
+export const PAYMENTS_CSV_FALLBACK_FILE_NAME = "payments.csv"
+
+/**
+ * Content-Disposition 헤더에서 파일명을 꺼낸다
+ * - `filename*=UTF-8''<퍼센트 인코딩>`을 우선 (한글 이름), 없거나 디코딩에 실패하면 `filename="..."`
+ * - 둘 다 없으면 null → 호출자가 대체 이름을 쓴다
+ */
+export function parseDispositionFileName(header: string | null): string | null {
+  if (!header) return null
+
+  const encoded = /filename\*\s*=\s*UTF-8''([^;\s]+)/i.exec(header)?.[1]
+  if (encoded) {
+    try {
+      const decoded = decodeURIComponent(encoded)
+      if (decoded) return decoded
+    } catch {
+      // 깨진 퍼센트 인코딩 → filename으로 대체
+    }
+  }
+
+  const plain = /filename\s*=\s*"([^"]*)"/i.exec(header)?.[1]
+  return plain || null
+}
+
+/**
+ * 현재 조건의 CSV를 내려받는다 (Blob + 파일명)
+ * 일반 링크 대신 fetch를 쓰는 이유: 401·5xx 응답을 파일로 저장하지 않고 오류로 다루기 위해
+ * 실패 시 apiFetch와 같은 ApiRequestError(서버 메시지·상태 코드)를 던진다
+ */
+export async function downloadPaymentsCsv(filter: PaymentsFilter): Promise<{ blob: Blob; fileName: string }> {
+  const query = toPaymentsExportSearchParams(filter)
+  const response = await fetch(`/api/payments/export${query ? `?${query}` : ""}`)
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null
+    throw new ApiRequestError(body?.message ?? EXPORT_ERROR_MESSAGE, response.status)
+  }
+
+  return {
+    blob: await response.blob(),
+    fileName: parseDispositionFileName(response.headers.get("Content-Disposition")) ?? PAYMENTS_CSV_FALLBACK_FILE_NAME,
+  }
+}
+
+
+/** CSV 내려받기 실패 → 토스트 문구 (401은 로그인 만료 고정 문구, 그 외는 서버 메시지) */
+export function getExportErrorMessage(error: unknown): string {
+  if (isApiRequestError(error)) {
+    if (error.status === 401) return "로그인이 만료되었습니다. 다시 로그인해 주세요."
+    return error.message
+  }
+  return `${EXPORT_ERROR_MESSAGE} 잠시 후 다시 시도해 주세요.`
 }
 
 /**

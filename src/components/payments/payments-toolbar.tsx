@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Search } from "lucide-react"
 import { useDebounceCallback } from "usehooks-ts"
 
+import { PaymentsExportButton } from "@/components/payments/payments-export-button"
 import { PaymentsRefreshButton } from "@/components/payments/payments-refresh-button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Label } from "@/components/ui/label"
@@ -42,7 +43,7 @@ function isPaymentStatus(value: string): value is PaymentStatus {
   return (PAYMENT_STATUSES as readonly string[]).includes(value)
 }
 
-// 지급 요청 목록 툴바: 검색(디바운스)·상태·분류 필터·연체만 토글·새로고침
+// 지급 요청 목록 툴바: 검색(디바운스)·상태·분류 필터·연체만 토글·CSV 내려받기·새로고침
 // 조건을 바꾸면 page는 null(= 1, URL에서 제거)로 초기화
 export function PaymentsToolbar() {
   const [{ q, status, overdue, category }, setParams] = usePaymentsParams()
@@ -127,7 +128,11 @@ export function PaymentsToolbar() {
           연체만
         </Label>
       </div>
-      <PaymentsRefreshButton className="sm:ml-auto" />
+      {/* 모바일에서도 두 버튼을 한 줄에 */}
+      <div className="flex gap-2 sm:ml-auto">
+        <PaymentsExportButton />
+        <PaymentsRefreshButton />
+      </div>
     </div>
   )
 }

@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ApiRequestError } from "@/lib/api/client"
 import {
+  downloadPaymentsCsv,
   fetchPaymentDetail,
+  getExportErrorMessage,
+  parseDispositionFileName,
+  PAYMENTS_CSV_FALLBACK_FILE_NAME,
+  toPaymentsExportSearchParams,
   fetchPayments,
   getStatusUpdateErrorMessage,
   normalizePaymentsParams,
@@ -19,7 +24,12 @@ import {
   updatePaymentStatus,
 } from "@/lib/api/payments"
 import { PAYMENT_ACTIONS } from "@/lib/payments/transitions"
-import { paymentsQuerySchema, PAYMENTS_QUERY_MAX_LENGTH, type PaymentsQuery } from "@/lib/validations/payments-query"
+import {
+  paymentsQuerySchema,
+  PAYMENTS_QUERY_MAX_LENGTH,
+  type PaymentsFilter,
+  type PaymentsQuery,
+} from "@/lib/validations/payments-query"
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -394,5 +404,109 @@ describe("상태 변경 성공 후 무효화 범위", () => {
     expect(isInvalidated(paymentsKeys.list({ ...BASE, page: 2 }))).toBe(true)
     expect(isInvalidated(paymentsKeys.summary)).toBe(true)
     expect(isInvalidated(paymentsKeys.detail("abc"))).toBe(false)
+  })
+})
+
+describe("toPaymentsExportSearchParams", () => {
+  const FILTER: PaymentsFilter = { q: "", overdue: false }
+
+  it.each<[string, PaymentsFilter, string]>([
+    ["조건 없음은 빈 문자열", FILTER, ""],
+    ["q 한글 인코딩", { ...FILTER, q: "한빛 출판" }, "q=%ED%95%9C%EB%B9%9B+%EC%B6%9C%ED%8C%90"],
+    ["status", { ...FILTER, status: "approved" }, "status=approved"],
+    ["overdue true만 포함", { ...FILTER, overdue: true }, "overdue=true"],
+    ["category 한글 인코딩", { ...FILTER, category: "용역비" }, "category=%EC%9A%A9%EC%97%AD%EB%B9%84"],
+    [
+      "전체 조합 (목록과 같은 키 순서)",
+      { q: "acme", status: "requested", overdue: true, category: "경비" },
+      "q=acme&status=requested&overdue=true&category=%EA%B2%BD%EB%B9%84",
+    ],
+  ])("%s", (_, filter, expected) => {
+    expect(toPaymentsExportSearchParams(filter)).toBe(expected)
+  })
+
+  it("page·pageSize가 섞여 들어와도 싣지 않는다", () => {
+    const query: PaymentsQuery = { ...BASE, page: 3, pageSize: 20 }
+    const params = new URLSearchParams(toPaymentsExportSearchParams(query))
+
+    expect(params.has("page")).toBe(false)
+    expect(params.has("pageSize")).toBe(false)
+  })
+})
+
+describe("parseDispositionFileName", () => {
+  const KOREAN = "지급요청_20261221.csv"
+  const ENCODED = encodeURIComponent(KOREAN)
+
+  it.each<[string, string | null, string | null]>([
+    ["filename*만", `attachment; filename*=UTF-8''${ENCODED}`, KOREAN],
+    ["filename만", 'attachment; filename="payments-20261221.csv"', "payments-20261221.csv"],
+    ["둘 다면 filename* 우선", `attachment; filename="payments.csv"; filename*=UTF-8''${ENCODED}`, KOREAN],
+    ["대소문자 무시", `attachment; FILENAME*=utf-8''${ENCODED}`, KOREAN],
+    ["깨진 인코딩이면 filename으로 대체", `attachment; filename="payments.csv"; filename*=UTF-8''%E0%A4%A`, "payments.csv"],
+    ["깨진 인코딩만 있으면 null", "attachment; filename*=UTF-8''%E0%A4%A", null],
+    ["헤더 없음 null", null, null],
+    ["파일명 없는 헤더 null", "attachment", null],
+    ["빈 filename null", 'attachment; filename=""', null],
+  ])("%s", (_, header, expected) => {
+    expect(parseDispositionFileName(header)).toBe(expected)
+  })
+})
+
+describe("downloadPaymentsCsv", () => {
+  it("현재 조건으로 export를 호출하고 Blob·파일명을 돌려준다", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("\uFEFF제목\r\n", {
+        status: 200,
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="payments-20261221.csv"; filename*=UTF-8''${encodeURIComponent("지급요청_20261221.csv")}`,
+        },
+      }),
+    )
+
+    const { blob, fileName } = await downloadPaymentsCsv({ q: "", overdue: true, status: "approved" })
+
+    expect(calledUrl()).toBe("/api/payments/export?status=approved&overdue=true")
+    expect(fileName).toBe("지급요청_20261221.csv")
+    expect(blob.type).toContain("text/csv")
+    expect(blob.size).toBeGreaterThan(0)
+  })
+
+  it("조건이 없으면 쿼리스트링 없이 호출한다", async () => {
+    fetchMock.mockResolvedValue(new Response("x", { status: 200 }))
+
+    const { fileName } = await downloadPaymentsCsv({ q: "", overdue: false })
+
+    expect(calledUrl()).toBe("/api/payments/export")
+    expect(fileName).toBe(PAYMENTS_CSV_FALLBACK_FILE_NAME)
+  })
+
+  it("401이면 ApiRequestError(status 401)를 던진다", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: "로그인이 필요합니다." }, 401))
+
+    const error = await downloadPaymentsCsv({ q: "", overdue: false }).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({ status: 401, message: "로그인이 필요합니다." })
+  })
+
+  it("JSON이 아닌 오류 본문이면 기본 문구", async () => {
+    fetchMock.mockResolvedValue(new Response("Bad Gateway", { status: 502 }))
+
+    await expect(downloadPaymentsCsv({ q: "", overdue: false })).rejects.toMatchObject({
+      status: 502,
+      message: "CSV 파일을 내려받지 못했습니다.",
+    })
+  })
+})
+
+describe("getExportErrorMessage", () => {
+  it.each<[string, unknown, string]>([
+    ["401은 로그인 만료 안내", new ApiRequestError("로그인이 필요합니다.", 401), "로그인이 만료되었습니다. 다시 로그인해 주세요."],
+    ["503은 서버 메시지", new ApiRequestError("요청이 많아 잠시 후 다시 시도해 주세요.", 503), "요청이 많아 잠시 후 다시 시도해 주세요."],
+    ["네트워크 오류는 기본 문구", new TypeError("Failed to fetch"), "CSV 파일을 내려받지 못했습니다. 잠시 후 다시 시도해 주세요."],
+  ])("%s", (_, error, expected) => {
+    expect(getExportErrorMessage(error)).toBe(expected)
   })
 })

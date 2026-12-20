@@ -2075,7 +2075,7 @@
       "id": "e8a30604-61cc-4f75-863a-b855dc37c302",
       "name": "[P9] T134+T135+T136 CSV 다운로드 버튼",
       "description": "fetch → Blob → 임시 링크 다운로드, 다운로드 중 비활성, 실패·401 토스트. T135 단위 테스트, T136 Playwright 검증. F018. 상세: docs/tasks/T134-export-button.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "89fe4b6b-6678-4ff1-b85e-d0d888387c50"
@@ -2085,7 +2085,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T15:43:26.696Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payments-export-button.tsx",
@@ -2094,7 +2094,9 @@
         }
       ],
       "implementationGuide": "payments-export-button.tsx 신규, 툴바에 배치",
-      "verificationCriteria": "현재 조건으로 CSV 다운로드, payments.test.ts 통과, T134 시나리오 1~6 통과"
+      "verificationCriteria": "현재 조건으로 CSV 다운로드, payments.test.ts 통과, T134 시나리오 1~6 통과",
+      "summary": "PaymentsExportButton(현재 URL 조건 fetch → Blob → 임시 링크, 진행 중 비활성·스피너, 401 로그인 만료 토스트, 0건도 다운로드)과 payments.ts 내보내기 함수(toPaymentsExportSearchParams·parseDispositionFileName·downloadPaymentsCsv·getExportErrorMessage) 추가, 툴바 CSV·새로고침 한 줄 배치. 테스트 신규 23개(전체 975개), Playwright 시나리오 1~6 통과. 엑셀 한글 표시는 사용자 확인 대기(T137)",
+      "completedAt": "2026-12-20T15:43:26.695Z"
     },
     {
       "id": "ba2485f3-556a-4dac-93b5-575266794929",
