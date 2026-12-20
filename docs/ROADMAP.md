@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 8 진행 중, T110·T111 완료, 다음 작업 T112
+- **현재 진행**: Phase 8 진행 중, T110~T113 완료, 다음 작업 T114
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -174,10 +174,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [x] T110 내역서 도메인 타입·변환·파일명 ✅ — `PaymentStatement` 타입, `toStatement`(필드 명시 선택, 스프레드 금지), `buildStatementFileName`
   - See: `docs/tasks/T110-statement-view.md`
 - [x] T111 T110 단위 테스트 ✅ (24개) — 케이스: 상태 5종 `it.each` / 결과 키 허용 목록 일치 / 계좌 마스킹·비마스킹·빈 값 / 금액·날짜 null / 파일명 규칙 (상세: T110 파일)
-- [ ] T112 내역서 조회 서비스 + 링크 발급 API 🔜 다음 — `getStatement(id, token, now)`가 토큰 검증 → `findPaymentRecord` → 지급완료 확인 → `toStatement`. 발급 API는 세션 401 → 재조회 404 → 지급완료 아님 422 → 200
+- [x] T112 내역서 조회 서비스 + 링크 발급 API ✅ — `getStatement(id, token, now)`가 토큰 검증 → `findPaymentRecord` → 지급완료 확인 → `toStatement`. 발급 API는 세션 401 → 재조회 404 → 지급완료 아님 422 → 200
   - See: `docs/tasks/T112-statement-service-and-link-api.md`
-- [ ] T113 T112 단위 테스트 — 케이스: 토큰 실패 시 저장소 미호출 / 없는 건·지급완료 아님 → not-found / Notion 429·5xx 전파 / 발급 API 401·404·422·200·503 (상세: T112 파일)
-- [ ] T114 상세 페이지 "내역서 링크 복사" 버튼 — `useMutation` + `navigator.clipboard.writeText`, 실패 시 대화상자에 링크 표시
+- [x] T113 T112 단위 테스트 ✅ (28개) — 케이스: 토큰 실패 시 저장소 미호출 / 없는 건·지급완료 아님 → not-found / Notion 429·5xx 전파 / 발급 API 401·404·422·200·503 (상세: T112 파일)
+- [ ] T114 상세 페이지 "내역서 링크 복사" 버튼 🔜 다음 — `useMutation` + `navigator.clipboard.writeText`, 실패 시 대화상자에 링크 표시
   - See: `docs/tasks/T114-statement-link-button.md`
 - [ ] T115 T114 단위 테스트 — 케이스: 경로 → 절대 주소 / `id` 인코딩 / 오류 문구 매핑 422·401·404·기타 (상세: T114 파일)
 - [ ] T116 Playwright MCP 검증 — 지급완료만 버튼 노출, 클릭 → 토스트·200, 클립보드 거부 시 대화상자, 375·1280px (상세: T114 파일)
@@ -437,6 +437,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-20] **T105 서명 유틸 위치**: `src/lib/auth/signing.ts`는 `server-only` 없이 `node:crypto`로 서버 전용 유지 (Proxy가 Node 런타임 기본이고 `session.ts`를 통해 사용). 세션은 접두사 없이 기존 형식 유지, 내역서 토큰만 `statement:v1:` 접두사
 - [2026-12-20] **T109 code-reviewer 권장 반영**: ① 파일명에 짝 없는 서로게이트가 있으면 `encodeURIComponent`가 `URIError`를 던짐 → `sanitizeFileName`·`encodeRfc5987Value`에서 `toWellFormed()`로 U+FFFD 치환 ② 한글 단어 글자 분할이 `1,234,567원`처럼 붙은 숫자까지 쪼갬 → 한글은 글자 단위, 숫자·영문·기호 구간은 묶음으로 분할 (`Font.registerHyphenationCallback`은 전역 설정이라 T119 금액 칸에도 적용됨). 참고: 이후 공개 라우트에서 Notion page id 형식(UUID) 선검사 권장(T112·T117), 클라이언트에서 `session.ts` 값 import가 필요해지면 상수 분리
 - [2026-12-20] **T109 배포 확인 (회귀 6)**: `phase-7-done` 푸시 약 60초 뒤 Production 반영. 배포 주소에서 미인증 401, 로그인 후 pdf-check 200 `application/pdf`·`filename*=UTF-8''PDF%ED%99%95...`·`private, no-store`, PDF에 NotoSansKR Regular·Bold 임베드(글꼴 파일이 함수에 포함됨). 응답 시간 0.50~1.76초(네트워크 포함, 4회), PDF를 이미지로 변환해 한글·₩·긴 문장 줄바꿈 확인. 대안 전환 기준 4 해당 없음 → T102 결론 "진행" 최종 확정. 함수 크기 수치는 T152에서 기록
+- [2026-12-20] **T112 새 Route Handler 타입**: `RouteContext<"...">`는 생성 타입이라 새 라우트를 만들면 `npx next typegen`(또는 dev 서버 실행)으로 다시 생성해야 `tsc`가 통과한다. 라우트 파일에서는 핸들러 외 값 export를 피하고 타입·문구는 `src/lib/statements/types.ts`에 둔다
 
 ### 로드맵 개정 이력
 

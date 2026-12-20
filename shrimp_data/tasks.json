@@ -1805,7 +1805,7 @@
       "id": "b7886bb3-7f8a-4d8c-837f-0446cf52651d",
       "name": "[P8] T112+T113 내역서 조회 서비스·링크 발급 API",
       "description": "getStatement(id, token, now): 토큰 검증 → findPaymentRecord → 지급완료 확인 → toStatement. POST /api/payments/[id]/statement-link: 세션 401 → 재조회 404 → 지급완료 아님 422 → 200 { path, expiresAt }. T113 단위 테스트. F014. 상세: docs/tasks/T112-statement-service-and-link-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6"
@@ -1815,7 +1815,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:21:17.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/statements/data.ts",
@@ -1829,7 +1829,9 @@
         }
       ],
       "implementationGuide": "토큰 실패 시 Notion 미호출로 { kind: 'not-found' }",
-      "verificationCriteria": "지급완료 200·요청 건 422·미인증 401, 위조 토큰은 저장소 미호출, 두 테스트 파일 통과"
+      "verificationCriteria": "지급완료 200·요청 건 422·미인증 401, 위조 토큰은 저장소 미호출, 두 테스트 파일 통과",
+      "completedAt": "2026-12-20T13:21:17.000Z",
+      "summary": "getStatement(토큰 실패 시 Notion 미호출, validation_error는 not-found, 장애는 throw)·POST statement-link(401·404·422·200 {path, expiresAt}, 정규 record.id로 토큰) 추가. 테스트 28개, 전체 826개, dev 수동 확인. in_trash는 T138"
     },
     {
       "id": "6cecc2a5-7323-4877-a42c-c74cc50a5c49",

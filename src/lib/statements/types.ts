@@ -27,3 +27,14 @@ export type PaymentStatement = {
   /** PDF 다운로드 파일명 (한글) */
   fileName: string
 }
+
+/** 링크 발급 API(POST /api/payments/[id]/statement-link) 응답 */
+export type StatementLinkResponse = {
+  /** /statements/<id>?t=<토큰> */
+  path: string
+  /** 링크 만료 시각 (ISO 8601) */
+  expiresAt: string
+}
+
+/** 지급완료가 아닌 건에 발급을 요청했을 때 (422) */
+export const STATEMENT_NOT_PAID_MESSAGE = "지급완료 건만 내역서를 발급할 수 있습니다."
