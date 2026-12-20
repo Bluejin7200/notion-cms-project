@@ -2330,14 +2330,14 @@
       "id": "9abf5dff-190f-45be-a90d-742f2740fdda",
       "name": "[P11] T154 최종 마무리",
       "description": "/check, code-reviewer(phase-6-done..HEAD v2 전체) 반드시 수정 0건, 최종 회귀 1~9, phase-11-done 태그·푸시",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "fc734ce5-e18d-4f3c-af90-a2de7c0293b7"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T17:28:13.439Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -2346,7 +2346,9 @@
         }
       ],
       "implementationGuide": "ROADMAP Phase 11 회귀 시나리오",
-      "verificationCriteria": "/check·code-reviewer 통과, 최종 회귀 통과, phase-11-done"
+      "verificationCriteria": "/check·code-reviewer 통과, 최종 회귀 통과, phase-11-done",
+      "summary": "/check 통과(lint·tsc·테스트 1059개). code-reviewer(phase-6-done..HEAD) 반드시 수정 0건, 권장 2건 반영: PDF 응답에 Referrer-Policy no-referrer 추가·테스트, 공개 내역서 속도 제한 없음을 위험 표에 수용 기록. 최종 회귀 1~9 통과(승인은 확인창 취소로 Notion 쓰기 없음). dev 전용 내역서 not-found React 경고는 진행 메모에 기록. phase-11-done 태그·푸시.",
+      "completedAt": "2026-12-20T17:28:13.438Z"
     }
   ]
 }

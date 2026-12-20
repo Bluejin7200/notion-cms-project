@@ -17,10 +17,12 @@ const STATEMENT_NOT_FOUND_MESSAGE = "내역서를 찾을 수 없습니다."
 const STATEMENT_UNAVAILABLE_MESSAGE = "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
 const PDF_RENDER_FAILED_MESSAGE = "PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
 
-// 공개 응답 공통 헤더 (오류 응답에도 붙여 저장·색인을 막는다)
+// 공개 응답 공통 헤더 (오류 응답에도 붙여 저장·색인·Referer 전달을 막는다)
+// - next.config.ts headers()는 /statements/* 페이지만 덮으므로, 토큰이 쿼리에 있는 PDF 주소에도 같은 정책을 직접 건다
 const PUBLIC_HEADERS = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "no-referrer",
 } as const
 
 function withPublicHeaders(response: Response) {

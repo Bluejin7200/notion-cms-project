@@ -59,6 +59,7 @@ function callGet(query = "?t=valid.token") {
 function expectPublicHeaders(response: Response) {
   expect(response.headers.get("cache-control")).toBe("private, no-store")
   expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow")
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer")
 }
 
 beforeEach(() => {

@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 11 진행 중, 다음 작업 T154
+- **현재 진행**: Phase 11 완료(`phase-11-done`) — v2 고도화(T101~T154) 전체 완료
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -311,7 +311,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | 6 | 지급완료 상세 → 링크 복사 → 쿠키 없는 컨텍스트 | 내역서에 Notion 링크 없음 (Phase 8 유지) |
 | 7 | 375px·1280px 대시보드·목록·상세 | 깨짐 없음, 콘솔 오류·하이드레이션 경고 0건 |
 
-### Phase 11: 정리·배포
+### Phase 11: 정리·배포 ✅
 
 **목표**: 문서를 고도화 내용으로 갱신하고 배포 환경에서 v2 전체를 확인한다
 **완료 기준**: README 라우트·API 표에 신규 경로 4개(`/statements/[id]`, `statement-link`, `statements/[id]/pdf`, `export`) 반영, 토큰 없이 `npm run build` 통과, `npm audit --omit=dev` 0건(또는 사유 기록), 배포 주소 스모크 통과, `/check`·`code-reviewer`(v2 전체) 통과, 최종 회귀 통과
@@ -328,7 +328,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [x] T152 최종 배포 점검 ✅ — 토큰 없는 빌드 통과, 감사 0건, PDF 함수 글꼴 포함·약 10.8MB, 배포 PDF 0.45~1.06초 (진행 메모) — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
   - See: `docs/tasks/T152-final-deploy-check.md`
 - [x] T153 Playwright MCP 배포 스모크 ✅ — 시나리오 1~8 통과 (진행 메모) — 배포 주소 기준 (상세: T152 파일)
-- [ ] T154 최종 마무리 🔜 다음 — `/check`, `code-reviewer`로 v2 전체 점검, 최종 회귀, `phase-11-done` 태그·푸시
+- [x] T154 최종 마무리 ✅ — `/check` 통과(테스트 1059개), `code-reviewer` 반드시 수정 0건·권장 2건 반영, 최종 회귀 1~9 통과 (진행 메모) — `/check`, `code-reviewer`로 v2 전체 점검, 최종 회귀, `phase-11-done` 태그·푸시
 
 **Playwright 회귀 시나리오 (Phase 11 / v2 완료 확인)** — 사용자 여정 전체, Notion 샘플 데이터
 
@@ -383,6 +383,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | 공개 링크 유출 (메신저 전달·브라우저 기록·서버 로그·Referer) | 30일간 누구나 내역서(이름·수령처·마스킹 계좌·금액) 열람 | 만료 30일, 지급완료만, 민감 필드 최소화(가정 8), `referrer: no-referrer`·`noindex`·`no-store`, 샘플 데이터만 사용(PRD 가정 유지). 개별 폐기 불가 → 필요 시 `SESSION_SECRET` 교체로 전체 무효(로그인 세션도 끊김), 링크 폐기는 백로그 | T105, T110, T117, T121 |
 | 데모 인증 한계로 누구나 링크 발급·CSV 다운로드 가능 | 배포 주소를 아는 사람이 로그인 후 모든 지급완료 건 링크 발급, 전체 목록 CSV 내려받기 | PRD 보안 비범위 가정 연장(T101에서 PRD에 명시), 샘플 데이터만, CSV에서 계좌 제외. 보안 강화는 백로그 | T101, T112, T132 |
 | Notion DB 공개 링크(과제 확인용 읽기 전용)가 열려 있음 | 내역서에서 숨긴 메모·반려 사유도 Notion 공개 링크로 볼 수 있음 | 샘플 데이터라 수용, README에 명시. 운영 전 Notion 공개 해제 | T151 |
+| 공개 내역서·PDF에 속도 제한·캐시 없음 (T154 리뷰) | 유효 링크로 반복 요청하면 요청마다 Notion을 1회 조회해 속도 제한(429)에 닿을 수 있고, 그동안 같은 링크의 다른 요청자도 "잠시 후 다시 시도" 안내를 봄 | PRD "내역서는 캐시하지 않음"(매 접근 지급완료 재확인) 정책과 맞바꾼 위험으로 수용. 위조 토큰은 Notion을 부르지 않음. 운영 전 IP·토큰 단위 속도 제한 검토 | T154 |
 | 공개 라우트가 매 요청 Notion을 호출 | 반복 새로고침·크롤링 시 Notion 속도 제한(약 3 req/s)으로 관리 화면까지 429 | 토큰 검증 실패는 Notion 호출 전에 404(무작위 요청은 Notion에 닿지 않음), 유효 토큰 반복 요청은 수용. 문제 시 내역서 전용 짧은 캐시(id별 30초) 검토 `[확인 필요: 실사용 빈도]` | T112, T117, T121 |
 | `@react-pdf/renderer`와 React 19.2.8·Next 16.5.1 호환 `[확인 필요]` | 설치 충돌·빌드 실패 | T102 스파이크에서 Context7·설치 결과로 확인, Next 기본 `serverExternalPackages`에 포함되어 번들 제외(로컬 문서 확인). 실패 기준(가정 12) 해당 시 인쇄 CSS로 전환 | T102 |
 | 한글 글꼴 크기·Vercel 함수 포함 `[확인 필요]` | 함수 크기 증가·콜드 스타트 지연, 글꼴 파일 누락 시 런타임 오류 | 한글 음절 범위 서브셋, `outputFileTracingIncludes`로 PDF 라우트에만 포함, Phase 7 마무리에서 배포 주소 확인, T152에서 함수 크기 기록 | T102, T109, T152 |
@@ -453,6 +454,8 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-21] **T150 배포 확인**: `phase-10-done`(65aff33) 푸시 후 40초 안에 배포 반영. 배포 주소에서 요약 API에 `preview`(연체 8 = `overdue.count` 8, 임박 1), 대시보드 "마지막 갱신 12초 전" → 새로고침 후 `datetime` 갱신·"방금 전"(캐시 키 v2 반영·태그 만료 정상), "전체 보기 (8건) - 연체"·"(1건) - 7일 내 지급 예정", 임박 전체 보기 → 목록 1건, 상세 "Notion에서 열기" `_blank`·`noopener noreferrer`·https, 콘솔 오류·경고 0건
 - [2026-12-21] **T152 최종 배포 점검**: (1) `NOTION_*`·`SESSION_SECRET` 없는 셸 + `.env.local` 없는 임시 worktree(node_modules는 APFS 복제, 심볼릭 링크는 Turbopack이 거부)에서 `npm run build` 통과 — `/statements/[id]`·`/api/statements/[id]/pdf` 모두 ƒ(동적), 빌드 중 Notion 호출 없음. (2) `npm audit --omit=dev` 0건. (3) 커밋된 글꼴은 `*.subset.ttf` 2개뿐(원본 미커밋), `.env.local`은 `.gitignore`의 `.env*`로 제외. (4) PDF 함수 추적 파일(`route.js.nft.json`)에 `assets/fonts` 3개 포함, 추적 파일 353개·약 10.8MB(비압축, 로컬 추정, Hobby 한도 250MB). 운영 로그인 성공으로 Production `SESSION_SECRET` 설정 확인(없으면 운영에서 오류), Node는 `engines: 24.x`. 함수 리전 `iad1`(응답 `x-vercel-id: icn1::iad1`). Vercel CLI가 없어 대시보드의 함수 크기 표시값은 보지 않음(로컬 추적 크기로 대체). (5) 배포 주소 PDF 4회: 1.06·0.49·0.55·0.45초, 200 `application/pdf`·`private, no-store`·한글 파일명, NotoSansKR Regular·Bold 임베드. 내역서 페이지 헤더 `no-store`·`noindex, nofollow`·`no-referrer`, 위조 페이지·PDF 404
 - [2026-12-21] **T153 배포 스모크** (Playwright MCP, 배포 주소, Notion 쓰기 없음): 1~8 통과 — 홈 200, 로그인 → 대시보드 "마지막 갱신 30초 전"·"전체 보기 (8건) - 연체"·"(1건) - 7일 내 지급 예정", `?category=용역비&upcoming=true` → "1건 · 합계 ₩640,000"·1행, CSV `지급요청_20261221.csv` BOM·머리글+1행, 지급완료 상세 링크 발급 200·토스트 "만료: 2027-01-20"·Notion 링크 `_blank`, 쿠키 없는 컨텍스트에서 내역서 200(Notion·로그인 요소 없음)·PDF `지급내역서_10월_디자인_외주_정산_20261110.pdf`(`%PDF-`), 위조 링크 404·안내 문구·위조 PDF 404, 375·1280px 대시보드·목록·상세·내역서 가로 넘침 0, 콘솔 오류는 위조 링크 404 1건뿐(예상)
+- [2026-12-21] **T154 리뷰 반영**: `code-reviewer`(phase-6-done..HEAD, src·next.config·package.json 80개 파일) 반드시 수정 0건. 권장 2건 반영 — PDF 응답 공통 헤더에 `Referrer-Policy: no-referrer` 추가(`next.config.ts` headers는 `/statements/*` 페이지만 덮음, 테스트 `expectPublicHeaders`에 검증 추가), 공개 내역서·PDF 속도 제한 없음을 위험 표에 수용 항목으로 기록. 확인만: 토큰 검증 순서·상수 시간 비교·용도 접두사, 실패 404 통일, 목록·CSV·미리보기·내역서의 허용 목록 변환(민감 필드·`notionUrl` 누출 없음), payments 하위 7개 핸들러 세션 확인, 클라이언트에서 서버 전용 모듈 import 없음
+- [2026-12-21] **T154 최종 회귀** (로컬 dev, Playwright MCP, Notion 쓰기 없음): 1~9 통과 — 홈 200, 미인증 `/dashboard/payments?category=경비` → `/login?next=...` → 로그인 후 같은 조건 복귀("10건 · 합계 ₩6,709,000"), 대시보드 마지막 갱신·미리보기 "(8건) - 연체"·"(1건) - 7일 내 지급 예정", 7일 내 1건 = CSV 머리글+1행, 요청 건 상세 Notion 링크 `noopener noreferrer`·반려 버튼·승인 확인창("이 지급 요청을 승인할까요?") 열고 **취소**(승인 동작은 v2에서 바뀌지 않아 Notion 쓰기·원복 생략), 지급완료 링크 복사 → 쿠키 없는 컨텍스트 내역서 200·PDF `%PDF-`, 위조 링크 404, 로그아웃 → `/dashboard` → `/login?next=/dashboard`, 375·1280px 8개 화면(홈·로그인·가입·대시보드·목록·상세·설정·내역서) 가로 넘침 0. 콘솔: 위조 링크 404 외에 **dev 서버에서만** 내역서 not-found 화면에서 React 경고 "Encountered a script tag while rendering React component" 1건 — 배포 주소·전역 404에서는 재현 안 됨(Phase 8 코드, 개발 모드 전용 경고라 이번 범위에서 수정하지 않음, 필요 시 후속 확인)
 
 ### 로드맵 개정 이력
 
