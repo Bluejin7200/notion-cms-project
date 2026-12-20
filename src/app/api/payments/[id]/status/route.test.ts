@@ -44,6 +44,7 @@ const DETAIL: PaymentDetail = {
   processedDate: "2026-11-15",
   memo: "메모",
   lastEditedTime: "2026-11-15T01:00:00.000Z",
+  notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
   isOverdue: false,
 }
 

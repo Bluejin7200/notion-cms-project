@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 9 완료(`phase-9-done`), 다음 작업 T138 (Phase 10)
+- **현재 진행**: Phase 10 진행 중, T138·T139 완료, 다음 작업 T140
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -280,10 +280,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T149 | T147 화면 검증 | E2E | F019 | - (Playwright MCP) | T148 | S | T147 파일 시나리오 1~8 통과 |
 | T150 | Phase 10 마무리 | 마무리 | - | - | T138~T149 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-10-done` 푸시 후 배포 확인(캐시 키 변경 반영) |
 
-- [ ] T138 Notion URL 필드 + 캐시 조회 시각 🔜 다음 — `readNotionUrl`, `PaymentRecord.notionUrl`, `toDetail`에만 포함, `getCachedPaymentsSnapshot(): { records, fetchedAt }`, `listPaymentsSnapshot()`
+- [x] T138 Notion URL 필드 + 캐시 조회 시각 ✅ — `readNotionUrl`, `PaymentRecord.notionUrl`, `toDetail`에만 포함, `getCachedPaymentsSnapshot(): { records, fetchedAt }`, `listPaymentsSnapshot()`
   - See: `docs/tasks/T138-notion-url-and-fetched-at.md`
-- [ ] T139 T138 단위 테스트 — 케이스: url 있음·없음·http / 목록 항목·캐시 레코드에 `notionUrl` 없음 / 캐시 키 v2·`fetchedAt` 형식 / 두 응답의 `fetchedAt` (상세: T138 파일)
-- [ ] T140 Notion 열기·마지막 갱신 표시 — `formatRelativeTime(fetchedAt, now)`, 마운트 후에만 상대 시간 렌더, 30초 간격 갱신
+- [x] T139 T138 단위 테스트 ✅ (신규 12개) — 케이스: url 있음·없음·http / 목록 항목·캐시 레코드에 `notionUrl` 없음 / 캐시 키 v2·`fetchedAt` 형식 / 두 응답의 `fetchedAt` (상세: T138 파일)
+- [ ] T140 Notion 열기·마지막 갱신 표시 🔜 다음 — `formatRelativeTime(fetchedAt, now)`, 마운트 후에만 상대 시간 렌더, 30초 간격 갱신
   - See: `docs/tasks/T140-notion-link-and-last-updated.md`
 - [ ] T141 T140 단위 테스트 — 케이스: 0초·59초·60초·59분·1시간 이상 / 미래 시각(시계 차) / 잘못된 문자열 (상세: T140 파일)
 - [ ] T142 Playwright MCP 검증 — 링크 `target=_blank`·`rel`, 새로고침 후 시간 갱신, 하이드레이션 경고 0건 (상세: T140 파일)
@@ -446,6 +446,8 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-21] **T137 리뷰 반영**: `src/lib/api/payments.ts` 연속 빈 줄 정리, CSV 오류 본문 타입을 `ApiError`로 재사용(type import라 번들 영향 없음). 미반영: CSV 401 시 로그인 화면 이동 없이 토스트만(데모 범위, 목록 자체의 401 안내가 이미 있음), `X-Content-Type-Options: nosniff`(선택). 참고: 정상 제목 `-5 환불`에도 `'`가 붙는 것은 PRD가 수용한 한계
 - [2026-12-21] **T137 CSV 사용자 확인**: Numbers에서 `지급요청_20261221.csv`(용역비 7건) 열기 — 한글 정상, 9열, 금액 숫자 인식, 연체 여부가 KST 오늘(12-21) 기준과 일치. 샘플에 수식 시작 문자 제목이 없어 `'` 접두 표시는 단위 테스트로만 확인
 - [2026-12-21] **T137 배포 확인**: `phase-9-done` 푸시 후 약 1분 뒤 반영. 홈 200, export 미인증 401·`?category=없음` 400, 로그인 후 `?category=용역비&page=2` → 200 `text/csv; charset=utf-8`·`private, no-store`·한글 `filename*`(`지급요청_20261221.csv`), BOM `EF BB BF`, 7행 = 목록 `total` 7(page 무시)
+- [2026-12-21] **T138 실측(Notion API, 읽기 전용)**: `dataSources.query` 결과 30건 모두 페이지 `url` 있음, 형식 `https://app.notion.com/p/<id>`(일부 `/p/<제목 일부>-<id>`) — 작업 파일 예시의 `www.notion.so`가 아님. `pages.retrieve`도 같은 `url`. `public_url`은 웹 공개 주소(`*.notion.site`)라 쓰지 않음. 휴지통 페이지의 retrieve 응답(200+`in_trash` / 404)은 페이지를 실제로 휴지통에 옮겨야 해서 실측하지 않고, `getPaymentRecord`가 `in_trash: true`도 null(없는 건)로 처리하도록 방어 — 상세 404·내역서 "찾을 수 없음"으로 이어짐
+- [2026-12-21] **T138 결정**: 응답 타입은 `PaymentsResponse`·`PaymentsSummary`(순수 계산 결과)를 그대로 두고 `WithFetchedAt<T>`로 `fetchedAt`을 붙임 (`queryPayments`·`summarizePayments`는 캐시 시각을 모름). CSV 내보내기는 `listPaymentRecords()`(스냅샷의 records)를 그대로 사용
 
 ### 로드맵 개정 이력
 

@@ -238,6 +238,7 @@ describe("요약 조회", () => {
       thisWeekAmount: 0,
       thisMonthAmount: 0,
       overdue: { count: 0, amount: 0 },
+      fetchedAt: "2026-12-21T00:00:00.000Z",
     })
     await queryClient.invalidateQueries({ queryKey: paymentsKeys.all, refetchType: "none" })
 

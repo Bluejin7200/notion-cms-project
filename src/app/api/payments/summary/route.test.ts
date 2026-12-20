@@ -3,17 +3,20 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import { GET } from "@/app/api/payments/summary/route"
 import { getSession } from "@/lib/auth/get-session"
-import { findPaymentRecord, listPaymentRecords } from "@/lib/payments/data"
+import { findPaymentRecord, listPaymentsSnapshot } from "@/lib/payments/data"
 import type { PaymentListRecord, PaymentsSummary } from "@/lib/payments/types"
 
 // server-only는 react-server 조건이 없는 Vitest(Node)에서 import 시 오류를 던지므로 빈 모듈로 대체
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/auth/get-session", () => ({ getSession: vi.fn() }))
-// 데이터 진입점 모킹: listPaymentRecords는 목록과 같은 getCachedPaymentRecords(60초 태그 캐시)를 감싼다
-vi.mock("@/lib/payments/data", () => ({ listPaymentRecords: vi.fn(), findPaymentRecord: vi.fn() }))
+// 데이터 진입점 모킹: listPaymentsSnapshot은 목록과 같은 getCachedPaymentsSnapshot(60초 태그 캐시)을 감싼다
+vi.mock("@/lib/payments/data", () => ({ listPaymentsSnapshot: vi.fn(), findPaymentRecord: vi.fn() }))
 
 const getSessionMock = vi.mocked(getSession)
-const listPaymentRecordsMock = vi.mocked(listPaymentRecords)
+const listPaymentsSnapshotMock = vi.mocked(listPaymentsSnapshot)
+
+// 캐시에 저장된 시각 (Notion 조회 완료 시각)
+const FETCHED_AT = "2026-11-15T00:59:30.000Z"
 const findPaymentRecordMock = vi.mocked(findPaymentRecord)
 
 // 고정 시각: UTC 2026-11-15(일) 15:30 = KST 2026-11-16(월) 00:30 → 새 주(11-16~11-22) 첫날
@@ -89,7 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.setSystemTime(NOW)
   getSessionMock.mockResolvedValue({ email: "demo@example.com", name: "데모" })
-  listPaymentRecordsMock.mockResolvedValue(FIXTURES)
+  listPaymentsSnapshotMock.mockResolvedValue({ records: FIXTURES, fetchedAt: FETCHED_AT })
 })
 
 describe("GET /api/payments/summary 인증", () => {
@@ -100,7 +103,7 @@ describe("GET /api/payments/summary 인증", () => {
 
     expect(status).toBe(401)
     expect(body).toEqual({ message: "로그인이 필요합니다." })
-    expect(listPaymentRecordsMock).not.toHaveBeenCalled()
+    expect(listPaymentsSnapshotMock).not.toHaveBeenCalled()
   })
 })
 
@@ -109,7 +112,7 @@ describe("GET /api/payments/summary 정상 조회", () => {
     const { status, body } = await getJson()
 
     expect(status).toBe(200)
-    expect(body).toEqual(EXPECTED)
+    expect(body).toEqual({ ...EXPECTED, fetchedAt: FETCHED_AT })
   })
 
   it("상태별 건수 합 + unknownCount = 전체 건수", async () => {
@@ -123,12 +126,12 @@ describe("GET /api/payments/summary 정상 조회", () => {
   it("목록과 같은 캐시 진입점만 호출하고 단건(비캐시) 조회는 하지 않는다", async () => {
     await GET()
 
-    expect(listPaymentRecordsMock).toHaveBeenCalledTimes(1)
+    expect(listPaymentsSnapshotMock).toHaveBeenCalledTimes(1)
     expect(findPaymentRecordMock).not.toHaveBeenCalled()
   })
 
   it("빈 데이터면 모두 0이다", async () => {
-    listPaymentRecordsMock.mockResolvedValue([])
+    listPaymentsSnapshotMock.mockResolvedValue({ records: [], fetchedAt: FETCHED_AT })
 
     const { body } = await getJson()
 
@@ -138,6 +141,7 @@ describe("GET /api/payments/summary 정상 조회", () => {
       thisWeekAmount: 0,
       thisMonthAmount: 0,
       overdue: { count: 0, amount: 0 },
+      fetchedAt: FETCHED_AT,
     })
   })
 })
@@ -175,7 +179,7 @@ describe("GET /api/payments/summary KST 날짜 경계", () => {
 
 describe("GET /api/payments/summary Notion 오류", () => {
   it("rate_limited → 503", async () => {
-    listPaymentRecordsMock.mockRejectedValue(notionError(APIErrorCode.RateLimited, 429))
+    listPaymentsSnapshotMock.mockRejectedValue(notionError(APIErrorCode.RateLimited, 429))
 
     const { status, body } = await getJson()
 
@@ -188,7 +192,7 @@ describe("GET /api/payments/summary Notion 오류", () => {
     ["unauthorized", notionError(APIErrorCode.Unauthorized, 401)],
     ["알 수 없는 오류", new Error(RAW_MESSAGE)],
   ])("%s → 502, 원문 메시지 노출 없음", async (_, error) => {
-    listPaymentRecordsMock.mockRejectedValue(error)
+    listPaymentsSnapshotMock.mockRejectedValue(error)
 
     const { status, body } = await getJson()
 

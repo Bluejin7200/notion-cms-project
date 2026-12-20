@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { z } from "zod"
 
 import type { PaymentRecord } from "@/lib/payments/types"
 
@@ -26,10 +27,11 @@ vi.mock("@/lib/notion/payments-repository", () => ({
 }))
 
 import {
+  PAYMENTS_CACHE_KEY,
   PAYMENTS_CACHE_SECONDS,
   PAYMENTS_CACHE_TAG,
   expirePaymentsCache,
-  getCachedPaymentRecords,
+  getCachedPaymentsSnapshot,
 } from "@/lib/payments/cache"
 
 // 캐시 함수는 모듈 로드 때 한 번 만들어진다. 설정상 테스트마다 모킹 호출 기록이 지워지므로 지금 저장해 둔다
@@ -50,6 +52,7 @@ const record: PaymentRecord = {
   processedDate: "2026-12-10",
   memo: "샘플 메모",
   lastEditedTime: "2026-12-14T01:23:00.000Z",
+  notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
 }
 
 beforeEach(() => {
@@ -57,22 +60,27 @@ beforeEach(() => {
   revalidateTag.mockClear()
 })
 
-describe("getCachedPaymentRecords", () => {
-  it("모듈 로드 시 키 payments-records, 태그 payments, 60초로 캐시 함수를 만든다", () => {
+describe("getCachedPaymentsSnapshot", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("모듈 로드 시 키 payments-records-v2, 태그 payments, 60초로 캐시 함수를 만든다", () => {
+    expect(PAYMENTS_CACHE_KEY).toBe("payments-records-v2")
     expect(PAYMENTS_CACHE_TAG).toBe("payments")
     expect(PAYMENTS_CACHE_SECONDS).toBe(60)
     expect(cacheCreationCalls).toHaveLength(1)
     expect(cacheCreationCalls[0]).toEqual([
       expect.any(Function),
-      ["payments-records"],
+      ["payments-records-v2"],
       { tags: ["payments"], revalidate: 60 },
     ])
   })
 
-  it("저장소 결과를 목록·집계용 필드만 남겨 반환한다", async () => {
+  it("저장소 결과를 목록·집계용 필드만 남기고 조회 시각을 붙인다", async () => {
     queryAllPaymentRecords.mockResolvedValueOnce([record])
 
-    const records = await getCachedPaymentRecords()
+    const { records, fetchedAt } = await getCachedPaymentsSnapshot()
 
     expect(records).toEqual([
       {
@@ -88,38 +96,53 @@ describe("getCachedPaymentRecords", () => {
         lastEditedTime: "2026-12-14T01:23:00.000Z",
       },
     ])
-    for (const key of ["account", "evidenceUrl", "memo", "rejectReason"]) {
+    for (const key of ["account", "evidenceUrl", "memo", "rejectReason", "notionUrl"]) {
       expect(Object.keys(records[0])).not.toContain(key)
     }
+    expect(z.iso.datetime().safeParse(fetchedAt).success).toBe(true)
+  })
+
+  it("fetchedAt은 Notion 조회를 마친 시각이다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-12-21T00:00:00.000Z"))
+    queryAllPaymentRecords.mockImplementationOnce(async () => {
+      // 조회에 3초가 걸린 것으로 둔다
+      vi.setSystemTime(new Date("2026-12-21T00:00:03.000Z"))
+      return [record]
+    })
+
+    const { fetchedAt } = await getCachedPaymentsSnapshot()
+
+    expect(fetchedAt).toBe("2026-12-21T00:00:03.000Z")
   })
 
   it("캐시 값은 JSON 직렬화 후에도 같다 (Date·함수 없음)", async () => {
     queryAllPaymentRecords.mockResolvedValueOnce([record])
 
-    const records = await getCachedPaymentRecords()
-    expect(JSON.parse(JSON.stringify(records))).toEqual(records)
+    const snapshot = await getCachedPaymentsSnapshot()
+    expect(JSON.parse(JSON.stringify(snapshot))).toEqual(snapshot)
   })
 
-  it("빈 결과 → 빈 배열", async () => {
+  it("빈 결과 → 빈 배열과 조회 시각", async () => {
     queryAllPaymentRecords.mockResolvedValueOnce([])
 
-    await expect(getCachedPaymentRecords()).resolves.toEqual([])
+    await expect(getCachedPaymentsSnapshot()).resolves.toEqual({ records: [], fetchedAt: expect.any(String) })
   })
 
   it("저장소 오류는 그대로 throw (unstable_cache는 throw한 결과를 저장하지 않음)", async () => {
     const error = new Error("notion down")
     queryAllPaymentRecords.mockRejectedValueOnce(error)
 
-    await expect(getCachedPaymentRecords()).rejects.toBe(error)
+    await expect(getCachedPaymentsSnapshot()).rejects.toBe(error)
   })
 })
 
-describe("getCachedPaymentRecords — data source ID", () => {
+describe("getCachedPaymentsSnapshot — data source ID", () => {
   it("현재 data source ID를 캐시 함수 인수(=캐시 키)로 넘기고 같은 ID로 조회한다", async () => {
     getDataSourceId.mockReturnValueOnce("ds-next")
     queryAllPaymentRecords.mockResolvedValueOnce([])
 
-    await getCachedPaymentRecords()
+    await getCachedPaymentsSnapshot()
 
     expect(queryAllPaymentRecords).toHaveBeenCalledWith("ds-next")
   })
@@ -130,7 +153,7 @@ describe("getCachedPaymentRecords — data source ID", () => {
       throw error
     })
 
-    await expect(getCachedPaymentRecords()).rejects.toBe(error)
+    await expect(getCachedPaymentsSnapshot()).rejects.toBe(error)
     expect(queryAllPaymentRecords).not.toHaveBeenCalled()
   })
 })

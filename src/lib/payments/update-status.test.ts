@@ -40,6 +40,7 @@ function makeRecord(overrides: Partial<PaymentRecord> = {}): PaymentRecord {
     processedDate: null,
     memo: "샘플 메모",
     lastEditedTime: LAST_EDITED,
+    notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
     ...overrides,
   }
 }

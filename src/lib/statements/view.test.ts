@@ -27,6 +27,7 @@ function makeRecord(overrides: Partial<PaymentRecord> = {}): PaymentRecord {
     processedDate: "2026-12-18",
     memo: "내부 메모 원문",
     lastEditedTime: "2026-12-18T05:00:00.000Z",
+    notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
     ...overrides,
   }
 }

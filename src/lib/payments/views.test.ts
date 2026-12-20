@@ -21,6 +21,7 @@ const record: PaymentRecord = {
   processedDate: "2026-12-10",
   memo: "샘플 메모",
   lastEditedTime: "2026-12-14T01:23:00.000Z",
+  notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
 }
 
 describe("toListRecord", () => {
@@ -105,6 +106,7 @@ describe("toDetail", () => {
       processedDate: "2026-12-10",
       memo: "샘플 메모",
       lastEditedTime: "2026-12-14T01:23:00.000Z",
+      notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
       isOverdue: true,
     })
   })
@@ -135,5 +137,20 @@ describe("toDetail", () => {
 
   it("lastEditedTime을 그대로 보존한다 (동시 수정 감지용)", () => {
     expect(toDetail(record, TODAY).lastEditedTime).toBe(record.lastEditedTime)
+  })
+})
+
+describe("notionUrl은 상세에만 (F016)", () => {
+  it("toDetail은 notionUrl을 담고, 없으면 null", () => {
+    expect(toDetail(record, TODAY).notionUrl).toBe(record.notionUrl)
+    expect(toDetail({ ...record, notionUrl: null }, TODAY).notionUrl).toBeNull()
+  })
+
+  it("toListRecord·toListItem 결과에는 notionUrl 키가 없다 (캐시·목록·CSV 제외)", () => {
+    const listRecord = toListRecord(record)
+    expect(Object.keys(listRecord)).not.toContain("notionUrl")
+    expect(Object.keys(toListItem(listRecord, TODAY))).not.toContain("notionUrl")
+    // 목록 변환은 필드를 명시 선택하므로, 입력에 섞여 들어와도 빠진다
+    expect(Object.keys(toListItem(record, TODAY))).not.toContain("notionUrl")
   })
 })

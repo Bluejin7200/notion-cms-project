@@ -4,16 +4,24 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import { GET } from "@/app/api/payments/route"
 import { getSession } from "@/lib/auth/get-session"
-import { listPaymentRecords } from "@/lib/payments/data"
-import type { PaymentRecord, PaymentsResponse } from "@/lib/payments/types"
+import { listPaymentsSnapshot } from "@/lib/payments/data"
+import type { PaymentRecord, PaymentsResponse, WithFetchedAt } from "@/lib/payments/types"
 
 // server-only는 react-server 조건이 없는 Vitest(Node)에서 import 시 오류를 던지므로 빈 모듈로 대체
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/auth/get-session", () => ({ getSession: vi.fn() }))
-vi.mock("@/lib/payments/data", () => ({ listPaymentRecords: vi.fn() }))
+vi.mock("@/lib/payments/data", () => ({ listPaymentsSnapshot: vi.fn() }))
 
 const getSessionMock = vi.mocked(getSession)
-const listPaymentRecordsMock = vi.mocked(listPaymentRecords)
+const listPaymentsSnapshotMock = vi.mocked(listPaymentsSnapshot)
+
+// 캐시에 저장된 시각 (Notion 조회 완료 시각)
+const FETCHED_AT = "2026-11-15T00:59:30.000Z"
+
+/** 레코드 목록을 캐시 스냅샷 형태로 */
+function snapshot(records: PaymentRecord[]) {
+  return { records, fetchedAt: FETCHED_AT }
+}
 
 // 고정 시각: KST 2026-11-15 10:00 (UTC 01:00)
 const NOW = new Date("2026-11-15T01:00:00.000Z")
@@ -34,6 +42,7 @@ function record(index: number, overrides: Partial<PaymentRecord>): PaymentRecord
     processedDate: null,
     memo: "메모",
     lastEditedTime: "2026-11-01T00:00:00.000Z",
+    notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
     ...overrides,
   }
 }
@@ -54,7 +63,7 @@ function get(query = "") {
 
 async function getJson(query = "") {
   const response = await get(query)
-  return { status: response.status, body: (await response.json()) as PaymentsResponse }
+  return { status: response.status, body: (await response.json()) as WithFetchedAt<PaymentsResponse> }
 }
 
 // Notion 오류 대역 (원문 메시지에 토큰·ID가 섞여도 응답 본문에 나오면 안 됨)
@@ -85,7 +94,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(console, "error").mockImplementation(() => {})
   getSessionMock.mockResolvedValue({ email: "demo@example.com", name: "데모" })
-  listPaymentRecordsMock.mockResolvedValue(FIXTURES)
+  listPaymentsSnapshotMock.mockResolvedValue(snapshot(FIXTURES))
 })
 
 describe("GET /api/payments 인증", () => {
@@ -96,7 +105,7 @@ describe("GET /api/payments 인증", () => {
 
     expect(response.status).toBe(401)
     await expect(response.json()).resolves.toEqual({ message: "로그인이 필요합니다." })
-    expect(listPaymentRecordsMock).not.toHaveBeenCalled()
+    expect(listPaymentsSnapshotMock).not.toHaveBeenCalled()
   })
 })
 
@@ -115,16 +124,17 @@ describe("GET /api/payments 입력 검증", () => {
 
     expect(response.status).toBe(400)
     await expect(response.json()).resolves.toEqual({ message })
-    expect(listPaymentRecordsMock).not.toHaveBeenCalled()
+    expect(listPaymentsSnapshotMock).not.toHaveBeenCalled()
   })
 })
 
 describe("GET /api/payments 정상 조회", () => {
-  it("기본값 page=1·pageSize=10으로 { items, total, totalAmount, page, pageSize }를 반환한다", async () => {
+  it("기본값 page=1·pageSize=10으로 { items, total, totalAmount, page, pageSize, fetchedAt }을 반환한다", async () => {
     const { status, body } = await getJson()
 
     expect(status).toBe(200)
-    expect(Object.keys(body).sort()).toEqual(["items", "page", "pageSize", "total", "totalAmount"])
+    expect(Object.keys(body).sort()).toEqual(["fetchedAt", "items", "page", "pageSize", "total", "totalAmount"])
+    expect(body.fetchedAt).toBe(FETCHED_AT)
     expect(body.totalAmount).toBe(FIXTURES.length * 100_000)
     expect(body).toMatchObject({ total: FIXTURES.length, page: 1, pageSize: 10 })
     expect(body.items).toHaveLength(10)
@@ -173,6 +183,7 @@ describe("GET /api/payments 정상 조회", () => {
       expect(item).not.toHaveProperty("evidenceUrl")
       expect(item).not.toHaveProperty("memo")
       expect(item).not.toHaveProperty("rejectReason")
+      expect(item).not.toHaveProperty("notionUrl")
     }
   })
 })
@@ -187,7 +198,7 @@ describe("GET /api/payments Notion 오류", () => {
     ["500", notionError(APIErrorCode.InternalServerError, 500), 502, "Notion 조회에 실패했습니다."],
     ["일반 Error", new Error(RAW_MESSAGE), 502, "Notion 조회에 실패했습니다."],
   ])("%s → %i", async (_label, error, status, message) => {
-    listPaymentRecordsMock.mockRejectedValue(error)
+    listPaymentsSnapshotMock.mockRejectedValue(error)
 
     const response = await get()
     const text = await response.text()
@@ -201,11 +212,13 @@ describe("GET /api/payments Notion 오류", () => {
 
 describe("GET /api/payments 분류·합계 (F017)", () => {
   it("category를 전달하면 해당 분류 건만, total·totalAmount가 필터 결과 전체 기준", async () => {
-    listPaymentRecordsMock.mockResolvedValue([
-      ...FIXTURES,
-      record(90, { category: "경비", amount: 30_000, dueDate: "2026-12-02" }),
-      record(91, { category: "경비", amount: null, dueDate: "2026-12-03" }),
-    ])
+    listPaymentsSnapshotMock.mockResolvedValue(
+      snapshot([
+        ...FIXTURES,
+        record(90, { category: "경비", amount: 30_000, dueDate: "2026-12-02" }),
+        record(91, { category: "경비", amount: null, dueDate: "2026-12-03" }),
+      ]),
+    )
 
     const { status, body } = await getJson(`?category=${encodeURIComponent("경비")}`)
 

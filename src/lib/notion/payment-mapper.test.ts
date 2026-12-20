@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 
 import {
   readDate,
+  readNotionUrl,
   toPaymentRecord,
   toStatusCode,
   toStatusUpdateProperties,
@@ -137,6 +138,7 @@ describe("toPaymentRecord: 정상", () => {
       processedDate: "2026-11-14",
       memo: "월말 일괄 지급",
       lastEditedTime: LAST_EDITED,
+      notionUrl: "https://www.notion.so/page",
     })
     expect(warnSpy).not.toHaveBeenCalled()
   })
@@ -320,5 +322,22 @@ describe("toStatusUpdateProperties", () => {
       rejectReason: reason,
     })
     expect(properties["반려 사유"]).toEqual({ rich_text: [{ text: { content: reason } }] })
+  })
+})
+
+describe("readNotionUrl (F016)", () => {
+  it.each<[string, string, string | null]>([
+    ["https 주소는 그대로", "https://app.notion.com/p/43589e5ae306816a95f0d630b8d30bc2", "https://app.notion.com/p/43589e5ae306816a95f0d630b8d30bc2"],
+    ["http는 null", "http://www.notion.so/page", null],
+    ["javascript:는 null", "javascript:alert(1)", null],
+    ["빈 문자열은 null", "", null],
+    ["주소 형식이 아니면 null", "not a url", null],
+  ])("%s", (_, url, expected) => {
+    expect(readNotionUrl({ url })).toBe(expected)
+  })
+
+  it("toPaymentRecord가 페이지 url을 notionUrl로 담는다 (public_url은 쓰지 않음)", () => {
+    const page = { ...makePage(), url: "http://insecure.example/page", public_url: "https://public.notion.site/page" }
+    expect(toPaymentRecord(page).notionUrl).toBeNull()
   })
 })

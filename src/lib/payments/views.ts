@@ -63,6 +63,7 @@ export function toDetail(record: PaymentRecord, today: IsoDate): PaymentDetail {
     processedDate: record.processedDate,
     memo: record.memo,
     lastEditedTime: record.lastEditedTime,
+    notionUrl: record.notionUrl,
     isOverdue: isOverdue(record, today),
   }
 }

@@ -131,6 +131,18 @@ const STATUS_BY_NOTION_NAME = new Map<string, PaymentStatus>(
 )
 
 // 옵션 이름이 4개와 다르거나 비어 있으면 "unknown" (화면에서 "알 수 없음" 배지, 처리 버튼 숨김)
+/**
+ * 페이지 메타 url → Notion에서 열기 링크 (F016). https 주소만 쓰고 그 외·빈 값은 null.
+ * public_url(웹 공개 주소)은 쓰지 않는다 (공개 설정 여부와 무관하게 담당자용 링크만)
+ */
+export function readNotionUrl(page: Pick<PageObjectResponse, "url">): string | null {
+  try {
+    return new URL(page.url).protocol === "https:" ? page.url : null
+  } catch {
+    return null
+  }
+}
+
 export function toStatusCode(
   name: string | null,
   pageId: string,
@@ -159,6 +171,7 @@ export function toPaymentRecord(page: PageObjectResponse): PaymentRecord {
     processedDate: readDate(page, names.processedDate),
     memo: readRichText(page, names.memo),
     lastEditedTime: page.last_edited_time,
+    notionUrl: readNotionUrl(page),
   }
 }
 

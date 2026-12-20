@@ -62,13 +62,14 @@ export async function queryAllPaymentRecords(
 }
 
 /**
- * 지급 요청 1건을 캐시 없이 조회한다. 없거나(object_not_found) 속성을 읽을 수 없는 부분 응답이면 null.
+ * 지급 요청 1건을 캐시 없이 조회한다. 없거나(object_not_found) 휴지통에 있거나 속성을 읽을 수 없는 부분 응답이면 null.
+ * 휴지통 페이지의 retrieve 응답(200 + in_trash 또는 404)은 실측하지 않아 둘 다 없는 건으로 처리한다 (T138)
  * 다른 data source의 페이지인지 검증(parent 검증)은 PRD 비범위(보안 강화)라 하지 않는다.
  */
 export async function getPaymentRecord(id: string): Promise<PaymentRecord | null> {
   try {
     const page = await getNotionClient().pages.retrieve({ page_id: id })
-    return isFullPage(page) ? toPaymentRecord(page) : null
+    return isFullPage(page) && !page.in_trash ? toPaymentRecord(page) : null
   } catch (error) {
     if (APIResponseError.isAPIResponseError(error) && error.code === APIErrorCode.ObjectNotFound) {
       return null

@@ -231,6 +231,12 @@ describe("getPaymentRecord", () => {
     await expect(getPaymentRecord("missing")).resolves.toBeNull()
   })
 
+  it("휴지통 페이지(in_trash: true) → null (내역서·상세의 없는 건 처리)", async () => {
+    retrieve.mockResolvedValueOnce({ ...fullPage("p1"), in_trash: true })
+
+    await expect(getPaymentRecord("p1")).resolves.toBeNull()
+  })
+
   it("부분 응답 → null", async () => {
     retrieve.mockResolvedValueOnce(partialPage("p1"))
 

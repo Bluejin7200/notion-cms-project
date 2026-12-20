@@ -35,6 +35,7 @@ function record(overrides: Partial<PaymentRecord> = {}): PaymentRecord {
     processedDate: null,
     memo: "메모",
     lastEditedTime: "2026-11-01T00:00:00.000Z",
+    notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
     ...overrides,
   }
 }
@@ -130,6 +131,7 @@ describe("GET /api/payments/[id] 조회", () => {
       processedDate: null,
       memo: "메모",
       lastEditedTime: "2026-11-01T00:00:00.000Z",
+      notionUrl: "https://app.notion.com/p/sample0000000000000000000000000001",
       isOverdue: false,
     })
   })

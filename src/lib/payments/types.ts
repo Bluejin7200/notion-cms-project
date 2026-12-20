@@ -66,15 +66,33 @@ export type PaymentRecord = {
   memo: string
   /** Notion last_edited_time (ISO 8601). 상태 변경 시 동시 수정 감지에 사용 */
   lastEditedTime: string
+  /** Notion 페이지 주소 (https만, 그 외·없으면 null). 상세 응답에만 담는다 (F016 "Notion에서 열기") */
+  notionUrl: string | null
 }
 
 /**
- * 목록·집계에 필요한 필드만 남긴 레코드 (계좌·증빙·메모·반려 사유 제외).
+ * 목록·집계에 필요한 필드만 남긴 레코드 (계좌·증빙·메모·반려 사유·Notion 주소 제외).
  * 60초 캐시에 이 형태로 저장한다 — 캐시 항목 2MB 상한 대응, 민감 필드를 캐시에 남기지 않음 (T049)
  */
-export type PaymentListRecord = Omit<PaymentRecord, "account" | "evidenceUrl" | "memo" | "rejectReason">
+export type PaymentListRecord = Omit<
+  PaymentRecord,
+  "account" | "evidenceUrl" | "memo" | "rejectReason" | "notionUrl"
+>
 
-/** 목록 행 (F008: 계좌·증빙·메모·반려 사유는 포함하지 않음) */
+/** 목록·집계 캐시 항목: 레코드와 Notion에서 가져와 캐시에 저장한 시각 (F016) */
+export type PaymentsSnapshot = {
+  records: PaymentListRecord[]
+  /** Notion 조회를 마친 시각 (ISO 8601). 요청 시각이 아니다 (stale-while-revalidate) */
+  fetchedAt: string
+}
+
+/** 목록·요약 API 응답에 붙는 데이터 조회 시각 (F016 "마지막 갱신") */
+export type WithFetchedAt<T> = T & {
+  /** 이 응답 데이터를 Notion에서 가져와 캐시에 저장한 시각 (ISO 8601) */
+  fetchedAt: string
+}
+
+/** 목록 행 (F008: 계좌·증빙·메모·반려 사유·Notion 주소는 포함하지 않음) */
 export type PaymentListItem = PaymentListRecord & {
   isOverdue: boolean
 }

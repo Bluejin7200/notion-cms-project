@@ -2102,14 +2102,14 @@
       "id": "ba2485f3-556a-4dac-93b5-575266794929",
       "name": "[P9] T137 Phase 9 마무리",
       "description": "/check, code-reviewer(CSV 민감 필드·수식 주입·응답 헤더), 회귀, phase-9-done 태그·푸시, 배포 확인",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "e8a30604-61cc-4f75-863a-b855dc37c302"
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T16:02:46.268Z",
+      "updatedAt": "2026-12-20T16:04:39.236Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -2118,20 +2118,22 @@
         }
       ],
       "implementationGuide": "ROADMAP Phase 9 회귀 시나리오 수행",
-      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인"
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인",
+      "summary": "/check 통과(테스트 975개, 규칙 위반 0건), code-reviewer 반드시 수정 0건·권장 2건 반영(ApiError 재사용, 빈 줄). 회귀 1~7 통과, Numbers에서 CSV 한글 정상 사용자 확인. phase-9-done 태그·main 푸시, 배포 주소에서 export 401·400·200 헤더·BOM·행 수(목록 total 7과 일치) 확인",
+      "completedAt": "2026-12-20T16:04:39.235Z"
     },
     {
       "id": "de8b5006-389c-4bba-a29d-404567777496",
       "name": "[P10] T138+T139 Notion URL 필드·캐시 조회 시각 fetchedAt",
       "description": "readNotionUrl, PaymentRecord.notionUrl(toDetail에만 포함, 목록·CSV·내역서 제외), getCachedPaymentsSnapshot(): { records, fetchedAt }, 캐시 키 payments-records-v2, 목록·요약 응답에 fetchedAt. T139 단위 테스트. F016. 상세: docs/tasks/T138-notion-url-and-fetched-at.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T16:10:39.857Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/cache.ts",
@@ -2140,7 +2142,9 @@
         }
       ],
       "implementationGuide": "payment-mapper.ts, payments/{types,views,cache,data}.ts, 목록·요약 route 수정",
-      "verificationCriteria": "상세 응답에 notionUrl, 목록 항목에 없음, 목록·요약 응답에 fetchedAt(ISO), 다섯 테스트 파일 통과"
+      "verificationCriteria": "상세 응답에 notionUrl, 목록 항목에 없음, 목록·요약 응답에 fetchedAt(ISO), 다섯 테스트 파일 통과",
+      "summary": "readNotionUrl(https만, public_url 미사용)·PaymentRecord.notionUrl을 toDetail에만 포함, getPaymentRecord가 in_trash면 null. 캐시를 getCachedPaymentsSnapshot { records, fetchedAt }(키 payments-records-v2)로 바꾸고 목록·요약 응답에 fetchedAt(WithFetchedAt). Notion 실측: url은 https://app.notion.com/p/<id>. 테스트 신규 12개·전체 987개 통과, dev 서버에서 목록·요약 fetchedAt 일치·새로고침 후 갱신 확인",
+      "completedAt": "2026-12-20T16:10:39.856Z"
     },
     {
       "id": "5ca4b817-4719-413e-88f8-2ea59e82b642",
