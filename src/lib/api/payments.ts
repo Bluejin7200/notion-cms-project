@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query"
 
 import { apiFetch, apiPost, ApiRequestError, isApiRequestError } from "@/lib/api/client"
+import type { ApiError } from "@/lib/api/response"
 import type { PaymentAction } from "@/lib/payments/transitions"
 import type { PaymentDetail, PaymentsResponse, PaymentsSummary } from "@/lib/payments/types"
 import type { PaymentStatusRequest } from "@/lib/validations/payment-status"
@@ -86,7 +87,7 @@ export async function downloadPaymentsCsv(filter: PaymentsFilter): Promise<{ blo
   const response = await fetch(`/api/payments/export${query ? `?${query}` : ""}`)
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { message?: string } | null
+    const body = (await response.json().catch(() => null)) as ApiError | null
     throw new ApiRequestError(body?.message ?? EXPORT_ERROR_MESSAGE, response.status)
   }
 
@@ -95,7 +96,6 @@ export async function downloadPaymentsCsv(filter: PaymentsFilter): Promise<{ blo
     fileName: parseDispositionFileName(response.headers.get("Content-Disposition")) ?? PAYMENTS_CSV_FALLBACK_FILE_NAME,
   }
 }
-
 
 /** CSV 내려받기 실패 → 토스트 문구 (401은 로그인 만료 고정 문구, 그 외는 서버 메시지) */
 export function getExportErrorMessage(error: unknown): string {

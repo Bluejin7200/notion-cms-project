@@ -2102,14 +2102,14 @@
       "id": "ba2485f3-556a-4dac-93b5-575266794929",
       "name": "[P9] T137 Phase 9 마무리",
       "description": "/check, code-reviewer(CSV 민감 필드·수식 주입·응답 헤더), 회귀, phase-9-done 태그·푸시, 배포 확인",
-      "status": "pending",
+      "status": "in_progress",
       "dependencies": [
         {
           "taskId": "e8a30604-61cc-4f75-863a-b855dc37c302"
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T16:02:46.268Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",

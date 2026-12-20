@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 9 진행 중, T125~T136 완료, 다음 작업 T137
+- **현재 진행**: Phase 9 완료(`phase-9-done`), 다음 작업 T138 (Phase 10)
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -207,7 +207,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | 8 | 배포 주소에서 5 | PDF 다운로드, 사용자 한글 확인 |
 | 9 | 375px·1280px 내역서·상세 | 레이아웃 깨짐 없음, 콘솔 오류·하이드레이션 경고 0건 |
 
-### Phase 9: 목록 고도화
+### Phase 9: 목록 고도화 ✅
 
 **목표**: 목록에서 분류로 좁히고 결과 건수·금액 합계를 바로 보며, 같은 조건의 전체 결과를 CSV로 내려받는다
 **완료 기준**: 분류 필터가 URL과 동기화되고 새로고침 후 유지, 툴바 합계가 필터 결과 전체 기준(API `totalAmount`와 일치), CSV가 현재 조건 전체 행·BOM·계좌 열 없음·수식 주입 방지 적용, `npm test` 통과, `/check`·`code-reviewer` 통과, 회귀 시나리오 통과
@@ -245,7 +245,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - See: `docs/tasks/T134-export-button.md`
 - [x] T135 T134 단위 테스트 ✅ (신규 23개) — 케이스: 내보내기 쿼리 문자열(page 제외)·`Content-Disposition` 파일명 파싱 (상세: T134 파일)
 - [x] T136 Playwright MCP 검증 ✅ — 다운로드 이벤트, 응답 헤더, 조건 반영, 375px 버튼 배치 (상세: T134 파일)
-- [ ] T137 Phase 9 마무리 🔜 다음 — `/check`, `code-reviewer`(CSV 민감 필드·수식 주입·응답 헤더), 회귀, `phase-9-done` 태그·푸시
+- [x] T137 Phase 9 마무리 ✅ — `/check` 통과(lint·`tsc --noEmit`·테스트 975개, 대상 19개 파일 규칙 위반 0건). `code-reviewer` 반드시 수정 0건, 권장 3건 중 2건 반영(아래 진행 메모). 회귀 1~7 통과(콘솔 오류·경고 0건, Notion 쓰기 없음). 사용자가 Numbers에서 CSV 한글·숫자·연체 열 정상 확인. `phase-9-done` 태그·푸시, 배포 확인은 진행 메모에 기록 — `/check`, `code-reviewer`(CSV 민감 필드·수식 주입·응답 헤더), 회귀, `phase-9-done` 태그·푸시
 
 **Playwright 회귀 시나리오 (Phase 9 완료 확인)**
 
@@ -280,7 +280,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T149 | T147 화면 검증 | E2E | F019 | - (Playwright MCP) | T148 | S | T147 파일 시나리오 1~8 통과 |
 | T150 | Phase 10 마무리 | 마무리 | - | - | T138~T149 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-10-done` 푸시 후 배포 확인(캐시 키 변경 반영) |
 
-- [ ] T138 Notion URL 필드 + 캐시 조회 시각 — `readNotionUrl`, `PaymentRecord.notionUrl`, `toDetail`에만 포함, `getCachedPaymentsSnapshot(): { records, fetchedAt }`, `listPaymentsSnapshot()`
+- [ ] T138 Notion URL 필드 + 캐시 조회 시각 🔜 다음 — `readNotionUrl`, `PaymentRecord.notionUrl`, `toDetail`에만 포함, `getCachedPaymentsSnapshot(): { records, fetchedAt }`, `listPaymentsSnapshot()`
   - See: `docs/tasks/T138-notion-url-and-fetched-at.md`
 - [ ] T139 T138 단위 테스트 — 케이스: url 있음·없음·http / 목록 항목·캐시 레코드에 `notionUrl` 없음 / 캐시 키 v2·`fetchedAt` 형식 / 두 응답의 `fetchedAt` (상세: T138 파일)
 - [ ] T140 Notion 열기·마지막 갱신 표시 — `formatRelativeTime(fetchedAt, now)`, 마운트 후에만 상대 시간 렌더, 30초 간격 갱신
@@ -442,6 +442,9 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-20] **T121 Content-Length**: 로컬 Node 서버(dev·`next start`)는 Route Handler의 Web `Response`를 chunked로 보내며 `Content-Length`를 뺀다. 라우트는 헤더를 설정하고 다운로드에는 영향 없음
 - [2026-12-20] **T124 리뷰 반영**: 공개 PDF 라우트에서 유효 토큰으로 Notion 장애가 나면 `toNotionHttpError` 메시지(예: "Notion 연결을 확인해 주세요.")를 그대로 돌려주던 것을 고정 문구 "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."로 바꿈 (429 → 503, 그 외 502). 참고 항목: 휴지통 건 판정은 T138, 운영에서 `SESSION_SECRET` 누락 시 공개 페이지는 일시 장애 안내
 - [2026-12-20] **T124 배포 확인(회귀 7·8)**: 푸시 후 약 1분 뒤 반영(전환 중에는 이전 배포 응답이 섞여 나와 `pdf-check` 404·발급 API 미인증 401로 반영을 확인). 발급 API 지급완료 200·요청 건 422. 쿠키 없이 내역서 200, 항목 표시·노출 금지 문구 0건, `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`(Vercel에서는 Next 기본값), `X-Robots-Tag`·`Referrer-Policy`·meta robots/referrer 있음. PDF 200 `application/pdf`·한글 `filename*`·`private, no-store`, 13KB·1.3초(콜드), NotoSansKR Regular·Bold 임베드. 위조·`t` 누락·다른 id·위조 PDF·`pdf-check` 모두 404. Vercel 응답도 `Content-Length` 없이 전송(HTTP/2 스트리밍). PDF는 미리보기로 사용자에게 전달
+- [2026-12-21] **T130·T132 결정**: 수식 주입 방지 시작 문자는 작업 파일 본문보다 넓은 가정 15 기준(LF·전각 포함). CSV 응답은 `ReadableStream`(start에 BOM+머리글, pull마다 500행), Notion 조회·필터는 스트림 시작 전에 끝내 오류를 JSON으로 응답. 스트리밍용 `toPaymentsCsvHeader`·`toPaymentsCsvRow` 분리
+- [2026-12-21] **T137 리뷰 반영**: `src/lib/api/payments.ts` 연속 빈 줄 정리, CSV 오류 본문 타입을 `ApiError`로 재사용(type import라 번들 영향 없음). 미반영: CSV 401 시 로그인 화면 이동 없이 토스트만(데모 범위, 목록 자체의 401 안내가 이미 있음), `X-Content-Type-Options: nosniff`(선택). 참고: 정상 제목 `-5 환불`에도 `'`가 붙는 것은 PRD가 수용한 한계
+- [2026-12-21] **T137 CSV 사용자 확인**: Numbers에서 `지급요청_20261221.csv`(용역비 7건) 열기 — 한글 정상, 9열, 금액 숫자 인식, 연체 여부가 KST 오늘(12-21) 기준과 일치. 샘플에 수식 시작 문자 제목이 없어 `'` 접두 표시는 단위 테스트로만 확인
 
 ### 로드맵 개정 이력
 
