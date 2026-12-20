@@ -228,7 +228,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T136 | T134 화면 검증 | E2E | F018 | - (Playwright MCP) | T135 | S | T134 파일 시나리오 1~6 통과 |
 | T137 | Phase 9 마무리 | 마무리 | - | - | T125~T136 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-9-done` 푸시 후 배포 확인 |
 
-- [ ] T125 🔜 다음 분류 필터·금액 합계 — `category` 스키마, `filterPayments` 분리(CSV 재사용), `PaymentsResponse.totalAmount`
+- [ ] T125 분류 필터·금액 합계 🔜 다음 — `category` 스키마, `filterPayments` 분리(CSV 재사용), `PaymentsResponse.totalAmount`
   - See: `docs/tasks/T125-category-filter-and-total.md`
 - [ ] T126 T125 단위 테스트 — 케이스: 분류 4종·잘못된 값 400 / 분류+상태+연체 조합 / 합계가 페이지와 무관 / null 금액 0 / 빈 결과 0 / 옵션 밖 분류 제외 (상세: T125 파일)
 - [ ] T127 툴바 분류 필터·건수·합계 — nuqs `category`, 조건 변경 시 page 초기화, 합계 줄
@@ -441,6 +441,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-20] **T117 공개 페이지 실측**: `next.config.ts` `headers()`의 `Cache-Control`은 운영 빌드에서만 적용되고 dev는 Next 기본 `no-store`가 우선한다(둘 다 저장 금지). dev 모드 내역서 404에서만 next-themes `<script>` React 경고 1건, 운영 빌드에서는 없음
 - [2026-12-20] **T121 Content-Length**: 로컬 Node 서버(dev·`next start`)는 Route Handler의 Web `Response`를 chunked로 보내며 `Content-Length`를 뺀다. 라우트는 헤더를 설정하고 다운로드에는 영향 없음
 - [2026-12-20] **T124 리뷰 반영**: 공개 PDF 라우트에서 유효 토큰으로 Notion 장애가 나면 `toNotionHttpError` 메시지(예: "Notion 연결을 확인해 주세요.")를 그대로 돌려주던 것을 고정 문구 "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."로 바꿈 (429 → 503, 그 외 502). 참고 항목: 휴지통 건 판정은 T138, 운영에서 `SESSION_SECRET` 누락 시 공개 페이지는 일시 장애 안내
+- [2026-12-20] **T124 배포 확인(회귀 7·8)**: 푸시 후 약 1분 뒤 반영(전환 중에는 이전 배포 응답이 섞여 나와 `pdf-check` 404·발급 API 미인증 401로 반영을 확인). 발급 API 지급완료 200·요청 건 422. 쿠키 없이 내역서 200, 항목 표시·노출 금지 문구 0건, `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`(Vercel에서는 Next 기본값), `X-Robots-Tag`·`Referrer-Policy`·meta robots/referrer 있음. PDF 200 `application/pdf`·한글 `filename*`·`private, no-store`, 13KB·1.3초(콜드), NotoSansKR Regular·Bold 임베드. 위조·`t` 누락·다른 id·위조 PDF·`pdf-check` 모두 404. Vercel 응답도 `Content-Length` 없이 전송(HTTP/2 스트리밍). PDF는 미리보기로 사용자에게 전달
 
 ### 로드맵 개정 이력
 
