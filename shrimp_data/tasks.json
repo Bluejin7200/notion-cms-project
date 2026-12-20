@@ -2306,14 +2306,14 @@
       "id": "fc734ce5-e18d-4f3c-af90-a2de7c0293b7",
       "name": "[P11] T152+T153 최종 배포 점검·배포 스모크",
       "description": "토큰 없는 빌드, npm audit --omit=dev, .env.local 미커밋, Vercel 함수 크기·Node 24.x·환경변수·assets/fonts 포함 확인. T153 배포 주소 Playwright 스모크. 상세: docs/tasks/T152-final-deploy-check.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "c5a0fde2-b78a-466e-bf5f-ef5126c9601d"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T17:24:00.199Z",
       "relatedFiles": [
         {
           "path": "docs/tasks/T152-final-deploy-check.md",
@@ -2322,7 +2322,9 @@
         }
       ],
       "implementationGuide": "T152 파일 구현 단계",
-      "verificationCriteria": "빌드 통과, audit 결과 기록, 배포 주소 시나리오 1~8 통과"
+      "verificationCriteria": "빌드 통과, audit 결과 기록, 배포 주소 시나리오 1~8 통과",
+      "summary": "토큰·SESSION_SECRET 없는 임시 worktree 빌드 통과(내역서 페이지·PDF 라우트 동적), npm audit --omit=dev 0건, 원본 글꼴·.env.local 미커밋, PDF 함수 추적 파일에 글꼴 포함(약 10.8MB). 배포 PDF 200·0.45~1.06초·글꼴 임베드, 공개 페이지 헤더 확인. T153 배포 스모크 1~8 통과. Vercel 대시보드 함수 크기 표시값은 CLI 부재로 로컬 추적 크기로 대체.",
+      "completedAt": "2026-12-20T17:24:00.198Z"
     },
     {
       "id": "9abf5dff-190f-45be-a90d-742f2740fdda",

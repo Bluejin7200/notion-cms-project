@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 11 진행 중, 다음 작업 T152
+- **현재 진행**: Phase 11 진행 중, 다음 작업 T154
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -325,10 +325,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 
 - [x] T151 README·CLAUDE.md 고도화 반영 ✅ — README 신규 경로 4개·위험 안내 4항목·내역서 절·글꼴 절, CLAUDE.md 아키텍처 갱신, `pdf-check` 0건 — 라우트·API 표, 공개 내역서 흐름·위험(링크 전달 시 30일간 누구나 열람), 글꼴(OFL) 출처, CLAUDE.md 아키텍처 절에 `statements` 공개 라우트·`src/lib/statements/`
   - See: `docs/tasks/T151-docs-v2.md`
-- [ ] T152 최종 배포 점검 🔜 다음 — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
+- [x] T152 최종 배포 점검 ✅ — 토큰 없는 빌드 통과, 감사 0건, PDF 함수 글꼴 포함·약 10.8MB, 배포 PDF 0.45~1.06초 (진행 메모) — 토큰 없는 빌드, 감사, `.env.local` 미커밋, Vercel 함수 목록에서 PDF 함수 크기, `assets/fonts` 포함 여부
   - See: `docs/tasks/T152-final-deploy-check.md`
-- [ ] T153 Playwright MCP 배포 스모크 — 배포 주소 기준 (상세: T152 파일)
-- [ ] T154 최종 마무리 — `/check`, `code-reviewer`로 v2 전체 점검, 최종 회귀, `phase-11-done` 태그·푸시
+- [x] T153 Playwright MCP 배포 스모크 ✅ — 시나리오 1~8 통과 (진행 메모) — 배포 주소 기준 (상세: T152 파일)
+- [ ] T154 최종 마무리 🔜 다음 — `/check`, `code-reviewer`로 v2 전체 점검, 최종 회귀, `phase-11-done` 태그·푸시
 
 **Playwright 회귀 시나리오 (Phase 11 / v2 완료 확인)** — 사용자 여정 전체, Notion 샘플 데이터
 
@@ -451,6 +451,8 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-21] **T150 리뷰 반영**: `code-reviewer`(phase-9-done..HEAD, src 45개) 반드시 수정 0건. 권장 3건 모두 반영 — 미리보기 "전체 보기" 링크의 `aria-label`을 없애고 보이는 글자로 시작하는 이름 + 숨김 글자 " - 연체/7일 내 지급 예정"(WCAG 2.5.3), 미리보기 스켈레톤에 `role="status"` + 숨김 안내, `PAYMENTS_PREVIEW_LIMIT`을 `types.ts`로 옮겨 클라이언트가 `preview.ts → query.ts`를 끌어오지 않게 함(`preview.ts`는 re-export). 참고 중 주석 위치 2건(`toStatusCode`, `PaymentsSummary`)·CSV 라우트 주석의 `upcoming` 예시 반영. 확인만: 캐시 키 v2로 옛 형태 항목을 읽지 않음, 같은 태그라 만료 경로 유지, `notionUrl`은 상세에만, `LastUpdated` 하이드레이션 안전
 - [2026-12-21] **T150 회귀 방법**: Playwright MCP 브라우저 프로필이 이전 MCP 인스턴스의 Chrome에 잠겨 있어(종료하지 않음) T149·T150 화면 확인은 같은 Playwright 라이브러리(npx 캐시)로 임시 헤드리스 Chrome을 띄워 실행. 회귀 1~7 통과: 대시보드 카드 9장(요약 7 + 미리보기 2)·"마지막 갱신", 새로고침 후 `datetime` 갱신·"방금 전", 임박 전체 보기 1건 = 목록 1건, 상세 Notion 링크 `_blank`·`noopener noreferrer`·https, 분류+7일 내 CSV 요청 `category=용역비&upcoming=true`·BOM·머리글+1행, 지급완료 내역서 링크를 쿠키 없는 컨텍스트에서 열어 Notion 문구·주소 없음, 375·1280px 대시보드·목록·상세 넘침 없음, 콘솔 오류·경고 0건
 - [2026-12-21] **T150 배포 확인**: `phase-10-done`(65aff33) 푸시 후 40초 안에 배포 반영. 배포 주소에서 요약 API에 `preview`(연체 8 = `overdue.count` 8, 임박 1), 대시보드 "마지막 갱신 12초 전" → 새로고침 후 `datetime` 갱신·"방금 전"(캐시 키 v2 반영·태그 만료 정상), "전체 보기 (8건) - 연체"·"(1건) - 7일 내 지급 예정", 임박 전체 보기 → 목록 1건, 상세 "Notion에서 열기" `_blank`·`noopener noreferrer`·https, 콘솔 오류·경고 0건
+- [2026-12-21] **T152 최종 배포 점검**: (1) `NOTION_*`·`SESSION_SECRET` 없는 셸 + `.env.local` 없는 임시 worktree(node_modules는 APFS 복제, 심볼릭 링크는 Turbopack이 거부)에서 `npm run build` 통과 — `/statements/[id]`·`/api/statements/[id]/pdf` 모두 ƒ(동적), 빌드 중 Notion 호출 없음. (2) `npm audit --omit=dev` 0건. (3) 커밋된 글꼴은 `*.subset.ttf` 2개뿐(원본 미커밋), `.env.local`은 `.gitignore`의 `.env*`로 제외. (4) PDF 함수 추적 파일(`route.js.nft.json`)에 `assets/fonts` 3개 포함, 추적 파일 353개·약 10.8MB(비압축, 로컬 추정, Hobby 한도 250MB). 운영 로그인 성공으로 Production `SESSION_SECRET` 설정 확인(없으면 운영에서 오류), Node는 `engines: 24.x`. 함수 리전 `iad1`(응답 `x-vercel-id: icn1::iad1`). Vercel CLI가 없어 대시보드의 함수 크기 표시값은 보지 않음(로컬 추적 크기로 대체). (5) 배포 주소 PDF 4회: 1.06·0.49·0.55·0.45초, 200 `application/pdf`·`private, no-store`·한글 파일명, NotoSansKR Regular·Bold 임베드. 내역서 페이지 헤더 `no-store`·`noindex, nofollow`·`no-referrer`, 위조 페이지·PDF 404
+- [2026-12-21] **T153 배포 스모크** (Playwright MCP, 배포 주소, Notion 쓰기 없음): 1~8 통과 — 홈 200, 로그인 → 대시보드 "마지막 갱신 30초 전"·"전체 보기 (8건) - 연체"·"(1건) - 7일 내 지급 예정", `?category=용역비&upcoming=true` → "1건 · 합계 ₩640,000"·1행, CSV `지급요청_20261221.csv` BOM·머리글+1행, 지급완료 상세 링크 발급 200·토스트 "만료: 2027-01-20"·Notion 링크 `_blank`, 쿠키 없는 컨텍스트에서 내역서 200(Notion·로그인 요소 없음)·PDF `지급내역서_10월_디자인_외주_정산_20261110.pdf`(`%PDF-`), 위조 링크 404·안내 문구·위조 PDF 404, 375·1280px 대시보드·목록·상세·내역서 가로 넘침 0, 콘솔 오류는 위조 링크 404 1건뿐(예상)
 
 ### 로드맵 개정 이력
 
