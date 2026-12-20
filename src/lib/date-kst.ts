@@ -106,3 +106,33 @@ export function getKstMonthRange(today: KstDate): DateRange {
 export function isDateInRange(date: KstDate, range: DateRange): boolean {
   return date >= range.start && date <= range.end
 }
+
+const KST_DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  // 자정을 "24"가 아닌 "00"으로 표시하는 24시간제
+  hourCycle: "h23",
+})
+
+/** 주어진 시각의 KST 일시 (YYYY-MM-DD HH:mm, 내역서 발급 일시 등 표시용) */
+export function formatKstDateTime(now: Date): string {
+  if (Number.isNaN(now.getTime())) {
+    throw new RangeError("올바르지 않은 시각입니다.")
+  }
+
+  const parts = KST_DATE_TIME_FORMAT.formatToParts(now)
+  const pick = (type: "year" | "month" | "day" | "hour" | "minute") =>
+    parts.find((part) => part.type === type)?.value ?? ""
+
+  return `${pick("year")}-${pick("month")}-${pick("day")} ${pick("hour")}:${pick("minute")}`
+}
+
+/** YYYY-MM-DD → YYYYMMDD (파일명용, 형식이 잘못되면 RangeError) */
+export function toCompactDate(date: KstDate): string {
+  parseDateOrThrow(date)
+  return date.replaceAll("-", "")
+}

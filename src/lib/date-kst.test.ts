@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest"
 
 import {
   addDays,
+  formatKstDateTime,
   getKstMonthRange,
   getKstWeekRange,
   isDateInRange,
   isKstDateString,
+  toCompactDate,
   toKstDateString,
 } from "@/lib/date-kst"
 
@@ -153,5 +155,34 @@ describe("UTC 서버 시나리오 (now → 오늘 → 범위)", () => {
   it("UTC 말일 15시(KST 다음 달 1일)에는 새 달이 시작된다", () => {
     const today = toKstDateString(new Date("2026-11-30T15:00:00Z"))
     expect(getKstMonthRange(today)).toEqual({ start: "2026-12-01", end: "2026-12-31" })
+  })
+})
+
+describe("formatKstDateTime", () => {
+  it("UTC 시각을 KST YYYY-MM-DD HH:mm으로 (+9시간)", () => {
+    expect(formatKstDateTime(new Date("2026-12-18T15:30:00Z"))).toBe("2026-12-19 00:30")
+  })
+
+  it.each([
+    ["KST 자정 직전 (UTC 14:59)", "2026-12-18T14:59:59Z", "2026-12-18 23:59"],
+    ["KST 자정 (UTC 15:00) → 24시가 아닌 00시", "2026-12-18T15:00:00Z", "2026-12-19 00:00"],
+    ["연말 경계", "2026-12-31T15:00:00Z", "2027-01-01 00:00"],
+    ["오후 시각 24시간제", "2026-12-18T05:07:00Z", "2026-12-18 14:07"],
+  ])("%s", (_label, iso, expected) => {
+    expect(formatKstDateTime(new Date(iso))).toBe(expected)
+  })
+
+  it("잘못된 Date → RangeError", () => {
+    expect(() => formatKstDateTime(new Date("invalid"))).toThrow(RangeError)
+  })
+})
+
+describe("toCompactDate", () => {
+  it("YYYY-MM-DD → YYYYMMDD", () => {
+    expect(toCompactDate("2026-12-18")).toBe("20261218")
+  })
+
+  it.each(["2026-1-18", "20261218", "2026-02-30", ""])("잘못된 형식 %s → RangeError", (value) => {
+    expect(() => toCompactDate(value)).toThrow(RangeError)
   })
 })

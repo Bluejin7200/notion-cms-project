@@ -1720,14 +1720,14 @@
       "id": "c6e72fce-6986-47bd-96cd-f34a2a17318a",
       "name": "[P7] T107+T108 다운로드 헤더·KST 일시 유틸",
       "description": "RFC 6266·5987 Content-Disposition(buildAttachmentDisposition), 파일명 안전 문자 정리, formatKstDateTime. T108 단위 테스트. F015·F018. 상세: docs/tasks/T107-download-header-utils.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
         }
       ],
       "createdAt": "2026-12-20T12:25:18.719Z",
-      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T13:04:15.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/http/content-disposition.ts",
@@ -1742,7 +1742,9 @@
       ],
       "implementationGuide": "src/lib/http/content-disposition.ts 신규, date-kst.ts에 formatKstDateTime 추가",
       "verificationCriteria": "buildAttachmentDisposition 결과에 filename*=UTF-8'' 포함, formatKstDateTime(2026-12-18T15:30Z)='2026-12-19 00:30', 두 테스트 파일 통과",
-      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md.",
+      "completedAt": "2026-12-20T13:04:15.000Z",
+      "summary": "content-disposition.ts(sanitizeFileName·encodeRfc5987Value·buildAttachmentDisposition, 순수 함수), date-kst.ts에 formatKstDateTime(h23)·toCompactDate 추가. 테스트 41개 추가, 전체 768개 통과"
     },
     {
       "id": "5b199691-44b1-4e5b-b431-48e4dce214a1",
