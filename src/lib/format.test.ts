@@ -7,6 +7,7 @@ import {
   formatIsoDate,
   formatNumber,
   formatRelative,
+  formatRelativeTime,
 } from "@/lib/format"
 
 describe("formatDate", () => {
@@ -58,5 +59,37 @@ describe("숫자 포맷", () => {
 
   it("큰 수를 한국식 단위로 축약한다", () => {
     expect(formatCompactNumber(12000)).toBe("1.2만")
+  })
+})
+
+describe("formatRelativeTime (F016 마지막 갱신)", () => {
+  const FETCHED_AT = "2026-12-21T00:00:00.000Z"
+  const base = Date.parse(FETCHED_AT)
+  const after = (seconds: number) => base + seconds * 1000
+
+  it.each<[string, number, string]>([
+    ["0초", 0, "방금 전"],
+    ["9초", 9, "방금 전"],
+    ["10초", 10, "10초 전"],
+    ["59초", 59, "59초 전"],
+    ["60초", 60, "1분 전"],
+    ["119초", 119, "1분 전"],
+    ["59분 59초", 59 * 60 + 59, "59분 전"],
+    ["60분", 60 * 60, "1시간 전"],
+    ["25시간", 25 * 60 * 60, "25시간 전"],
+  ])("%s 뒤 → %s", (_, seconds, expected) => {
+    expect(formatRelativeTime(FETCHED_AT, after(seconds))).toBe(expected)
+  })
+
+  it("미래 시각(클라이언트 시계가 느림)은 \"방금 전\"", () => {
+    expect(formatRelativeTime(FETCHED_AT, after(-120))).toBe("방금 전")
+  })
+
+  it.each([[""], ["not-a-date"], ["2026-13-45T99:00:00Z"]])("잘못된 시각 %j → 빈 문자열", (value) => {
+    expect(formatRelativeTime(value, base)).toBe("")
+  })
+
+  it("시간대 표기가 다른 같은 시각도 같은 결과 (+09:00)", () => {
+    expect(formatRelativeTime("2026-12-21T09:00:00.000+09:00", after(30))).toBe("30초 전")
   })
 })

@@ -26,6 +26,24 @@ export function formatRelative(date: DateInput) {
   return formatDistanceToNow(new Date(date), { addSuffix: true, locale: ko })
 }
 
+/**
+ * 데이터 조회 시각 → "마지막 갱신" 상대 시간 (F016). now는 호출자가 넣는다 (테스트·하이드레이션 대비)
+ * - 10초 미만·미래 시각(클라이언트 시계가 느림) → "방금 전"
+ * - 60초 미만 "n초 전", 60분 미만 "n분 전", 그 이상 "n시간 전"
+ * - 잘못된 시각 문자열 → 빈 문자열
+ */
+export function formatRelativeTime(fetchedAt: string, now: number): string {
+  const time = Date.parse(fetchedAt)
+  if (Number.isNaN(time)) return ""
+
+  const seconds = Math.floor((now - time) / 1000)
+  if (seconds < 10) return "방금 전"
+  if (seconds < 60) return `${seconds}초 전`
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}분 전`
+  return `${Math.floor(minutes / 60)}시간 전`
+}
+
 /** 천 단위 구분 숫자. 예: 1,234,567 */
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions) {
   return new Intl.NumberFormat("ko-KR", options).format(value)

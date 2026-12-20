@@ -8,6 +8,7 @@ import { FileSearch, TriangleAlert } from "lucide-react"
 import { DataPagination } from "@/components/common/data-pagination"
 import { EmptyState } from "@/components/common/empty-state"
 import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
+import { LastUpdated } from "@/components/payments/last-updated"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
 import { PaymentsTotal } from "@/components/payments/payments-total"
@@ -100,11 +101,14 @@ export function PaymentsTable() {
 
   return (
     <div className="@container flex flex-col gap-4">
-      {/* 결과 건수·합계 (필터 결과 전체 기준, 페이지와 무관) */}
-      <PaymentsTotal
-        summary={data ? { total: data.total, totalAmount: data.totalAmount } : null}
-        stale={isPlaceholderData}
-      />
+      {/* 결과 건수·합계 (필터 결과 전체 기준, 페이지와 무관) + 데이터 조회 시각 (F016) */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <PaymentsTotal
+          summary={data ? { total: data.total, totalAmount: data.totalAmount } : null}
+          stale={isPlaceholderData}
+        />
+        <LastUpdated fetchedAt={data?.fetchedAt} />
+      </div>
       <Table className={cn(isPlaceholderData && "opacity-60 transition-opacity")}>
         <TableHeader>
           <TableRow>

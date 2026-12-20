@@ -16,6 +16,7 @@ import {
 
 import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { Stagger, StaggerItem } from "@/components/motion/stagger"
+import { LastUpdated } from "@/components/payments/last-updated"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
@@ -55,6 +56,15 @@ const AMOUNT_SPAN_CLASS = "col-span-2 sm:col-span-1"
 const OVERDUE_SPAN_CLASS = "col-span-2"
 
 const GRID_CLASS = "grid grid-cols-2 gap-4 xl:grid-cols-4"
+
+/**
+ * 대시보드 머리글용 "마지막 갱신" (F016): 요약 카드와 같은 쿼리 캐시를 읽으므로 요청이 늘지 않는다.
+ * 로딩·오류 중에는 자리만 차지한다
+ */
+export function PaymentsSummaryLastUpdated() {
+  const { data } = useQuery(paymentsSummaryQueryOptions())
+  return <LastUpdated fetchedAt={data?.fetchedAt} className="self-center" />
+}
 
 export function PaymentSummaryCards() {
   const { data, isPending, isError, error, refetch, isRefetching } = useQuery(

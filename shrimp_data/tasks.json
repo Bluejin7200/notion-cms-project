@@ -2150,14 +2150,14 @@
       "id": "5ca4b817-4719-413e-88f8-2ea59e82b642",
       "name": "[P10] T140+T141+T142 Notion에서 열기·마지막 갱신 표시",
       "description": "formatRelativeTime(fetchedAt, now), last-updated.tsx(마운트 후에만 상대 시간, 30초 간격 갱신, 마우스 오버 KST 절대 시각), 상세 'Notion에서 열기'(https만, 새 탭). T141 단위 테스트, T142 Playwright 검증. F016. 상세: docs/tasks/T140-notion-link-and-last-updated.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "de8b5006-389c-4bba-a29d-404567777496"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T16:15:36.391Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/last-updated.tsx",
@@ -2166,7 +2166,9 @@
         }
       ],
       "implementationGuide": "format.ts, last-updated.tsx, payment-detail.tsx, payments-toolbar.tsx, dashboard/page.tsx",
-      "verificationCriteria": "링크 target=_blank·rel, '마지막 갱신 n초 전', 하이드레이션 경고 0건, format.test.ts 통과, T140 시나리오 1~6 통과"
+      "verificationCriteria": "링크 target=_blank·rel, '마지막 갱신 n초 전', 하이드레이션 경고 0건, format.test.ts 통과, T140 시나리오 1~6 통과",
+      "summary": "formatRelativeTime(방금 전/n초/n분/n시간, 미래·잘못된 값 처리), LastUpdated(useSyncExternalStore 공용 시계, 서버 스냅샷 null로 하이드레이션 안전, 30초 갱신, time title KST), 상세 'Notion에서 열기'(새 탭·noopener noreferrer, null이면 숨김), 목록 합계 줄·대시보드 머리글 배치. 테스트 신규 14개·전체 1001개, Playwright 1~6 통과·하이드레이션 경고 0건, 30초 갱신 확인",
+      "completedAt": "2026-12-20T16:15:36.390Z"
     },
     {
       "id": "eb836572-ccfd-47d4-975f-b781ef7f5c6e",

@@ -67,6 +67,23 @@ function EvidenceValue({ evidence }: { evidence: EvidenceLink }) {
   return <span className="text-muted-foreground">증빙 없음</span>
 }
 
+// Notion 원본 페이지 (담당자용, F016): https 주소만 서버에서 넘어오고 없으면 숨김.
+// 지급완료·반려 건의 정정은 Notion에서 직접 하므로 처리 버튼과 함께 둔다
+function NotionLink({ url }: { url: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4"
+    >
+      Notion에서 열기
+      <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+      <span className="sr-only">(새 탭에서 열림)</span>
+    </a>
+  )
+}
+
 function DetailSkeleton() {
   return (
     <Card aria-busy="true" aria-label="지급 요청 불러오는 중">
@@ -94,9 +111,12 @@ function DetailBody({ payment }: { payment: PaymentDetailData }) {
           {/* 다른 화면의 PageHeader처럼 페이지 제목을 h1로 (모양은 CardTitle 그대로, T091) */}
           <h1>{payment.title || "(제목 없음)"}</h1>
         </CardTitle>
-        <div className="flex flex-wrap items-center gap-1">
-          <PaymentStatusBadge status={payment.status} />
-          {payment.isOverdue && <OverdueBadge />}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-center gap-1">
+            <PaymentStatusBadge status={payment.status} />
+            {payment.isOverdue && <OverdueBadge />}
+          </div>
+          {payment.notionUrl && <NotionLink url={payment.notionUrl} />}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">

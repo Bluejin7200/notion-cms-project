@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 10 진행 중, T138·T139 완료, 다음 작업 T140
+- **현재 진행**: Phase 10 진행 중, T138~T142 완료, 다음 작업 T143
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -283,11 +283,11 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [x] T138 Notion URL 필드 + 캐시 조회 시각 ✅ — `readNotionUrl`, `PaymentRecord.notionUrl`, `toDetail`에만 포함, `getCachedPaymentsSnapshot(): { records, fetchedAt }`, `listPaymentsSnapshot()`
   - See: `docs/tasks/T138-notion-url-and-fetched-at.md`
 - [x] T139 T138 단위 테스트 ✅ (신규 12개) — 케이스: url 있음·없음·http / 목록 항목·캐시 레코드에 `notionUrl` 없음 / 캐시 키 v2·`fetchedAt` 형식 / 두 응답의 `fetchedAt` (상세: T138 파일)
-- [ ] T140 Notion 열기·마지막 갱신 표시 🔜 다음 — `formatRelativeTime(fetchedAt, now)`, 마운트 후에만 상대 시간 렌더, 30초 간격 갱신
+- [x] T140 Notion 열기·마지막 갱신 표시 ✅ — `formatRelativeTime(fetchedAt, now)`, 마운트 후에만 상대 시간 렌더, 30초 간격 갱신
   - See: `docs/tasks/T140-notion-link-and-last-updated.md`
-- [ ] T141 T140 단위 테스트 — 케이스: 0초·59초·60초·59분·1시간 이상 / 미래 시각(시계 차) / 잘못된 문자열 (상세: T140 파일)
-- [ ] T142 Playwright MCP 검증 — 링크 `target=_blank`·`rel`, 새로고침 후 시간 갱신, 하이드레이션 경고 0건 (상세: T140 파일)
-- [ ] T143 임박 판단·미리보기 도메인 — `isUpcoming`, `buildPaymentsPreview(records, today, { limit: 5 })`, `upcoming` 조회 조건, `buildPaymentsHref({ upcoming: true })`
+- [x] T141 T140 단위 테스트 ✅ (신규 14개) — 케이스: 0초·59초·60초·59분·1시간 이상 / 미래 시각(시계 차) / 잘못된 문자열 (상세: T140 파일)
+- [x] T142 Playwright MCP 검증 ✅ — 링크 `target=_blank`·`rel`, 새로고침 후 시간 갱신, 하이드레이션 경고 0건 (상세: T140 파일)
+- [ ] T143 임박 판단·미리보기 도메인 🔜 다음 — `isUpcoming`, `buildPaymentsPreview(records, today, { limit: 5 })`, `upcoming` 조회 조건, `buildPaymentsHref({ upcoming: true })`
   - See: `docs/tasks/T143-upcoming-and-preview.md`
 - [ ] T144 T143 단위 테스트 — 케이스: 임박 경계(오늘·+6·+7·어제) 표 기반 / 상태 5종 / 빈 예정일 / 연체·임박 배타 / 상위 5건 정렬·전체 건수 / UTC instant로 만든 today / 링크 (상세: T143 파일)
 - [ ] T145 요약 API 미리보기 — 같은 스냅샷에서 `summarizePayments` + `buildPaymentsPreview`
