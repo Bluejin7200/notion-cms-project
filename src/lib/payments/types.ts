@@ -125,6 +125,24 @@ export type PaymentsResponse = {
 }
 
 /** 대시보드 요약 응답 (F005·F006·F007) */
+/** 대시보드 미리보기 한 건 (F019): 화면에 쓰는 필드만, 계좌·메모·증빙·Notion 주소 없음 */
+export type PaymentPreviewItem = Pick<
+  PaymentListItem,
+  "id" | "title" | "payee" | "amount" | "dueDate" | "status" | "isOverdue"
+>
+
+/** 미리보기 목록: 예정일 빠른 순 상위 items + 조건에 맞는 전체 건수 total */
+export type PaymentPreviewList = {
+  items: PaymentPreviewItem[]
+  total: number
+}
+
+/** 대시보드 연체·임박 미리보기 (F019) */
+export type PaymentsPreview = {
+  overdue: PaymentPreviewList
+  upcoming: PaymentPreviewList
+}
+
 export type PaymentsSummary = {
   counts: Record<PaymentStatus, number>
   /** "알 수 없음" 상태 건수 */

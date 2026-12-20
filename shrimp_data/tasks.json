@@ -2174,14 +2174,14 @@
       "id": "eb836572-ccfd-47d4-975f-b781ef7f5c6e",
       "name": "[P10] T143+T144 임박 판단·미리보기 도메인·upcoming 조건",
       "description": "isUpcoming(오늘~+6일, 요청·승인), buildPaymentsPreview(records, today, { limit: 5 }), 목록 upcoming 조회 조건, buildPaymentsHref({ upcoming: true }). T144 단위 테스트. F019. 상세: docs/tasks/T143-upcoming-and-preview.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T16:20:08.870Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/preview.ts",
@@ -2190,7 +2190,9 @@
         }
       ],
       "implementationGuide": "rules.ts, preview.ts(신규), query.ts, payments-query.ts, links.ts, types.ts",
-      "verificationCriteria": "+6일 true·+7일 false, 미리보기 최대 5건 + 전체 건수, 다섯 테스트 파일 통과"
+      "verificationCriteria": "+6일 true·+7일 false, 미리보기 최대 5건 + 전체 건수, 다섯 테스트 파일 통과",
+      "summary": "isUpcoming(요청·승인, 오늘~+6일, UPCOMING_DAYS=7), buildPaymentsPreview(한 번 순회, comparePayments 정렬, 상위 5건+total, 허용 목록 항목), upcoming 스키마·filterPayments·links·API 파라미터·nuqs 훅 반영. 신규 테스트 49개 포함 전체 1050개·lint·tsc 통과, 실제 API에서 upcoming 1건(기대값 일치)·연체 동시 0건·false 400 확인",
+      "completedAt": "2026-12-20T16:20:08.869Z"
     },
     {
       "id": "a3e8785f-4bfa-4635-ba71-ad882a25e931",

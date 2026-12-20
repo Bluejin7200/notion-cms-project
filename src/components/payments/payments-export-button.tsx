@@ -29,7 +29,7 @@ function saveBlob(blob: Blob, fileName: string) {
 // 목록 CSV 내려받기 (F018): 현재 URL 조건 그대로, 페이지 무관 전체 결과
 // 0건이어도 머리글만 있는 CSV를 내려받는다 (버튼을 막지 않음). 오류만 토스트로 안내
 export function PaymentsExportButton({ className }: PaymentsExportButtonProps) {
-  const [{ q, status, overdue, category }] = usePaymentsParams()
+  const [{ q, status, overdue, upcoming, category }] = usePaymentsParams()
   const [isDownloading, setIsDownloading] = useState(false)
 
   async function handleDownload() {
@@ -41,6 +41,7 @@ export function PaymentsExportButton({ className }: PaymentsExportButtonProps) {
         q: normalizedQ.trim(),
         status: status ?? undefined,
         overdue,
+        upcoming,
         category: category ?? undefined,
       })
       saveBlob(blob, fileName)

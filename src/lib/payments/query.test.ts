@@ -28,7 +28,7 @@ function makeRecord(overrides: Partial<PaymentRecord>): PaymentRecord {
 }
 
 function makeQuery(overrides: Partial<PaymentsQuery> = {}): PaymentsQuery {
-  return { q: "", status: undefined, overdue: false, page: 1, pageSize: 10, ...overrides }
+  return { q: "", status: undefined, overdue: false, upcoming: false, page: 1, pageSize: 10, ...overrides }
 }
 
 // 상태·연체 조합을 담은 기본 데이터
@@ -284,7 +284,7 @@ describe("filterPayments", () => {
     const input = [...RECORDS].reverse()
     const snapshot = input.map((record) => record.id)
 
-    const result = filterPayments({ q: "", status: undefined, overdue: false }, input, TODAY)
+    const result = filterPayments({ q: "", status: undefined, overdue: false, upcoming: false }, input, TODAY)
 
     expect(input.map((record) => record.id)).toEqual(snapshot)
     expect(result).not.toBe(input)
@@ -293,7 +293,44 @@ describe("filterPayments", () => {
   })
 
   it("페이지 필드 없이 호출할 수 있다", () => {
-    const result = filterPayments({ q: "정산", status: undefined, overdue: false, category: "기타" }, RECORDS, TODAY)
+    const result = filterPayments({ q: "정산", status: undefined, overdue: false, upcoming: false, category: "기타" }, RECORDS, TODAY)
     expect(result.map((record) => record.id)).toEqual(["r4", "r1"])
+  })
+})
+
+describe("7일 내 필터 upcoming (F019)", () => {
+  // TODAY 2026-12-14 기준: 임박 범위 12-14 ~ 12-20
+  const UPCOMING_RECORDS: PaymentRecord[] = [
+    ...RECORDS,
+    makeRecord({ id: "u1", title: "오늘 지급", status: "requested", dueDate: "2026-12-14", category: "경비" }),
+    makeRecord({ id: "u2", title: "이번 주 지급", status: "approved", dueDate: "2026-12-20", category: "정산금" }),
+    makeRecord({ id: "u3", title: "임박 지급완료", status: "paid", dueDate: "2026-12-15" }),
+  ]
+
+  it("요청·승인이고 예정일이 오늘~+6일인 건만, 예정일 순", () => {
+    const result = filterPayments({ q: "", overdue: false, upcoming: true }, UPCOMING_RECORDS, TODAY)
+    // r7(12-21)은 +7일이라 제외, r1·r2는 연체라 제외
+    expect(result.map((record) => record.id)).toEqual(["u1", "u2"])
+  })
+
+  it("연체만과 함께 켜면 빈 결과", () => {
+    expect(filterPayments({ q: "", overdue: true, upcoming: true }, UPCOMING_RECORDS, TODAY)).toEqual([])
+  })
+
+  it("분류와 함께 쓴다", () => {
+    const result = filterPayments({ q: "", overdue: false, upcoming: true, category: "경비" }, UPCOMING_RECORDS, TODAY)
+    expect(result.map((record) => record.id)).toEqual(["u1"])
+  })
+
+  it("상태 필터가 지급완료면 빈 결과", () => {
+    expect(
+      filterPayments({ q: "", status: "paid", overdue: false, upcoming: true }, UPCOMING_RECORDS, TODAY),
+    ).toEqual([])
+  })
+
+  it("queryPayments도 같은 조건으로 건수·합계를 낸다", () => {
+    const result = queryPayments(makeQuery({ upcoming: true }), UPCOMING_RECORDS, TODAY)
+    expect(result.total).toBe(2)
+    expect(result.items.map((item) => item.id)).toEqual(["u1", "u2"])
   })
 })

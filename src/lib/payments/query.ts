@@ -1,8 +1,8 @@
-// 지급 요청 목록 조회: 검색 → 상태 → 연체만 → 분류 → 정렬 → 페이징 (순수 함수, F001·F007·F017)
+// 지급 요청 목록 조회: 검색 → 상태 → 연체만 → 7일 내 → 분류 → 정렬 → 페이징 (순수 함수, F001·F007·F017·F019)
 // 서버가 전체 레코드를 받은 뒤 호출한다. 입력 배열은 변경하지 않는다
 // 필터·정렬(filterPayments)은 목록·CSV(T132)·임박 조건(T143)이 함께 쓴다
 
-import { isOverdue } from "@/lib/payments/rules"
+import { isOverdue, isUpcoming } from "@/lib/payments/rules"
 import type { IsoDate, PaymentListRecord, PaymentsResponse } from "@/lib/payments/types"
 import { toListItem } from "@/lib/payments/views"
 import type { PaymentsFilter, PaymentsQuery } from "@/lib/validations/payments-query"
@@ -34,9 +34,9 @@ export function comparePayments(a: PaymentListRecord, b: PaymentListRecord): num
   return a.id < b.id ? -1 : 1
 }
 
-/** 검색·상태·연체만·분류 필터를 적용하고 정렬한 새 배열 (페이지 무관, 입력 배열은 그대로) */
+/** 검색·상태·연체만·7일 내·분류 필터를 적용하고 정렬한 새 배열 (페이지 무관, 입력 배열은 그대로) */
 export function filterPayments(
-  { q, status, overdue, category }: PaymentsFilter,
+  { q, status, overdue, upcoming, category }: PaymentsFilter,
   records: readonly PaymentListRecord[],
   today: IsoDate,
 ): PaymentListRecord[] {
@@ -47,6 +47,8 @@ export function filterPayments(
     // 상태 필터가 있으면 unknown 건은 자연히 제외된다
     if (status && record.status !== status) return false
     if (overdue && !isOverdue(record, today)) return false
+    // 연체와 임박은 겹치지 않으므로 둘 다 켜면 빈 결과
+    if (upcoming && !isUpcoming(record, today)) return false
     // 옵션 밖 분류 값·빈 분류는 분류를 고르면 제외된다
     if (category && record.category !== category) return false
     return true

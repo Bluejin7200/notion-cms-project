@@ -53,7 +53,7 @@ const CELL_CLASS_BY_INDEX: Record<number, string> = {
 // 계좌는 목록 응답에 없고 화면에도 표시하지 않음 (F008)
 export function PaymentsTable() {
   const [params, setParams] = usePaymentsParams()
-  const { status, overdue, category } = params
+  const { status, overdue, upcoming, category } = params
   // 범위 밖 URL 값은 보정한 값으로 조회 (URL 자체는 아래 effect에서 고침)
   const { q, page } = normalizePaymentsParams(params)
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery(
@@ -61,6 +61,7 @@ export function PaymentsTable() {
       q,
       status: status ?? undefined,
       overdue,
+      upcoming,
       category: category ?? undefined,
       page,
       pageSize: PAYMENTS_PAGE_SIZE,
@@ -68,7 +69,7 @@ export function PaymentsTable() {
   )
 
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0
-  const hasFilters = q !== "" || status !== null || overdue || category !== null
+  const hasFilters = q !== "" || status !== null || overdue || upcoming || category !== null
 
   // URL의 page·q가 API 검증 범위 밖이면 보정한 값으로 URL을 고친다 (page 1은 URL에서 제거)
   useEffect(() => {
@@ -144,7 +145,7 @@ export function PaymentsTable() {
                         variant="outline"
                         size="sm"
                         onClick={() =>
-                          void setParams({ q: null, status: null, overdue: null, category: null, page: null })
+                          void setParams({ q: null, status: null, overdue: null, upcoming: null, category: null, page: null })
                         }
                       >
                         조건 초기화

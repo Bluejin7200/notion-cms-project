@@ -15,6 +15,7 @@ const loadPaymentsParams = createLoader({
   q: parseAsString.withDefault(""),
   status: parseAsStringLiteral(PAYMENT_STATUSES),
   overdue: parseAsBoolean.withDefault(false),
+  upcoming: parseAsBoolean.withDefault(false),
   page: parseAsInteger.withDefault(1),
 })
 
@@ -66,6 +67,7 @@ describe("목록 URL 규칙과의 일관성", () => {
     ...PAYMENT_STATUSES.map((status): [string, PaymentsLinkOptions] => [status, { status }]),
     ["연체", { overdue: true }],
     ["상태+연체", { status: "approved", overdue: true }],
+    ["7일 내", { upcoming: true }],
     ["조건 없음", {}],
   ]
 
@@ -87,7 +89,34 @@ describe("목록 URL 규칙과의 일관성", () => {
       q: "",
       status: options.status ?? null,
       overdue: options.overdue ?? false,
+      upcoming: options.upcoming ?? false,
       page: 1,
+    })
+  })
+})
+
+describe("7일 내 링크 (F019 임박 미리보기 전체 보기)", () => {
+  it("{ upcoming: true } → ?upcoming=true, status·overdue 없음", () => {
+    expect(buildPaymentsHref({ upcoming: true })).toBe(`${PAYMENTS_LIST_PATH}?upcoming=true`)
+  })
+
+  it("upcoming: false는 주소에 넣지 않는다", () => {
+    expect(buildPaymentsHref({ upcoming: false })).toBe(PAYMENTS_LIST_PATH)
+  })
+
+  it("nuqs 파서·API 스키마가 같은 주소를 같은 조건으로 읽는다", () => {
+    const { params } = split(buildPaymentsHref({ upcoming: true }))
+    expect(loadPaymentsParams(params)).toMatchObject({ upcoming: true, overdue: false, status: null })
+    expect(paymentsQuerySchema.parse(Object.fromEntries(params))).toMatchObject({ upcoming: true, overdue: false })
+  })
+
+  it("기존 대시보드 카드 주소는 그대로다", () => {
+    expect(DASHBOARD_CARD_LINKS).toEqual({
+      requested: `${PAYMENTS_LIST_PATH}?status=requested`,
+      approved: `${PAYMENTS_LIST_PATH}?status=approved`,
+      paid: `${PAYMENTS_LIST_PATH}?status=paid`,
+      rejected: `${PAYMENTS_LIST_PATH}?status=rejected`,
+      overdue: `${PAYMENTS_LIST_PATH}?overdue=true`,
     })
   })
 })

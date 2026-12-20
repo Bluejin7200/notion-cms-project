@@ -13,6 +13,7 @@ describe("paymentsQuerySchema", () => {
     expect(paymentsQuerySchema.parse({})).toEqual({
       q: "",
       overdue: false,
+      upcoming: false,
       page: 1,
       pageSize: PAYMENTS_PAGE_SIZE,
     })
@@ -20,7 +21,7 @@ describe("paymentsQuerySchema", () => {
 
   it("연체만 조건 \"true\"는 true로 바꾸고 status는 생략한다", () => {
     const result = paymentsQuerySchema.parse({ overdue: "true" })
-    expect(result).toEqual({ q: "", overdue: true, page: 1, pageSize: 10 })
+    expect(result).toEqual({ q: "", overdue: true, upcoming: false, page: 1, pageSize: 10 })
     expect(result).not.toHaveProperty("status")
   })
 
@@ -31,6 +32,7 @@ describe("paymentsQuerySchema", () => {
       q: "Acme",
       status: "approved",
       overdue: true,
+      upcoming: false,
       page: 2,
       pageSize: PAYMENTS_PAGE_SIZE,
     })
@@ -108,6 +110,7 @@ describe("paymentsFilterSchema", () => {
     expect(paymentsFilterSchema.parse({ q: " a ", category: "경비", page: "3", pageSize: "5" })).toEqual({
       q: "a",
       overdue: false,
+      upcoming: false,
       category: "경비",
     })
   })
@@ -126,5 +129,28 @@ describe("지급 요청 상태 라벨 맵", () => {
     const names = PAYMENT_STATUSES.map((status) => NOTION_STATUS_NAMES[status])
     expect(names).toEqual(["요청", "승인", "지급완료", "반려"])
     expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe("7일 내 조건 upcoming (F019)", () => {
+  it("\"true\"는 true로 바꾼다", () => {
+    expect(paymentsQuerySchema.parse({ upcoming: "true" }).upcoming).toBe(true)
+  })
+
+  it("생략하면 false", () => {
+    expect(paymentsQuerySchema.parse({}).upcoming).toBe(false)
+  })
+
+  it.each(["false", "1", "TRUE", ""])("%o는 한국어 오류로 거부한다", (upcoming) => {
+    const result = paymentsQuerySchema.safeParse({ upcoming })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe("7일 내 조건은 true만 허용합니다.")
+  })
+
+  it("연체만과 함께 넘겨도 스키마는 통과한다 (결과가 빈 목록이 되는 것은 필터 몫)", () => {
+    expect(paymentsFilterSchema.parse({ overdue: "true", upcoming: "true" })).toMatchObject({
+      overdue: true,
+      upcoming: true,
+    })
   })
 })

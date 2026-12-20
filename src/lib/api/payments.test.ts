@@ -46,7 +46,7 @@ function calledUrl() {
   return String(fetchMock.mock.calls.at(-1)?.[0])
 }
 
-const BASE: PaymentsQuery = { q: "", overdue: false, page: 1, pageSize: 10 }
+const BASE: PaymentsQuery = { q: "", overdue: false, upcoming: false, page: 1, pageSize: 10 }
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -60,21 +60,27 @@ afterEach(() => {
 describe("toPaymentsSearchParams", () => {
   it.each<[string, PaymentsQuery, string]>([
     ["기본값만", BASE, "page=1&pageSize=10"],
-    ["완료 기준 예시", { q: "", overdue: true, page: 2, pageSize: 10 }, "page=2&pageSize=10&overdue=true"],
+    ["완료 기준 예시", { ...BASE, overdue: true, page: 2 }, "page=2&pageSize=10&overdue=true"],
     ["q 한글·공백 인코딩", { ...BASE, q: "한빛 출판" }, "page=1&pageSize=10&q=%ED%95%9C%EB%B9%9B+%EC%B6%9C%ED%8C%90"],
     ["q 특수문자 인코딩", { ...BASE, q: "a&b=c" }, "page=1&pageSize=10&q=a%26b%3Dc"],
     ["status 포함", { ...BASE, status: "approved" }, "page=1&pageSize=10&status=approved"],
     ["overdue false는 생략", { ...BASE, overdue: false }, "page=1&pageSize=10"],
     ["category 한글 인코딩", { ...BASE, category: "경비" }, "page=1&pageSize=10&category=%EA%B2%BD%EB%B9%84"],
     ["category undefined는 생략", { ...BASE, category: undefined }, "page=1&pageSize=10"],
+    ["upcoming true (F019)", { ...BASE, upcoming: true }, "page=1&pageSize=10&upcoming=true"],
+    [
+      "upcoming은 category 뒤 (기존 키 순서 유지)",
+      { ...BASE, overdue: true, upcoming: true, category: "경비" },
+      "page=1&pageSize=10&overdue=true&category=%EA%B2%BD%EB%B9%84&upcoming=true",
+    ],
     [
       "전체 조합",
-      { q: "acme", status: "requested", overdue: true, page: 3, pageSize: 20 },
+      { ...BASE, q: "acme", status: "requested", overdue: true, page: 3, pageSize: 20 },
       "page=3&pageSize=20&q=acme&status=requested&overdue=true",
     ],
     [
       "전체 조합 + category (기존 키 순서·값 유지, category는 끝)",
-      { q: "acme", status: "requested", overdue: true, category: "용역비", page: 3, pageSize: 20 },
+      { ...BASE, q: "acme", status: "requested", overdue: true, category: "용역비", page: 3, pageSize: 20 },
       "page=3&pageSize=20&q=acme&status=requested&overdue=true&category=%EC%9A%A9%EC%97%AD%EB%B9%84",
     ],
   ])("%s", (_, query, expected) => {
@@ -409,7 +415,7 @@ describe("상태 변경 성공 후 무효화 범위", () => {
 })
 
 describe("toPaymentsExportSearchParams", () => {
-  const FILTER: PaymentsFilter = { q: "", overdue: false }
+  const FILTER: PaymentsFilter = { q: "", overdue: false, upcoming: false }
 
   it.each<[string, PaymentsFilter, string]>([
     ["조건 없음은 빈 문자열", FILTER, ""],
@@ -419,7 +425,7 @@ describe("toPaymentsExportSearchParams", () => {
     ["category 한글 인코딩", { ...FILTER, category: "용역비" }, "category=%EC%9A%A9%EC%97%AD%EB%B9%84"],
     [
       "전체 조합 (목록과 같은 키 순서)",
-      { q: "acme", status: "requested", overdue: true, category: "경비" },
+      { q: "acme", status: "requested", overdue: true, upcoming: false, category: "경비" },
       "q=acme&status=requested&overdue=true&category=%EA%B2%BD%EB%B9%84",
     ],
   ])("%s", (_, filter, expected) => {
@@ -466,7 +472,7 @@ describe("downloadPaymentsCsv", () => {
       }),
     )
 
-    const { blob, fileName } = await downloadPaymentsCsv({ q: "", overdue: true, status: "approved" })
+    const { blob, fileName } = await downloadPaymentsCsv({ q: "", overdue: true, upcoming: false, status: "approved" })
 
     expect(calledUrl()).toBe("/api/payments/export?status=approved&overdue=true")
     expect(fileName).toBe("지급요청_20261221.csv")
@@ -477,7 +483,7 @@ describe("downloadPaymentsCsv", () => {
   it("조건이 없으면 쿼리스트링 없이 호출한다", async () => {
     fetchMock.mockResolvedValue(new Response("x", { status: 200 }))
 
-    const { fileName } = await downloadPaymentsCsv({ q: "", overdue: false })
+    const { fileName } = await downloadPaymentsCsv({ q: "", overdue: false, upcoming: false })
 
     expect(calledUrl()).toBe("/api/payments/export")
     expect(fileName).toBe(PAYMENTS_CSV_FALLBACK_FILE_NAME)
@@ -486,7 +492,7 @@ describe("downloadPaymentsCsv", () => {
   it("401이면 ApiRequestError(status 401)를 던진다", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ message: "로그인이 필요합니다." }, 401))
 
-    const error = await downloadPaymentsCsv({ q: "", overdue: false }).catch((caught: unknown) => caught)
+    const error = await downloadPaymentsCsv({ q: "", overdue: false, upcoming: false }).catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ApiRequestError)
     expect(error).toMatchObject({ status: 401, message: "로그인이 필요합니다." })
@@ -495,7 +501,7 @@ describe("downloadPaymentsCsv", () => {
   it("JSON이 아닌 오류 본문이면 기본 문구", async () => {
     fetchMock.mockResolvedValue(new Response("Bad Gateway", { status: 502 }))
 
-    await expect(downloadPaymentsCsv({ q: "", overdue: false })).rejects.toMatchObject({
+    await expect(downloadPaymentsCsv({ q: "", overdue: false, upcoming: false })).rejects.toMatchObject({
       status: 502,
       message: "CSV 파일을 내려받지 못했습니다.",
     })

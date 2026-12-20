@@ -5,9 +5,12 @@ import {
   HIDDEN_ACCOUNT_TEXT,
   isMaskedAccount,
   isOverdue,
+  isUpcoming,
   toEvidenceLink,
+  UPCOMING_DAYS,
   toSafeAccount,
 } from "@/lib/payments/rules"
+import { toKstDateString } from "@/lib/date-kst"
 import type { PaymentStatusOrUnknown } from "@/lib/payments/types"
 
 const TODAY = "2026-12-14"
@@ -111,5 +114,69 @@ describe("toEvidenceLink", () => {
 
   it.each([null, "", "   "])("%j는 none이다", (url) => {
     expect(toEvidenceLink(url)).toEqual({ kind: "none" })
+  })
+})
+
+describe("isUpcoming (F019 임박: 오늘 포함 7일)", () => {
+  const BASE_TODAY = "2026-12-18"
+
+  it("임박 범위는 7일", () => {
+    expect(UPCOMING_DAYS).toBe(7)
+  })
+
+  it.each<[string, string | null, boolean]>([
+    ["어제(연체)", "2026-12-17", false],
+    ["오늘", "2026-12-18", true],
+    ["내일", "2026-12-19", true],
+    ["+6일", "2026-12-24", true],
+    ["+7일", "2026-12-25", false],
+    ["빈 예정일", null, false],
+    ["빈 문자열 예정일", "", false],
+  ])("%s → %s", (_, dueDate, expected) => {
+    expect(isUpcoming({ status: "approved", dueDate }, BASE_TODAY)).toBe(expected)
+  })
+
+  it.each<[PaymentStatusOrUnknown, boolean]>([
+    ["requested", true],
+    ["approved", true],
+    ["paid", false],
+    ["rejected", false],
+    ["unknown", false],
+  ])("오늘 예정인 %s 건 → %s", (status, expected) => {
+    expect(isUpcoming({ status, dueDate: BASE_TODAY }, BASE_TODAY)).toBe(expected)
+  })
+
+  it.each<[string, boolean]>([
+    ["2026-12-31", true],
+    ["2027-01-01", true],
+    ["2027-01-03", true],
+    ["2027-01-04", false],
+  ])("월말·연말 경계: 오늘 2026-12-28, 예정일 %s → %s", (dueDate, expected) => {
+    expect(isUpcoming({ status: "requested", dueDate }, "2026-12-28")).toBe(expected)
+  })
+
+  it("UTC 15시(KST 다음 날 0시)에 주입한 now로 오늘을 정한다", () => {
+    const today = toKstDateString(new Date("2026-12-17T15:00:00Z"))
+    expect(today).toBe("2026-12-18")
+    expect(isUpcoming({ status: "approved", dueDate: "2026-12-18" }, today)).toBe(true)
+    expect(isUpcoming({ status: "approved", dueDate: "2026-12-17" }, today)).toBe(false)
+    expect(isOverdue({ status: "approved", dueDate: "2026-12-17" }, today)).toBe(true)
+  })
+
+  it("days를 바꿀 수 있다 (1이면 오늘만)", () => {
+    expect(isUpcoming({ status: "approved", dueDate: BASE_TODAY }, BASE_TODAY, 1)).toBe(true)
+    expect(isUpcoming({ status: "approved", dueDate: "2026-12-19" }, BASE_TODAY, 1)).toBe(false)
+  })
+
+  it("연체와 임박이 동시에 true인 경우가 없다", () => {
+    const statuses: PaymentStatusOrUnknown[] = ["requested", "approved", "paid", "rejected", "unknown"]
+    for (let offset = -10; offset <= 10; offset++) {
+      const day = 8 + offset
+      const dueDate = `2026-12-${String(day).padStart(2, "0")}`
+      for (const status of statuses) {
+        const payment = { status, dueDate }
+        expect(isOverdue(payment, "2026-12-08") && isUpcoming(payment, "2026-12-08")).toBe(false)
+      }
+    }
   })
 })

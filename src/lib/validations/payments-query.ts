@@ -20,6 +20,11 @@ export const paymentsQuerySchema = z.object({
     .literal("true", { error: "연체만 조건은 true만 허용합니다." })
     .optional()
     .transform((value) => value === "true"),
+  // 7일 내(임박)만 (F019). 연체만과 같은 규칙: "true"만 허용, 함께 켜면 결과는 빈 목록
+  upcoming: z
+    .literal("true", { error: "7일 내 조건은 true만 허용합니다." })
+    .optional()
+    .transform((value) => value === "true"),
   // 분류 필터 (F017). 옵션 밖 분류 값을 가진 레코드는 분류를 고르면 제외된다
   category: z.enum(PAYMENT_CATEGORIES, { error: "올바르지 않은 분류입니다." }).optional(),
   page: z.coerce

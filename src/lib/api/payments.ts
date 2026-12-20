@@ -25,7 +25,7 @@ export const paymentsKeys = {
 
 /**
  * 목록 조회 조건 → 쿼리스트링.
- * page·pageSize는 항상, q·status·category는 값이 있을 때, overdue는 true일 때만 싣는다
+ * page·pageSize는 항상, q·status·category는 값이 있을 때, overdue·upcoming은 true일 때만 싣는다
  * (API는 overdue에 "true"만 허용하므로 false를 보내면 400)
  */
 export function toPaymentsSearchParams({ page, pageSize, ...filter }: PaymentsQuery): string {
@@ -35,11 +35,13 @@ export function toPaymentsSearchParams({ page, pageSize, ...filter }: PaymentsQu
 }
 
 /** 필터 조건(q·status·overdue·category)을 쿼리스트링에 싣는다 (목록·CSV 공용, 값 없는 조건은 생략) */
-function appendFilterParams(params: URLSearchParams, { q, status, overdue, category }: PaymentsFilter) {
+function appendFilterParams(params: URLSearchParams, { q, status, overdue, upcoming, category }: PaymentsFilter) {
   if (q) params.set("q", q)
   if (status) params.set("status", status)
   if (overdue) params.set("overdue", "true")
   if (category) params.set("category", category)
+  // 기존 키 순서를 바꾸지 않도록 끝에 둔다
+  if (upcoming) params.set("upcoming", "true")
 }
 
 /** CSV 내보내기 조회 조건 → 쿼리스트링 (page·pageSize 없음, F018) */

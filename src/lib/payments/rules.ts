@@ -1,10 +1,14 @@
 // 지급 요청 판별 규칙 (서버·클라이언트 공용 순수 함수)
-// - 연체 (F007), 계좌 마스킹 (F008), 증빙 링크 (F002)
+// - 연체 (F007), 임박 (F019), 계좌 마스킹 (F008), 증빙 링크 (F002)
 
+import { addDays } from "@/lib/date-kst"
 import type { EvidenceLink, IsoDate, PaymentStatusOrUnknown } from "@/lib/payments/types"
 
-/** 연체 판단 대상 상태 (반려·지급완료·알 수 없음은 지급 대상이 아님) */
+/** 연체·임박 판단 대상 상태 (반려·지급완료·알 수 없음은 지급 대상이 아님) */
 const OVERDUE_TARGET_STATUSES: ReadonlySet<PaymentStatusOrUnknown> = new Set(["requested", "approved"])
+
+/** 임박 범위: 오늘 포함 7일 (PRD 결정 11) */
+export const UPCOMING_DAYS = 7
 
 /**
  * 연체 여부: 지급 예정일 < 오늘 && 상태가 요청·승인
@@ -16,6 +20,20 @@ export function isOverdue(
 ): boolean {
   if (payment.dueDate === null || payment.dueDate === "") return false
   return OVERDUE_TARGET_STATUSES.has(payment.status) && payment.dueDate < today
+}
+
+/**
+ * 임박 여부 (F019): 상태가 요청·승인 && 오늘 ≤ 지급 예정일 ≤ 오늘 + (days - 1)일
+ * 연체(예정일 < 오늘)와 겹치지 않는다. 예정일이 비었으면 임박이 아니다
+ */
+export function isUpcoming(
+  payment: { status: PaymentStatusOrUnknown; dueDate: IsoDate | null },
+  today: IsoDate,
+  days: number = UPCOMING_DAYS,
+): boolean {
+  if (payment.dueDate === null || payment.dueDate === "") return false
+  if (!OVERDUE_TARGET_STATUSES.has(payment.status)) return false
+  return today <= payment.dueDate && payment.dueDate <= addDays(today, days - 1)
 }
 
 /**
