@@ -1619,6 +1619,684 @@
       "verificationCriteria": "src에 examples·예제 언급 0건(예외 기록), /examples 404, 메뉴·검색창에 예제 없음, 홈 기능·FAQ 서비스 내용, build·test·lint 통과, T094 시나리오 1~6 통과",
       "summary": "예제 시스템(/examples·src/examples·components/examples·lib/examples·config/examples)과 예제 전용 UI 9개·copy-button·animated-number·stats 섹션, shiki·es-toolkit 의존성, /example:add·/api:resource 명령 삭제. 홈을 기능 카드 4장·FAQ 4개 서비스 내용으로 교체, mainNav 홈·기능·FAQ, ⌘K 예제 그룹 삭제, README·CLAUDE.md·에이전트 옛 경로 갱신. build·tsc·lint·test(672) 통과, T094 Playwright 시나리오 1~6 통과, 콘솔 오류 0건. 지급 화면·API·인증 동작 변경 없음.",
       "completedAt": "2026-12-17T17:24:46.605Z"
+    },
+    {
+      "id": "b9e5acdc-1c18-4b36-a99a-faac62383849",
+      "name": "[P7] T101 PRD 고도화 범위 반영",
+      "description": "prd-generator로 F014~F019·공개 내역서 페이지·메뉴 구조·데이터 모델 반영 → prd-validator 검증 → 지적 반영, 가정 4·5·18·19 사용자 확정. 상세: docs/tasks/T101-prd-v2-update.md",
+      "status": "completed",
+      "dependencies": [],
+      "createdAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-18T11:10:42.000Z",
+      "relatedFiles": [
+        {
+          "path": "docs/PRD.md",
+          "type": "TO_MODIFY",
+          "description": "PRD"
+        }
+      ],
+      "implementationGuide": "prd-generator → prd-validator → 수정 반영, ROADMAP 진행 메모 기록",
+      "verificationCriteria": "PRD에 F014~F019·지급 내역서 페이지 섹션 반영, prd-validator 지적 반영 완료",
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md.",
+      "completedAt": "2026-12-18T11:10:42.000Z",
+      "summary": "prd-generator로 F014~F019·공개 내역서 페이지·메뉴 구조·데이터 모델(읽기 전용 url 메타) 추가 → prd-validator 조건부 통과 → 지적 전부 반영. 가정 4·5·18·19 사용자 확정(2026-12-18). 커밋 d8261d2"
+    },
+    {
+      "id": "ba8c7ad7-bbb2-4156-acaf-3b387e099348",
+      "name": "[P7] T102+T103+T104 PDF 생성 스파이크",
+      "description": "@react-pdf/renderer 설치(React 19 호환), Noto Sans KR 서브셋 TTF(assets/fonts), outputFileTracingIncludes, Node 런타임 확인용 GET /api/statements/pdf-check(로그인 필요, T121에서 삭제). 실패 기준(가정 12)에 걸리면 인쇄 CSS 대안 전환 후 사용자 확인. T103 단위 테스트, T104 Playwright 검증. F015. 상세: docs/tasks/T102-pdf-spike.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "relatedFiles": [
+        {
+          "path": "next.config.ts",
+          "type": "TO_MODIFY",
+          "description": "글꼴 포함 설정"
+        },
+        {
+          "path": "src/lib/statements/pdf/fonts.ts",
+          "type": "CREATE",
+          "description": "글꼴 등록"
+        },
+        {
+          "path": "src/lib/statements/pdf/render.tsx",
+          "type": "CREATE",
+          "description": "PDF 렌더"
+        },
+        {
+          "path": "src/app/api/statements/pdf-check/route.ts",
+          "type": "CREATE",
+          "description": "스파이크 확인 라우트"
+        }
+      ],
+      "implementationGuide": "T102 파일 구현 단계 순서대로. 글꼴 등록 fonts.ts, 렌더 render.tsx, 한글 긴 줄은 registerHyphenationCallback 글자 단위 분할. 생성 시간 측정 후 결론을 ROADMAP 진행 메모에 기록",
+      "verificationCriteria": "로그인 후 pdf-check 200 application/pdf, 본문 %PDF- 시작, 사용자 육안 한글 정상, npm run build 통과, render.test.ts·route.test.ts 통과, T102 시나리오 1~4 통과",
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+    },
+    {
+      "id": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6",
+      "name": "[P7] T105+T106 서명 유틸 추출·내역서 토큰",
+      "description": "session.ts의 getSecret·sign·상수 시간 비교를 src/lib/auth/signing.ts로 추출해 세션·내역서 공용, 내역서 토큰은 용도 접두사 statement:v1:, 30일 만료. T106 단위 테스트. F014·F015. 상세: docs/tasks/T105-statement-token.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/auth/signing.ts",
+          "type": "CREATE",
+          "description": "공용 서명"
+        },
+        {
+          "path": "src/lib/auth/session.ts",
+          "type": "TO_MODIFY",
+          "description": "서명 유틸 사용"
+        },
+        {
+          "path": "src/lib/statements/token.ts",
+          "type": "CREATE",
+          "description": "내역서 토큰"
+        }
+      ],
+      "implementationGuide": "createStatementToken(id, now) / verifyStatementToken(token, id, now) → { id, exp } | null",
+      "verificationCriteria": "정상 토큰 검증 성공, 위조·만료(exp==now)·다른 id null, signing.test.ts·token.test.ts·기존 session.test.ts 통과",
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+    },
+    {
+      "id": "c6e72fce-6986-47bd-96cd-f34a2a17318a",
+      "name": "[P7] T107+T108 다운로드 헤더·KST 일시 유틸",
+      "description": "RFC 6266·5987 Content-Disposition(buildAttachmentDisposition), 파일명 안전 문자 정리, formatKstDateTime. T108 단위 테스트. F015·F018. 상세: docs/tasks/T107-download-header-utils.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/http/content-disposition.ts",
+          "type": "CREATE",
+          "description": "다운로드 헤더"
+        },
+        {
+          "path": "src/lib/date-kst.ts",
+          "type": "TO_MODIFY",
+          "description": "KST 일시"
+        }
+      ],
+      "implementationGuide": "src/lib/http/content-disposition.ts 신규, date-kst.ts에 formatKstDateTime 추가",
+      "verificationCriteria": "buildAttachmentDisposition 결과에 filename*=UTF-8'' 포함, formatKstDateTime(2026-12-18T15:30Z)='2026-12-19 00:30', 두 테스트 파일 통과",
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+    },
+    {
+      "id": "5b199691-44b1-4e5b-b431-48e4dce214a1",
+      "name": "[P7] T109 Phase 7 마무리",
+      "description": "/check, code-reviewer(session.ts 리팩터·next.config.ts, server-only·node:crypto 경계), 회귀 시나리오, phase-7-done 태그·푸시 후 배포 주소에서 pdf-check 다운로드·한글 확인",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "ba8c7ad7-bbb2-4156-acaf-3b387e099348"
+        },
+        {
+          "taskId": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6"
+        },
+        {
+          "taskId": "c6e72fce-6986-47bd-96cd-f34a2a17318a"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:18.719Z",
+      "updatedAt": "2026-12-20T12:25:18.719Z",
+      "relatedFiles": [
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "Phase 7 ✅"
+        }
+      ],
+      "implementationGuide": "ROADMAP Phase 7 회귀 시나리오 수행",
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 주소 pdf-check 200",
+      "analysisResult": "고도화 v2(F014~F019): 지급 내역서 공유 링크·공개 페이지·PDF, Notion에서 열기·마지막 갱신, 목록 분류 필터·합계, CSV 내보내기, 대시보드 연체·임박 미리보기. 기준 docs/PRD.md, docs/ROADMAP.md(Phase 7~11), 작업 명세 docs/tasks/T1XX-*.md."
+    },
+    {
+      "id": "598b4ee2-bf6a-4ef5-a07c-491afbea121c",
+      "name": "[P8] T110+T111 내역서 도메인 타입·변환·파일명",
+      "description": "PaymentStatement 타입, toStatement(필드 명시 선택·스프레드 금지, 지급완료 아니면 null), buildStatementFileName. T111 단위 테스트. F014·F015. 상세: docs/tasks/T110-statement-view.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "c6e72fce-6986-47bd-96cd-f34a2a17318a"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/statements/view.ts",
+          "type": "CREATE",
+          "description": "내역서 변환"
+        }
+      ],
+      "implementationGuide": "src/lib/statements/types.ts·view.ts 신규",
+      "verificationCriteria": "결과 키가 정확히 12개 허용 목록, 지급완료 아니면 null, 파일명 규칙 충족, view.test.ts 통과"
+    },
+    {
+      "id": "b7886bb3-7f8a-4d8c-837f-0446cf52651d",
+      "name": "[P8] T112+T113 내역서 조회 서비스·링크 발급 API",
+      "description": "getStatement(id, token, now): 토큰 검증 → findPaymentRecord → 지급완료 확인 → toStatement. POST /api/payments/[id]/statement-link: 세션 401 → 재조회 404 → 지급완료 아님 422 → 200 { path, expiresAt }. T113 단위 테스트. F014. 상세: docs/tasks/T112-statement-service-and-link-api.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "fc85dc50-e5b9-430c-a8f5-fc8643b890e6"
+        },
+        {
+          "taskId": "598b4ee2-bf6a-4ef5-a07c-491afbea121c"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/statements/data.ts",
+          "type": "CREATE",
+          "description": "조회 서비스"
+        },
+        {
+          "path": "src/app/api/payments/[id]/statement-link/route.ts",
+          "type": "CREATE",
+          "description": "발급 API"
+        }
+      ],
+      "implementationGuide": "토큰 실패 시 Notion 미호출로 { kind: 'not-found' }",
+      "verificationCriteria": "지급완료 200·요청 건 422·미인증 401, 위조 토큰은 저장소 미호출, 두 테스트 파일 통과"
+    },
+    {
+      "id": "6cecc2a5-7323-4877-a42c-c74cc50a5c49",
+      "name": "[P8] T114+T115+T116 상세 페이지 내역서 링크 복사 버튼",
+      "description": "useMutation + navigator.clipboard.writeText, 지급완료 상세에만 버튼, 성공 토스트(만료일 안내), 클립보드 실패 시 링크 표시 대화상자. T115 단위 테스트, T116 Playwright 검증. F014. 상세: docs/tasks/T114-statement-link-button.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b7886bb3-7f8a-4d8c-837f-0446cf52651d"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/payments/statement-link-button.tsx",
+          "type": "CREATE",
+          "description": "복사 버튼"
+        },
+        {
+          "path": "src/components/payments/payment-detail.tsx",
+          "type": "TO_MODIFY",
+          "description": "버튼 배치"
+        }
+      ],
+      "implementationGuide": "src/lib/api/statements.ts, statement-link-button.tsx, payment-detail.tsx 수정",
+      "verificationCriteria": "statements.test.ts 통과, T114 시나리오 1~5 통과"
+    },
+    {
+      "id": "2f9f4b8d-8369-4a6e-aee9-e0d0408a1373",
+      "name": "[P8] T117+T118 공개 지급 내역서 페이지",
+      "description": "/statements/[id]: 별도 레이아웃(헤더·사이드바 없음), 서버 컴포넌트에서 getStatement, notFound(), noindex·no-referrer·no-store, 인쇄 가능한 단순 레이아웃. T118 Playwright 검증. F014. 상세: docs/tasks/T117-public-statement-page.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b7886bb3-7f8a-4d8c-837f-0446cf52651d"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/statements/[id]/page.tsx",
+          "type": "CREATE",
+          "description": "공개 페이지"
+        },
+        {
+          "path": "src/components/statements/statement-view.tsx",
+          "type": "CREATE",
+          "description": "내역서 화면"
+        }
+      ],
+      "implementationGuide": "T117 파일 구현 단계, next.config.ts 헤더",
+      "verificationCriteria": "쿠키 없이 유효 링크 표시, 잘못된 링크 같은 404, cache-control no-store, robots noindex, T117 시나리오 1~9 통과"
+    },
+    {
+      "id": "684aa5d4-0ac7-44c7-94e3-5538be3b31fe",
+      "name": "[P8] T119+T120 내역서 PDF 문서 컴포넌트",
+      "description": "T102 글꼴 등록 재사용, A4 1쪽, 화면과 같은 항목, renderStatementPdf(statement). T120 단위 테스트. F015. 상세: docs/tasks/T119-statement-pdf-document.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "ba8c7ad7-bbb2-4156-acaf-3b387e099348"
+        },
+        {
+          "taskId": "598b4ee2-bf6a-4ef5-a07c-491afbea121c"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/statements/pdf/statement-document.tsx",
+          "type": "CREATE",
+          "description": "PDF 문서"
+        }
+      ],
+      "implementationGuide": "statement-document.tsx는 hook 없는 순수 함수",
+      "verificationCriteria": "버퍼 %PDF- 시작, 빈 값·긴 제목·서브셋 밖 문자 오류 없음, render.test.ts 통과"
+    },
+    {
+      "id": "0dc71901-26f1-42b3-8b63-6bf3985611d4",
+      "name": "[P8] T121+T122+T123 PDF Route Handler·다운로드 버튼",
+      "description": "GET /api/statements/[id]/pdf: runtime nodejs, 토큰 실패 404(본문 동일), 파일명 헤더, no-store·X-Robots-Tag. 내역서 페이지에 PDF 다운로드 링크, pdf-check 라우트·테스트 삭제. T122 단위 테스트, T123 Playwright 검증. F015. 상세: docs/tasks/T121-statement-pdf-route.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "2f9f4b8d-8369-4a6e-aee9-e0d0408a1373"
+        },
+        {
+          "taskId": "684aa5d4-0ac7-44c7-94e3-5538be3b31fe"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/api/statements/[id]/pdf/route.ts",
+          "type": "CREATE",
+          "description": "PDF API"
+        }
+      ],
+      "implementationGuide": "T121 파일 구현 단계",
+      "verificationCriteria": "유효 토큰 200 application/pdf + attachment filename*=, 잘못된 토큰 404, pdf-check 404, route.test.ts 통과, T121 시나리오 1~6 통과"
+    },
+    {
+      "id": "2a639715-b842-4dd1-8a37-2a9e13f00200",
+      "name": "[P8] T124 Phase 8 마무리",
+      "description": "/check, code-reviewer(공개 라우트 민감 필드 누출·토큰 상수 시간 비교·server-only 경계·응답 헤더), 회귀 시나리오, phase-8-done 태그·푸시, 배포 주소 스모크",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "6cecc2a5-7323-4877-a42c-c74cc50a5c49"
+        },
+        {
+          "taskId": "0dc71901-26f1-42b3-8b63-6bf3985611d4"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "relatedFiles": [
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "Phase 8 ✅"
+        }
+      ],
+      "implementationGuide": "ROADMAP Phase 8 회귀 시나리오 수행",
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 스모크(회귀 7~9) 통과"
+    },
+    {
+      "id": "08708439-a897-47a7-a660-3c87bbcc35d6",
+      "name": "[P9] T125+T126 분류 필터·금액 합계(조회 조건·질의·응답)",
+      "description": "paymentsQuerySchema에 category, filterPayments 분리(CSV 재사용), PaymentsResponse.totalAmount(필터 결과 전체 합, null 금액 0). T126 단위 테스트. F017. 상세: docs/tasks/T125-category-filter-and-total.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/payments/query.ts",
+          "type": "TO_MODIFY",
+          "description": "필터·합계"
+        }
+      ],
+      "implementationGuide": "payments-query.ts·query.ts·types.ts 수정",
+      "verificationCriteria": "?category=경비 경비 건만, totalAmount가 페이지와 무관, 세 테스트 파일 통과"
+    },
+    {
+      "id": "89fe4b6b-6678-4ff1-b85e-d0d888387c50",
+      "name": "[P9] T127+T128+T129 툴바 분류 필터·건수·합계 표시",
+      "description": "nuqs category, 조건 변경 시 page 초기화, 'N건 · 합계 ₩X' 표시. T128 단위 테스트, T129 Playwright 검증. F017. 상세: docs/tasks/T127-toolbar-category-and-total.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/payments/payments-toolbar.tsx",
+          "type": "TO_MODIFY",
+          "description": "분류 필터"
+        }
+      ],
+      "implementationGuide": "use-payments-params.ts·api/payments.ts·payments-toolbar.tsx·payments-table.tsx 수정",
+      "verificationCriteria": "분류 선택 → URL ?category=, 새로고침 유지, 합계 표시, payments.test.ts 통과, T127 시나리오 1~7 통과"
+    },
+    {
+      "id": "41dc0f5f-ea7c-41de-b357-ca954a354183",
+      "name": "[P9] T130+T131 CSV 변환",
+      "description": "escapeCsvCell(수식 주입 방지 ' 접두, 전각 포함), toPaymentsCsv(BOM + 헤더 9열 + CRLF, 계좌·증빙·메모·반려 사유 제외). T131 단위 테스트. F018. 상세: docs/tasks/T130-payments-csv.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/payments/csv.ts",
+          "type": "CREATE",
+          "description": "CSV 변환"
+        }
+      ],
+      "implementationGuide": "src/lib/payments/csv.ts 신규",
+      "verificationCriteria": "=SUM(A1) 셀이 '=SUM(A1), BOM·CRLF, csv.test.ts 통과"
+    },
+    {
+      "id": "e75fc4a7-a727-4c18-b21a-0507e13843f3",
+      "name": "[P9] T132+T133 CSV 내보내기 API",
+      "description": "GET /api/payments/export: 페이지 무시 조회 조건 스키마, 정렬 동일, 스트리밍 응답, 파일명 헤더(T107). T133 단위 테스트. F018. 상세: docs/tasks/T132-payments-export-api.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "c6e72fce-6986-47bd-96cd-f34a2a17318a"
+        },
+        {
+          "taskId": "41dc0f5f-ea7c-41de-b357-ca954a354183"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/api/payments/export/route.ts",
+          "type": "CREATE",
+          "description": "CSV API"
+        }
+      ],
+      "implementationGuide": "export/route.ts 신규, payments-query.ts 수정",
+      "verificationCriteria": "200 text/csv; charset=utf-8 + attachment filename*=, 미인증 401, 잘못된 조건 400, route.test.ts 통과"
+    },
+    {
+      "id": "e8a30604-61cc-4f75-863a-b855dc37c302",
+      "name": "[P9] T134+T135+T136 CSV 다운로드 버튼",
+      "description": "fetch → Blob → 임시 링크 다운로드, 다운로드 중 비활성, 실패·401 토스트. T135 단위 테스트, T136 Playwright 검증. F018. 상세: docs/tasks/T134-export-button.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "89fe4b6b-6678-4ff1-b85e-d0d888387c50"
+        },
+        {
+          "taskId": "e75fc4a7-a727-4c18-b21a-0507e13843f3"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/payments/payments-export-button.tsx",
+          "type": "CREATE",
+          "description": "CSV 버튼"
+        }
+      ],
+      "implementationGuide": "payments-export-button.tsx 신규, 툴바에 배치",
+      "verificationCriteria": "현재 조건으로 CSV 다운로드, payments.test.ts 통과, T134 시나리오 1~6 통과"
+    },
+    {
+      "id": "ba2485f3-556a-4dac-93b5-575266794929",
+      "name": "[P9] T137 Phase 9 마무리",
+      "description": "/check, code-reviewer(CSV 민감 필드·수식 주입·응답 헤더), 회귀, phase-9-done 태그·푸시, 배포 확인",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "e8a30604-61cc-4f75-863a-b855dc37c302"
+        }
+      ],
+      "createdAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "relatedFiles": [
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "Phase 9 ✅"
+        }
+      ],
+      "implementationGuide": "ROADMAP Phase 9 회귀 시나리오 수행",
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인"
+    },
+    {
+      "id": "de8b5006-389c-4bba-a29d-404567777496",
+      "name": "[P10] T138+T139 Notion URL 필드·캐시 조회 시각 fetchedAt",
+      "description": "readNotionUrl, PaymentRecord.notionUrl(toDetail에만 포함, 목록·CSV·내역서 제외), getCachedPaymentsSnapshot(): { records, fetchedAt }, 캐시 키 payments-records-v2, 목록·요약 응답에 fetchedAt. T139 단위 테스트. F016. 상세: docs/tasks/T138-notion-url-and-fetched-at.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/payments/cache.ts",
+          "type": "TO_MODIFY",
+          "description": "스냅샷·fetchedAt"
+        }
+      ],
+      "implementationGuide": "payment-mapper.ts, payments/{types,views,cache,data}.ts, 목록·요약 route 수정",
+      "verificationCriteria": "상세 응답에 notionUrl, 목록 항목에 없음, 목록·요약 응답에 fetchedAt(ISO), 다섯 테스트 파일 통과"
+    },
+    {
+      "id": "5ca4b817-4719-413e-88f8-2ea59e82b642",
+      "name": "[P10] T140+T141+T142 Notion에서 열기·마지막 갱신 표시",
+      "description": "formatRelativeTime(fetchedAt, now), last-updated.tsx(마운트 후에만 상대 시간, 30초 간격 갱신, 마우스 오버 KST 절대 시각), 상세 'Notion에서 열기'(https만, 새 탭). T141 단위 테스트, T142 Playwright 검증. F016. 상세: docs/tasks/T140-notion-link-and-last-updated.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "de8b5006-389c-4bba-a29d-404567777496"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/payments/last-updated.tsx",
+          "type": "CREATE",
+          "description": "마지막 갱신"
+        }
+      ],
+      "implementationGuide": "format.ts, last-updated.tsx, payment-detail.tsx, payments-toolbar.tsx, dashboard/page.tsx",
+      "verificationCriteria": "링크 target=_blank·rel, '마지막 갱신 n초 전', 하이드레이션 경고 0건, format.test.ts 통과, T140 시나리오 1~6 통과"
+    },
+    {
+      "id": "eb836572-ccfd-47d4-975f-b781ef7f5c6e",
+      "name": "[P10] T143+T144 임박 판단·미리보기 도메인·upcoming 조건",
+      "description": "isUpcoming(오늘~+6일, 요청·승인), buildPaymentsPreview(records, today, { limit: 5 }), 목록 upcoming 조회 조건, buildPaymentsHref({ upcoming: true }). T144 단위 테스트. F019. 상세: docs/tasks/T143-upcoming-and-preview.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "src/lib/payments/preview.ts",
+          "type": "CREATE",
+          "description": "미리보기"
+        }
+      ],
+      "implementationGuide": "rules.ts, preview.ts(신규), query.ts, payments-query.ts, links.ts, types.ts",
+      "verificationCriteria": "+6일 true·+7일 false, 미리보기 최대 5건 + 전체 건수, 다섯 테스트 파일 통과"
+    },
+    {
+      "id": "a3e8785f-4bfa-4635-ba71-ad882a25e931",
+      "name": "[P10] T145+T146 요약 API에 미리보기 포함",
+      "description": "같은 스냅샷에서 summarizePayments + buildPaymentsPreview, 응답 preview.overdue·preview.upcoming({ items, total }), 미리보기 항목에 계좌 없음. T146 단위 테스트. F019. 상세: docs/tasks/T145-summary-preview-api.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "de8b5006-389c-4bba-a29d-404567777496"
+        },
+        {
+          "taskId": "eb836572-ccfd-47d4-975f-b781ef7f5c6e"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "src/app/api/payments/summary/route.ts",
+          "type": "TO_MODIFY",
+          "description": "미리보기 포함"
+        }
+      ],
+      "implementationGuide": "summary/route.ts, types.ts 수정",
+      "verificationCriteria": "응답에 preview 포함, 401·502·503 케이스, route.test.ts 통과"
+    },
+    {
+      "id": "fd8d85c8-4998-4ab1-8d95-bc3bf2784078",
+      "name": "[P10] T147+T148+T149 대시보드 미리보기·목록 7일 내 토글",
+      "description": "payment-preview-lists.tsx(연체·임박, 행 클릭 → 상세, 전체 보기 → 조건 목록, 빈 상태·스켈레톤), 툴바 '7일 내' 토글 URL upcoming=true. T148 단위 테스트, T149 Playwright 검증. F019. 상세: docs/tasks/T147-dashboard-preview-and-upcoming-toggle.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "89fe4b6b-6678-4ff1-b85e-d0d888387c50"
+        },
+        {
+          "taskId": "5ca4b817-4719-413e-88f8-2ea59e82b642"
+        },
+        {
+          "taskId": "a3e8785f-4bfa-4635-ba71-ad882a25e931"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "src/components/payments/payment-preview-lists.tsx",
+          "type": "CREATE",
+          "description": "미리보기"
+        }
+      ],
+      "implementationGuide": "dashboard/page.tsx, use-payments-params.ts, api/payments.ts, payments-toolbar.tsx",
+      "verificationCriteria": "미리보기 행 → 상세, 전체 보기 total 일치, 토글 URL, payments.test.ts 통과, T147 시나리오 1~8 통과"
+    },
+    {
+      "id": "298ffdad-2ec2-4737-adee-3d01a16fe198",
+      "name": "[P10] T150 Phase 10 마무리",
+      "description": "/check, code-reviewer(캐시 형태·키 변경, notionUrl 누출 경로), 회귀, phase-10-done 태그·푸시, 배포 직후 새로고침 버튼으로 캐시 만료 확인",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "fd8d85c8-4998-4ab1-8d95-bc3bf2784078"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "Phase 10 ✅"
+        }
+      ],
+      "implementationGuide": "ROADMAP Phase 10 회귀 시나리오 1~7",
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 확인"
+    },
+    {
+      "id": "c5a0fde2-b78a-466e-bf5f-ef5126c9601d",
+      "name": "[P11] T151 README·CLAUDE.md 고도화 반영",
+      "description": "README 라우트·API 표(신규 4개), 공개 내역서 흐름·링크 위험(30일), 글꼴 OFL 출처, CLAUDE.md 아키텍처에 statements 공개 라우트·src/lib/statements/. 상세: docs/tasks/T151-docs-v2.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "298ffdad-2ec2-4737-adee-3d01a16fe198"
+        },
+        {
+          "taskId": "2a639715-b842-4dd1-8a37-2a9e13f00200"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "README.md",
+          "type": "TO_MODIFY",
+          "description": "문서"
+        }
+      ],
+      "implementationGuide": "T151 파일 구현 단계",
+      "verificationCriteria": "README 신규 경로 4개 반영, pdf-check 언급 0건"
+    },
+    {
+      "id": "fc734ce5-e18d-4f3c-af90-a2de7c0293b7",
+      "name": "[P11] T152+T153 최종 배포 점검·배포 스모크",
+      "description": "토큰 없는 빌드, npm audit --omit=dev, .env.local 미커밋, Vercel 함수 크기·Node 24.x·환경변수·assets/fonts 포함 확인. T153 배포 주소 Playwright 스모크. 상세: docs/tasks/T152-final-deploy-check.md",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "c5a0fde2-b78a-466e-bf5f-ef5126c9601d"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "docs/tasks/T152-final-deploy-check.md",
+          "type": "REFERENCE",
+          "description": "명세"
+        }
+      ],
+      "implementationGuide": "T152 파일 구현 단계",
+      "verificationCriteria": "빌드 통과, audit 결과 기록, 배포 주소 시나리오 1~8 통과"
+    },
+    {
+      "id": "9abf5dff-190f-45be-a90d-742f2740fdda",
+      "name": "[P11] T154 최종 마무리",
+      "description": "/check, code-reviewer(phase-6-done..HEAD v2 전체) 반드시 수정 0건, 최종 회귀 1~9, phase-11-done 태그·푸시",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "fc734ce5-e18d-4f3c-af90-a2de7c0293b7"
+        }
+      ],
+      "createdAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "relatedFiles": [
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "v2 ✅"
+        }
+      ],
+      "implementationGuide": "ROADMAP Phase 11 회귀 시나리오",
+      "verificationCriteria": "/check·code-reviewer 통과, 최종 회귀 통과, phase-11-done"
     }
   ]
 }
