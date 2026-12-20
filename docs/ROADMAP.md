@@ -445,6 +445,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-21] **T130·T132 결정**: 수식 주입 방지 시작 문자는 작업 파일 본문보다 넓은 가정 15 기준(LF·전각 포함). CSV 응답은 `ReadableStream`(start에 BOM+머리글, pull마다 500행), Notion 조회·필터는 스트림 시작 전에 끝내 오류를 JSON으로 응답. 스트리밍용 `toPaymentsCsvHeader`·`toPaymentsCsvRow` 분리
 - [2026-12-21] **T137 리뷰 반영**: `src/lib/api/payments.ts` 연속 빈 줄 정리, CSV 오류 본문 타입을 `ApiError`로 재사용(type import라 번들 영향 없음). 미반영: CSV 401 시 로그인 화면 이동 없이 토스트만(데모 범위, 목록 자체의 401 안내가 이미 있음), `X-Content-Type-Options: nosniff`(선택). 참고: 정상 제목 `-5 환불`에도 `'`가 붙는 것은 PRD가 수용한 한계
 - [2026-12-21] **T137 CSV 사용자 확인**: Numbers에서 `지급요청_20261221.csv`(용역비 7건) 열기 — 한글 정상, 9열, 금액 숫자 인식, 연체 여부가 KST 오늘(12-21) 기준과 일치. 샘플에 수식 시작 문자 제목이 없어 `'` 접두 표시는 단위 테스트로만 확인
+- [2026-12-21] **T137 배포 확인**: `phase-9-done` 푸시 후 약 1분 뒤 반영. 홈 200, export 미인증 401·`?category=없음` 400, 로그인 후 `?category=용역비&page=2` → 200 `text/csv; charset=utf-8`·`private, no-store`·한글 `filename*`(`지급요청_20261221.csv`), BOM `EF BB BF`, 7행 = 목록 `total` 7(page 무시)
 
 ### 로드맵 개정 이력
 
