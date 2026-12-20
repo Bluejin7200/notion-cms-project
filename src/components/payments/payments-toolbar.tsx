@@ -17,7 +17,13 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { usePaymentsParams } from "@/hooks/use-payments-params"
 import { PAYMENTS_QUERY_MAX_LENGTH } from "@/lib/validations/payments-query"
-import { PAYMENT_STATUS_LABELS, PAYMENT_STATUSES, type PaymentStatus } from "@/lib/payments/types"
+import {
+  isPaymentCategory,
+  PAYMENT_CATEGORIES,
+  PAYMENT_STATUS_LABELS,
+  PAYMENT_STATUSES,
+  type PaymentStatus,
+} from "@/lib/payments/types"
 
 const ALL = "all"
 const OVERDUE_SWITCH_ID = "payments-overdue-only"
@@ -27,14 +33,19 @@ const statusOptions = [
   ...PAYMENT_STATUSES.map((status) => ({ label: PAYMENT_STATUS_LABELS[status], value: status })),
 ]
 
+const categoryOptions = [
+  { label: "전체 분류", value: ALL },
+  ...PAYMENT_CATEGORIES.map((category) => ({ label: category, value: category })),
+]
+
 function isPaymentStatus(value: string): value is PaymentStatus {
   return (PAYMENT_STATUSES as readonly string[]).includes(value)
 }
 
-// 지급 요청 목록 툴바: 검색(디바운스)·상태 필터·연체만 토글·새로고침
+// 지급 요청 목록 툴바: 검색(디바운스)·상태·분류 필터·연체만 토글·새로고침
 // 조건을 바꾸면 page는 null(= 1, URL에서 제거)로 초기화
 export function PaymentsToolbar() {
-  const [{ q, status, overdue }, setParams] = usePaymentsParams()
+  const [{ q, status, overdue, category }, setParams] = usePaymentsParams()
 
   // 입력은 즉시 반영하고, URL(조회 조건) 갱신은 300ms 디바운스
   const [search, setSearch] = useState(q)
@@ -79,6 +90,24 @@ export function PaymentsToolbar() {
         </SelectTrigger>
         <SelectContent>
           {statusOptions.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        items={categoryOptions}
+        value={category ?? ALL}
+        onValueChange={(value) => {
+          void setParams({ category: value && isPaymentCategory(value) ? value : null, page: null })
+        }}
+      >
+        <SelectTrigger className="w-full sm:w-32" aria-label="분류 필터">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {categoryOptions.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>

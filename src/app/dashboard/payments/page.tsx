@@ -15,7 +15,7 @@ export default function PaymentsPage() {
     <>
       <PageHeader
         title="지급 요청"
-        description="지급 요청을 검색하고 상태·연체 여부로 처리할 건을 찾습니다."
+        description="지급 요청을 검색하고 상태·분류·연체 여부로 처리할 건을 찾습니다."
       />
       <Card>
         <CardContent className="flex flex-col gap-4">

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/common/empty-state"
 import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
+import { PaymentsTotal } from "@/components/payments/payments-total"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -51,7 +52,7 @@ const CELL_CLASS_BY_INDEX: Record<number, string> = {
 // 계좌는 목록 응답에 없고 화면에도 표시하지 않음 (F008)
 export function PaymentsTable() {
   const [params, setParams] = usePaymentsParams()
-  const { status, overdue } = params
+  const { status, overdue, category } = params
   // 범위 밖 URL 값은 보정한 값으로 조회 (URL 자체는 아래 effect에서 고침)
   const { q, page } = normalizePaymentsParams(params)
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery(
@@ -59,13 +60,14 @@ export function PaymentsTable() {
       q,
       status: status ?? undefined,
       overdue,
+      category: category ?? undefined,
       page,
       pageSize: PAYMENTS_PAGE_SIZE,
     })
   )
 
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0
-  const hasFilters = q !== "" || status !== null || overdue
+  const hasFilters = q !== "" || status !== null || overdue || category !== null
 
   // URL의 page·q가 API 검증 범위 밖이면 보정한 값으로 URL을 고친다 (page 1은 URL에서 제거)
   useEffect(() => {
@@ -98,6 +100,11 @@ export function PaymentsTable() {
 
   return (
     <div className="@container flex flex-col gap-4">
+      {/* 결과 건수·합계 (필터 결과 전체 기준, 페이지와 무관) */}
+      <PaymentsTotal
+        summary={data ? { total: data.total, totalAmount: data.totalAmount } : null}
+        stale={isPlaceholderData}
+      />
       <Table className={cn(isPlaceholderData && "opacity-60 transition-opacity")}>
         <TableHeader>
           <TableRow>
@@ -127,13 +134,13 @@ export function PaymentsTable() {
                   <EmptyState
                     icon={FileSearch}
                     title="조건에 맞는 지급 요청이 없습니다."
-                    description="검색어나 상태·연체 조건을 바꿔보세요."
+                    description="검색어나 상태·분류·연체 조건을 바꿔보세요."
                     action={
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() =>
-                          void setParams({ q: null, status: null, overdue: null, page: null })
+                          void setParams({ q: null, status: null, overdue: null, category: null, page: null })
                         }
                       >
                         조건 초기화
@@ -187,8 +194,7 @@ export function PaymentsTable() {
       </Table>
 
       {data && (
-        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-          <p className="text-sm text-muted-foreground">총 {data.total}건</p>
+        <div className="flex justify-center sm:justify-end">
           <DataPagination
             className="sm:mx-0 sm:w-auto"
             page={page}

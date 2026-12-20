@@ -55,10 +55,17 @@ describe("toPaymentsSearchParams", () => {
     ["q 특수문자 인코딩", { ...BASE, q: "a&b=c" }, "page=1&pageSize=10&q=a%26b%3Dc"],
     ["status 포함", { ...BASE, status: "approved" }, "page=1&pageSize=10&status=approved"],
     ["overdue false는 생략", { ...BASE, overdue: false }, "page=1&pageSize=10"],
+    ["category 한글 인코딩", { ...BASE, category: "경비" }, "page=1&pageSize=10&category=%EA%B2%BD%EB%B9%84"],
+    ["category undefined는 생략", { ...BASE, category: undefined }, "page=1&pageSize=10"],
     [
       "전체 조합",
       { q: "acme", status: "requested", overdue: true, page: 3, pageSize: 20 },
       "page=3&pageSize=20&q=acme&status=requested&overdue=true",
+    ],
+    [
+      "전체 조합 + category (기존 키 순서·값 유지, category는 끝)",
+      { q: "acme", status: "requested", overdue: true, category: "용역비", page: 3, pageSize: 20 },
+      "page=3&pageSize=20&q=acme&status=requested&overdue=true&category=%EC%9A%A9%EC%97%AD%EB%B9%84",
     ],
   ])("%s", (_, query, expected) => {
     expect(toPaymentsSearchParams(query)).toBe(expected)
@@ -70,6 +77,7 @@ describe("toPaymentsSearchParams", () => {
     expect(params.has("overdue")).toBe(false)
     expect(params.has("q")).toBe(false)
     expect(params.has("status")).toBe(false)
+    expect(params.has("category")).toBe(false)
   })
 })
 
@@ -118,6 +126,14 @@ describe("paymentsKeys", () => {
 
   it("조건이 다르면 list 키도 다르다", () => {
     expect(paymentsKeys.list(BASE)).not.toEqual(paymentsKeys.list({ ...BASE, page: 2 }))
+  })
+
+  it("분류만 다른 조건도 list 키가 다르다", () => {
+    const expense = paymentsKeys.list({ ...BASE, category: "경비" })
+
+    expect(expense).not.toEqual(paymentsKeys.list(BASE))
+    expect(expense).not.toEqual(paymentsKeys.list({ ...BASE, category: "기타" }))
+    expect(expense).toEqual(paymentsKeys.list({ ...BASE, category: "경비" }))
   })
 })
 

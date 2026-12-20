@@ -31,6 +31,11 @@ export const PAYMENT_CATEGORIES = ["정산금", "용역비", "경비", "기타"]
 
 export type PaymentCategory = (typeof PAYMENT_CATEGORIES)[number]
 
+/** 문자열이 분류 옵션 이름인지 (툴바 Select 값 판별용) */
+export function isPaymentCategory(value: string): value is PaymentCategory {
+  return (PAYMENT_CATEGORIES as readonly string[]).includes(value)
+}
+
 /** 목록 기본 페이지 크기 */
 export const PAYMENTS_PAGE_SIZE = 10
 

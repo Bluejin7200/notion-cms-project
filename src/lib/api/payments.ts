@@ -20,14 +20,15 @@ export const paymentsKeys = {
 
 /**
  * 목록 조회 조건 → 쿼리스트링.
- * page·pageSize는 항상, q·status는 값이 있을 때, overdue는 true일 때만 싣는다
+ * page·pageSize는 항상, q·status·category는 값이 있을 때, overdue는 true일 때만 싣는다
  * (API는 overdue에 "true"만 허용하므로 false를 보내면 400)
  */
-export function toPaymentsSearchParams({ q, status, overdue, page, pageSize }: PaymentsQuery): string {
+export function toPaymentsSearchParams({ q, status, overdue, category, page, pageSize }: PaymentsQuery): string {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
   if (q) params.set("q", q)
   if (status) params.set("status", status)
   if (overdue) params.set("overdue", "true")
+  if (category) params.set("category", category)
   return params.toString()
 }
 

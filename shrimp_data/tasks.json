@@ -2000,14 +2000,14 @@
       "id": "89fe4b6b-6678-4ff1-b85e-d0d888387c50",
       "name": "[P9] T127+T128+T129 툴바 분류 필터·건수·합계 표시",
       "description": "nuqs category, 조건 변경 시 page 초기화, 'N건 · 합계 ₩X' 표시. T128 단위 테스트, T129 Playwright 검증. F017. 상세: docs/tasks/T127-toolbar-category-and-total.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T13:54:19.000Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payments-toolbar.tsx",
@@ -2016,7 +2016,9 @@
         }
       ],
       "implementationGuide": "use-payments-params.ts·api/payments.ts·payments-toolbar.tsx·payments-table.tsx 수정",
-      "verificationCriteria": "분류 선택 → URL ?category=, 새로고침 유지, 합계 표시, payments.test.ts 통과, T127 시나리오 1~7 통과"
+      "verificationCriteria": "분류 선택 → URL ?category=, 새로고침 유지, 합계 표시, payments.test.ts 통과, T127 시나리오 1~7 통과",
+      "completedAt": "2026-12-20T13:54:19.000Z",
+      "summary": "nuqs category·분류 Select(page 초기화), PaymentsTotal \"N건 · 합계 ₩X\"(스켈레톤·흐림·툴팁), 0건도 표시. 테스트 신규 4개, 전체 884개. Playwright 시나리오 1~7 통과, 콘솔 오류 0"
     },
     {
       "id": "41dc0f5f-ea7c-41de-b357-ca954a354183",
