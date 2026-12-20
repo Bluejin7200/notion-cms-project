@@ -2048,7 +2048,7 @@
       "id": "e75fc4a7-a727-4c18-b21a-0507e13843f3",
       "name": "[P9] T132+T133 CSV 내보내기 API",
       "description": "GET /api/payments/export: 페이지 무시 조회 조건 스키마, 정렬 동일, 스트리밍 응답, 파일명 헤더(T107). T133 단위 테스트. F018. 상세: docs/tasks/T132-payments-export-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "c6e72fce-6986-47bd-96cd-f34a2a17318a"
@@ -2058,7 +2058,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T15:22:05.797Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/export/route.ts",
@@ -2067,7 +2067,9 @@
         }
       ],
       "implementationGuide": "export/route.ts 신규, payments-query.ts 수정",
-      "verificationCriteria": "200 text/csv; charset=utf-8 + attachment filename*=, 미인증 401, 잘못된 조건 400, route.test.ts 통과"
+      "verificationCriteria": "200 text/csv; charset=utf-8 + attachment filename*=, 미인증 401, 잘못된 조건 400, route.test.ts 통과",
+      "summary": "GET /api/payments/export 신규: 세션 401, paymentsFilterSchema 400(page·pageSize 무시), listPaymentRecords→filterPayments, ReadableStream 500행 묶음 스트리밍, text/csv; charset=utf-8·RFC 5987 한글 파일명(KST)·private no-store, Notion 오류 list 규칙. route.test.ts 19개, 전체 952개·lint·tsc 통과, dev 서버에서 BOM·행 수 일치 확인. payments-query.ts는 수정 불필요(T125 스키마 재사용)",
+      "completedAt": "2026-12-20T15:22:05.796Z"
     },
     {
       "id": "e8a30604-61cc-4f75-863a-b855dc37c302",
