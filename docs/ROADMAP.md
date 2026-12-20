@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 8 진행 중, T110~T123 완료, 다음 작업 T124
+- **현재 진행**: Phase 8 완료(phase-8-done), 다음 작업 T125 (Phase 9)
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -148,7 +148,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | 5 | 목록 → 상세 → 승인 처리 (샘플, 끝나면 Notion에서 원복) | v1 동작 그대로 |
 | 6 | 배포 주소(phase-7-done 푸시 후)에서 4번 | 200, 사용자가 PDF 한글 확인 |
 
-### Phase 8: 지급 내역서
+### Phase 8: 지급 내역서 ✅
 
 **목표**: 관리자가 지급완료 건의 서명 링크를 복사해 요청자에게 전달하면, 요청자가 로그인 없이 내역서를 보고 PDF로 내려받는다
 **완료 기준**: 지급완료 샘플 건에서 링크 복사 → 쿠키 없는 브라우저에서 내역서 표시 → PDF 다운로드(파일명 규칙·한글 정상), 위조·`t` 누락·다른 건 id·요청 상태 건 링크는 같은 404, 내역서 HTML·PDF에 메모·반려 사유·증빙·Notion URL 없음, `npm test` 통과, `/check`·`code-reviewer`(공개 라우트·토큰·응답 헤더) 통과, 회귀 시나리오 통과, 배포 주소 스모크 통과
@@ -191,7 +191,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - See: `docs/tasks/T121-statement-pdf-route.md`
 - [x] T122 T121 단위 테스트 ✅ (10개) — 케이스: 토큰 실패 6종 404 + 서비스·렌더 미호출 / 정상 헤더 4종 / Notion 429 → 503 / 렌더 실패 → 500 고정 문구 (상세: T121 파일)
 - [x] T123 Playwright MCP 검증 ✅ — 내역서 → PDF 다운로드 이벤트·헤더, 위조 토큰 PDF 404, 사용자 PDF 육안 확인 (상세: T121 파일)
-- [ ] T124 Phase 8 마무리 🔜 다음 — `/check`, `code-reviewer`(공개 라우트에서 민감 필드 누출·토큰 비교 상수 시간·`server-only` 경계·응답 헤더), 회귀 시나리오, `phase-8-done` 태그·푸시, 배포 주소 스모크
+- [x] T124 Phase 8 마무리 ✅ — `/check` 통과(lint·`tsc --noEmit`·테스트 859개, 대상 20개 파일 규칙 위반 0건). `code-reviewer` 반드시 수정 0건, 권장 1건 반영(공개 PDF 라우트의 Notion 오류 문구를 고정 안내로). 로컬 회귀 1~6·9 통과(Notion 쓰기 없음). `phase-8-done` 태그·푸시, 배포 주소 확인(회귀 7·8)은 진행 메모에 기록 — `/check`, `code-reviewer`(공개 라우트에서 민감 필드 누출·토큰 비교 상수 시간·`server-only` 경계·응답 헤더), 회귀 시나리오, `phase-8-done` 태그·푸시, 배포 주소 스모크
 
 **Playwright 회귀 시나리오 (Phase 8 완료 확인)** — Notion 샘플 데이터, Notion 쓰기 없음
 
@@ -228,7 +228,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 | T136 | T134 화면 검증 | E2E | F018 | - (Playwright MCP) | T135 | S | T134 파일 시나리오 1~6 통과 |
 | T137 | Phase 9 마무리 | 마무리 | - | - | T125~T136 | S | `/check`·`code-reviewer` 통과, 회귀 시나리오 통과, `phase-9-done` 푸시 후 배포 확인 |
 
-- [ ] T125 분류 필터·금액 합계 — `category` 스키마, `filterPayments` 분리(CSV 재사용), `PaymentsResponse.totalAmount`
+- [ ] T125 🔜 다음 분류 필터·금액 합계 — `category` 스키마, `filterPayments` 분리(CSV 재사용), `PaymentsResponse.totalAmount`
   - See: `docs/tasks/T125-category-filter-and-total.md`
 - [ ] T126 T125 단위 테스트 — 케이스: 분류 4종·잘못된 값 400 / 분류+상태+연체 조합 / 합계가 페이지와 무관 / null 금액 0 / 빈 결과 0 / 옵션 밖 분류 제외 (상세: T125 파일)
 - [ ] T127 툴바 분류 필터·건수·합계 — nuqs `category`, 조건 변경 시 page 초기화, 합계 줄
@@ -440,6 +440,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [2026-12-20] **T112 새 Route Handler 타입**: `RouteContext<"...">`는 생성 타입이라 새 라우트를 만들면 `npx next typegen`(또는 dev 서버 실행)으로 다시 생성해야 `tsc`가 통과한다. 라우트 파일에서는 핸들러 외 값 export를 피하고 타입·문구는 `src/lib/statements/types.ts`에 둔다
 - [2026-12-20] **T117 공개 페이지 실측**: `next.config.ts` `headers()`의 `Cache-Control`은 운영 빌드에서만 적용되고 dev는 Next 기본 `no-store`가 우선한다(둘 다 저장 금지). dev 모드 내역서 404에서만 next-themes `<script>` React 경고 1건, 운영 빌드에서는 없음
 - [2026-12-20] **T121 Content-Length**: 로컬 Node 서버(dev·`next start`)는 Route Handler의 Web `Response`를 chunked로 보내며 `Content-Length`를 뺀다. 라우트는 헤더를 설정하고 다운로드에는 영향 없음
+- [2026-12-20] **T124 리뷰 반영**: 공개 PDF 라우트에서 유효 토큰으로 Notion 장애가 나면 `toNotionHttpError` 메시지(예: "Notion 연결을 확인해 주세요.")를 그대로 돌려주던 것을 고정 문구 "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."로 바꿈 (429 → 503, 그 외 502). 참고 항목: 휴지통 건 판정은 T138, 운영에서 `SESSION_SECRET` 누락 시 공개 페이지는 일시 장애 안내
 
 ### 로드맵 개정 이력
 

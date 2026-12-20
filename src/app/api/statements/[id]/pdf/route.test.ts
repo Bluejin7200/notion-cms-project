@@ -140,7 +140,8 @@ describe("GET /api/statements/[id]/pdf", () => {
     ["429 rate_limited → 503", APIErrorCode.RateLimited, 429, 503],
     ["401 unauthorized → 502", APIErrorCode.Unauthorized, 401, 502],
     ["503 service_unavailable → 502", APIErrorCode.ServiceUnavailable, 503, 502],
-  ])("Notion %s, 원문 미노출", async (_label, code, status, expected) => {
+    ["409 conflict_error → 502", APIErrorCode.ConflictError, 409, 502],
+  ])("Notion %s, 원문·내부 문구 없이 고정 안내", async (_label, code, status, expected) => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     getStatementMock.mockRejectedValue(notionError(code, status))
 
@@ -148,6 +149,7 @@ describe("GET /api/statements/[id]/pdf", () => {
     const text = await response.text()
 
     expect(response.status).toBe(expected)
+    expect(JSON.parse(text)).toEqual({ message: "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." })
     expect(text).not.toContain("ntn_secret_value_123")
     expectPublicHeaders(response)
     expect(renderMock).not.toHaveBeenCalled()

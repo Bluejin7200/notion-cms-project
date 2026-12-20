@@ -14,6 +14,7 @@ import { buildStatementAsciiFileName } from "@/lib/statements/view"
 // - runtime은 기본값 nodejs라 지정하지 않는다 (Next 16 route segment config, T102 결정)
 
 const STATEMENT_NOT_FOUND_MESSAGE = "내역서를 찾을 수 없습니다."
+const STATEMENT_UNAVAILABLE_MESSAGE = "내역서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
 const PDF_RENDER_FAILED_MESSAGE = "PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
 
 // 공개 응답 공통 헤더 (오류 응답에도 붙여 저장·색인을 막는다)
@@ -38,10 +39,11 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/s
   try {
     result = await getStatement(id, token, new Date())
   } catch (error) {
-    const { status, message } = toNotionHttpError(error)
+    const { status } = toNotionHttpError(error)
     // 없는 건 계열은 다른 실패와 같은 본문으로
     if (status === 404) return notFound()
-    return withPublicHeaders(apiError(message, status))
+    // 공개 라우트라 "Notion 연결을 확인해 주세요." 같은 내부 상태 문구 대신 고정 안내 (T124 리뷰)
+    return withPublicHeaders(apiError(STATEMENT_UNAVAILABLE_MESSAGE, status === 503 ? 503 : 502))
   }
   if (result.kind === "not-found") return notFound()
 

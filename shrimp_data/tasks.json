@@ -1949,7 +1949,7 @@
       "id": "2a639715-b842-4dd1-8a37-2a9e13f00200",
       "name": "[P8] T124 Phase 8 마무리",
       "description": "/check, code-reviewer(공개 라우트 민감 필드 누출·토큰 상수 시간 비교·server-only 경계·응답 헤더), 회귀 시나리오, phase-8-done 태그·푸시, 배포 주소 스모크",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "6cecc2a5-7323-4877-a42c-c74cc50a5c49"
@@ -1959,7 +1959,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:46:55.000Z",
       "relatedFiles": [
         {
           "path": "docs/ROADMAP.md",
@@ -1968,7 +1968,9 @@
         }
       ],
       "implementationGuide": "ROADMAP Phase 8 회귀 시나리오 수행",
-      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 스모크(회귀 7~9) 통과"
+      "verificationCriteria": "/check·code-reviewer 통과, 회귀 통과, 배포 스모크(회귀 7~9) 통과",
+      "completedAt": "2026-12-20T13:46:55.000Z",
+      "summary": "/check 통과(테스트 859개), code-reviewer 반드시 수정 0·권장 1 반영(공개 PDF Notion 오류 고정 문구), 로컬 회귀 1~6·9 통과, phase-8-done 태그·푸시, 배포 스모크"
     },
     {
       "id": "08708439-a897-47a7-a660-3c87bbcc35d6",
