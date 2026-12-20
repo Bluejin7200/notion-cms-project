@@ -1976,14 +1976,14 @@
       "id": "08708439-a897-47a7-a660-3c87bbcc35d6",
       "name": "[P9] T125+T126 분류 필터·금액 합계(조회 조건·질의·응답)",
       "description": "paymentsQuerySchema에 category, filterPayments 분리(CSV 재사용), PaymentsResponse.totalAmount(필터 결과 전체 합, null 금액 0). T126 단위 테스트. F017. 상세: docs/tasks/T125-category-filter-and-total.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b9e5acdc-1c18-4b36-a99a-faac62383849"
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T13:51:04.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/query.ts",
@@ -1992,7 +1992,9 @@
         }
       ],
       "implementationGuide": "payments-query.ts·query.ts·types.ts 수정",
-      "verificationCriteria": "?category=경비 경비 건만, totalAmount가 페이지와 무관, 세 테스트 파일 통과"
+      "verificationCriteria": "?category=경비 경비 건만, totalAmount가 페이지와 무관, 세 테스트 파일 통과",
+      "completedAt": "2026-12-20T13:51:04.000Z",
+      "summary": "category 스키마·paymentsFilterSchema, filterPayments·sumAmount 분리, PaymentsResponse.totalAmount. 테스트 신규 21개, 전체 880개. dev 실데이터 분류별 합계 직접 합산과 일치"
     },
     {
       "id": "89fe4b6b-6678-4ff1-b85e-d0d888387c50",

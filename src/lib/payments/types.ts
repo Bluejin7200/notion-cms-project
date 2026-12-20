@@ -93,7 +93,10 @@ export type PaymentDetail = Omit<PaymentRecord, "account" | "evidenceUrl"> & {
 /** 목록 응답 (F001) */
 export type PaymentsResponse = {
   items: PaymentListItem[]
+  /** 필터 결과 전체 건수 (페이지 무관) */
   total: number
+  /** 필터 결과 전체 금액 합 (페이지 무관, 금액이 빈 건은 0, F017) */
+  totalAmount: number
   page: number
   pageSize: number
 }

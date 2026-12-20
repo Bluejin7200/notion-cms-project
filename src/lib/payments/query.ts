@@ -1,10 +1,11 @@
-// 지급 요청 목록 조회: 검색 → 상태 → 연체만 → 정렬 → 페이징 (순수 함수, F001·F007)
+// 지급 요청 목록 조회: 검색 → 상태 → 연체만 → 분류 → 정렬 → 페이징 (순수 함수, F001·F007·F017)
 // 서버가 전체 레코드를 받은 뒤 호출한다. 입력 배열은 변경하지 않는다
+// 필터·정렬(filterPayments)은 목록·CSV(T132)·임박 조건(T143)이 함께 쓴다
 
 import { isOverdue } from "@/lib/payments/rules"
 import type { IsoDate, PaymentListRecord, PaymentsResponse } from "@/lib/payments/types"
 import { toListItem } from "@/lib/payments/views"
-import type { PaymentsQuery } from "@/lib/validations/payments-query"
+import type { PaymentsFilter, PaymentsQuery } from "@/lib/validations/payments-query"
 
 /** 검색 비교용 정규화: NFC(macOS 등에서 분해된 한글 대응) + 소문자 */
 export function normalizeSearchText(value: string): string {
@@ -33,11 +34,12 @@ export function comparePayments(a: PaymentListRecord, b: PaymentListRecord): num
   return a.id < b.id ? -1 : 1
 }
 
-export function queryPayments(
-  { q, status, overdue, page, pageSize }: PaymentsQuery,
+/** 검색·상태·연체만·분류 필터를 적용하고 정렬한 새 배열 (페이지 무관, 입력 배열은 그대로) */
+export function filterPayments(
+  { q, status, overdue, category }: PaymentsFilter,
   records: readonly PaymentListRecord[],
   today: IsoDate,
-): PaymentsResponse {
+): PaymentListRecord[] {
   const keyword = normalizeSearchText(q.trim())
 
   const filtered = records.filter((record) => {
@@ -45,16 +47,32 @@ export function queryPayments(
     // 상태 필터가 있으면 unknown 건은 자연히 제외된다
     if (status && record.status !== status) return false
     if (overdue && !isOverdue(record, today)) return false
+    // 옵션 밖 분류 값·빈 분류는 분류를 고르면 제외된다
+    if (category && record.category !== category) return false
     return true
   })
 
   // filter가 새 배열을 만들므로 원본 순서는 바뀌지 않는다
-  const sorted = filtered.sort(comparePayments)
+  return filtered.sort(comparePayments)
+}
+
+/** 필터 결과 금액 합 (금액이 빈 건은 0) */
+export function sumAmount(records: readonly PaymentListRecord[]): number {
+  return records.reduce((sum, record) => sum + (record.amount ?? 0), 0)
+}
+
+export function queryPayments(
+  { page, pageSize, ...filter }: PaymentsQuery,
+  records: readonly PaymentListRecord[],
+  today: IsoDate,
+): PaymentsResponse {
+  const sorted = filterPayments(filter, records, today)
   const start = (page - 1) * pageSize
 
   return {
     items: sorted.slice(start, start + pageSize).map((record) => toListItem(record, today)),
     total: sorted.length,
+    totalAmount: sumAmount(sorted),
     page,
     pageSize,
   }

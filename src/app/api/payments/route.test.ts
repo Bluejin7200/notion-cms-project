@@ -120,11 +120,12 @@ describe("GET /api/payments 입력 검증", () => {
 })
 
 describe("GET /api/payments 정상 조회", () => {
-  it("기본값 page=1·pageSize=10으로 { items, total, page, pageSize }를 반환한다", async () => {
+  it("기본값 page=1·pageSize=10으로 { items, total, totalAmount, page, pageSize }를 반환한다", async () => {
     const { status, body } = await getJson()
 
     expect(status).toBe(200)
-    expect(Object.keys(body).sort()).toEqual(["items", "page", "pageSize", "total"])
+    expect(Object.keys(body).sort()).toEqual(["items", "page", "pageSize", "total", "totalAmount"])
+    expect(body.totalAmount).toBe(FIXTURES.length * 100_000)
     expect(body).toMatchObject({ total: FIXTURES.length, page: 1, pageSize: 10 })
     expect(body.items).toHaveLength(10)
   })
@@ -195,5 +196,28 @@ describe("GET /api/payments Notion 오류", () => {
     expect(JSON.parse(text)).toEqual({ message })
     expect(text).not.toContain("ntn_secret_value_123")
     expect(text).not.toContain("1f2e3d4c-0000-4000-8000-000000000000")
+  })
+})
+
+describe("GET /api/payments 분류·합계 (F017)", () => {
+  it("category를 전달하면 해당 분류 건만, total·totalAmount가 필터 결과 전체 기준", async () => {
+    listPaymentRecordsMock.mockResolvedValue([
+      ...FIXTURES,
+      record(90, { category: "경비", amount: 30_000, dueDate: "2026-12-02" }),
+      record(91, { category: "경비", amount: null, dueDate: "2026-12-03" }),
+    ])
+
+    const { status, body } = await getJson(`?category=${encodeURIComponent("경비")}`)
+
+    expect(status).toBe(200)
+    expect(body.items.map((item) => item.category)).toEqual(["경비", "경비"])
+    expect(body).toMatchObject({ total: 2, totalAmount: 30_000 })
+  })
+
+  it("잘못된 분류는 400 \"올바르지 않은 분류입니다.\"", async () => {
+    const { status, body } = await getJson(`?category=${encodeURIComponent("없음")}`)
+
+    expect(status).toBe(400)
+    expect(body).toEqual({ message: "올바르지 않은 분류입니다." })
   })
 })

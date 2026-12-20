@@ -9,7 +9,8 @@ import { queryPayments } from "@/lib/payments/query"
 import type { PaymentsResponse } from "@/lib/payments/types"
 import { paymentsQuerySchema } from "@/lib/validations/payments-query"
 
-// 지급 요청 목록 조회: GET /api/payments?q=&status=&overdue=true&page=&pageSize=
+// 지급 요청 목록 조회: GET /api/payments?q=&status=&overdue=true&category=&page=&pageSize=
+// - 응답 { items, total, totalAmount, page, pageSize } — total·totalAmount는 필터 결과 전체 기준 (F017)
 // - proxy.ts matcher에 /api가 없으므로 여기서 직접 세션을 확인한다
 // - Route Handler는 기본적으로 캐시되지 않음 (Next 16 route-handlers.md). 60초 태그 캐시는 데이터 계층(listPaymentRecords)에 적용
 // - Notion 오류는 notionErrorResponse로 404·409·502·503 + 고정 문구 응답 (원문 메시지 노출 금지)

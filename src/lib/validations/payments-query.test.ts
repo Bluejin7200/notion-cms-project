@@ -6,7 +6,7 @@ import {
   PAYMENT_STATUSES,
   PAYMENTS_PAGE_SIZE,
 } from "@/lib/payments/types"
-import { PAYMENTS_QUERY_MAX_LENGTH, paymentsQuerySchema } from "@/lib/validations/payments-query"
+import { PAYMENTS_QUERY_MAX_LENGTH, paymentsFilterSchema, paymentsQuerySchema } from "@/lib/validations/payments-query"
 
 describe("paymentsQuerySchema", () => {
   it("값이 없으면 기본값을 채운다", () => {
@@ -84,6 +84,32 @@ describe("paymentsQuerySchema", () => {
   it("검색어 길이는 앞뒤 공백을 제거한 뒤 센다", () => {
     const max = "a".repeat(PAYMENTS_QUERY_MAX_LENGTH)
     expect(paymentsQuerySchema.parse({ q: `  ${max}  ` }).q).toBe(max)
+  })
+})
+
+describe("분류 조건 category (F017)", () => {
+  it.each(["정산금", "용역비", "경비", "기타"])("%s는 통과한다", (category) => {
+    expect(paymentsQuerySchema.parse({ category }).category).toBe(category)
+  })
+
+  it.each(["없음", "", "expense"])("%j는 \"올바르지 않은 분류입니다.\"로 실패한다", (category) => {
+    const result = paymentsQuerySchema.safeParse({ category })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe("올바르지 않은 분류입니다.")
+  })
+
+  it("생략하면 undefined", () => {
+    expect(paymentsQuerySchema.parse({}).category).toBeUndefined()
+  })
+})
+
+describe("paymentsFilterSchema", () => {
+  it("페이지 필드를 뺀 필터 조건만 남긴다", () => {
+    expect(paymentsFilterSchema.parse({ q: " a ", category: "경비", page: "3", pageSize: "5" })).toEqual({
+      q: "a",
+      overdue: false,
+      category: "경비",
+    })
   })
 })
 

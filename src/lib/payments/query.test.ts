@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { comparePayments, normalizeSearchText, queryPayments } from "@/lib/payments/query"
+import { comparePayments, filterPayments, normalizeSearchText, queryPayments, sumAmount } from "@/lib/payments/query"
 import { PAYMENT_STATUSES, type PaymentRecord } from "@/lib/payments/types"
 import type { PaymentsQuery } from "@/lib/validations/payments-query"
 
@@ -86,6 +86,7 @@ describe("queryPayments 검색", () => {
     expect(queryPayments(makeQuery({ q: "없는검색어" }), RECORDS, TODAY)).toEqual({
       items: [],
       total: 0,
+      totalAmount: 0,
       page: 1,
       pageSize: 10,
     })
@@ -179,6 +180,7 @@ describe("queryPayments 페이징", () => {
     expect(queryPayments(makeQuery({ page: 4 }), MANY, TODAY)).toEqual({
       items: [],
       total: 25,
+      totalAmount: 2_500_000,
       page: 4,
       pageSize: 10,
     })
@@ -207,5 +209,90 @@ describe("queryPayments 목록 항목", () => {
     }
     expect(items.find((item) => item.id === "r1")?.isOverdue).toBe(true)
     expect(items.find((item) => item.id === "r4")?.isOverdue).toBe(false)
+  })
+})
+
+describe("분류 필터 (F017)", () => {
+  // 분류·상태·연체·금액을 섞은 데이터 (오늘 12/14)
+  const CATEGORIZED: PaymentRecord[] = [
+    makeRecord({ id: "c1", title: "출장 경비 A", category: "경비", status: "requested", dueDate: "2026-12-10", amount: 30_000 }),
+    makeRecord({ id: "c2", title: "회식 경비", category: "경비", status: "approved", dueDate: "2026-12-20", amount: 120_000 }),
+    makeRecord({ id: "c3", title: "출장 경비 B", category: "경비", status: "paid", dueDate: "2026-12-01", amount: 50_000 }),
+    makeRecord({ id: "c4", title: "디자인 용역비", category: "용역비", status: "requested", dueDate: "2026-12-11", amount: 900_000 }),
+    makeRecord({ id: "c5", title: "옵션 밖 분류", category: "교통비", status: "requested", dueDate: "2026-12-12", amount: 10_000 }),
+    makeRecord({ id: "c6", title: "분류 없음", category: null, status: "requested", dueDate: "2026-12-13", amount: 20_000 }),
+  ]
+
+  it("분류만 고르면 해당 분류 건만 (예정일 순)", () => {
+    expect(ids(makeQuery({ category: "경비" }), CATEGORIZED)).toEqual(["c3", "c1", "c2"])
+  })
+
+  it("분류 + 상태 + 연체만 + 검색을 함께 적용한다", () => {
+    expect(
+      ids(makeQuery({ category: "경비", status: "requested", overdue: true, q: "출장" }), CATEGORIZED),
+    ).toEqual(["c1"])
+    expect(ids(makeQuery({ category: "경비", status: "approved", overdue: true }), CATEGORIZED)).toEqual([])
+  })
+
+  it("옵션 밖 분류·빈 분류는 분류를 고르면 제외, 고르지 않으면 포함", () => {
+    for (const category of ["정산금", "용역비", "경비", "기타"] as const) {
+      expect(ids(makeQuery({ category }), CATEGORIZED)).not.toContain("c5")
+      expect(ids(makeQuery({ category }), CATEGORIZED)).not.toContain("c6")
+    }
+    expect(ids(makeQuery(), CATEGORIZED)).toEqual(expect.arrayContaining(["c5", "c6"]))
+  })
+})
+
+describe("금액 합계 totalAmount (F017)", () => {
+  const MANY = Array.from({ length: 23 }, (_, index) =>
+    makeRecord({ id: `a${String(index).padStart(2, "0")}`, dueDate: "2026-12-20", amount: (index + 1) * 1_000 }),
+  )
+
+  it("2페이지 이상이면 현재 페이지가 아닌 필터 결과 전체 합이다", () => {
+    const expected = Array.from({ length: 23 }, (_, i) => (i + 1) * 1_000).reduce((a, b) => a + b, 0)
+    const page2 = queryPayments(makeQuery({ page: 2 }), MANY, TODAY)
+
+    expect(page2.items).toHaveLength(10)
+    expect(page2.totalAmount).toBe(expected)
+    expect(queryPayments(makeQuery({ page: 3 }), MANY, TODAY).totalAmount).toBe(expected)
+  })
+
+  it("금액이 빈 건은 0으로 더한다", () => {
+    const records = [makeRecord({ id: "x1", amount: null }), makeRecord({ id: "x2", amount: 7_000 })]
+    expect(queryPayments(makeQuery(), records, TODAY)).toMatchObject({ total: 2, totalAmount: 7_000 })
+  })
+
+  it("빈 결과의 합계는 0", () => {
+    expect(queryPayments(makeQuery({ q: "없는검색어" }), RECORDS, TODAY).totalAmount).toBe(0)
+  })
+
+  it("상태 전체면 지급완료·반려·알 수 없음 건도 합계에 포함한다", () => {
+    const result = queryPayments(makeQuery(), RECORDS, TODAY)
+    expect(result.total).toBe(RECORDS.length)
+    expect(result.totalAmount).toBe(RECORDS.length * 100_000)
+  })
+
+  it("sumAmount는 null을 0으로 본다", () => {
+    expect(sumAmount([])).toBe(0)
+    expect(sumAmount([makeRecord({ amount: null }), makeRecord({ amount: 3 })])).toBe(3)
+  })
+})
+
+describe("filterPayments", () => {
+  it("입력 배열을 바꾸지 않고 정렬된 새 배열을 돌려준다", () => {
+    const input = [...RECORDS].reverse()
+    const snapshot = input.map((record) => record.id)
+
+    const result = filterPayments({ q: "", status: undefined, overdue: false }, input, TODAY)
+
+    expect(input.map((record) => record.id)).toEqual(snapshot)
+    expect(result).not.toBe(input)
+    // 정렬은 queryPayments와 같다 (예정일 오름차순, 빈 예정일 맨 뒤)
+    expect(result.map((record) => record.id)).toEqual(ids(makeQuery({ pageSize: 50 })))
+  })
+
+  it("페이지 필드 없이 호출할 수 있다", () => {
+    const result = filterPayments({ q: "정산", status: undefined, overdue: false, category: "기타" }, RECORDS, TODAY)
+    expect(result.map((record) => record.id)).toEqual(["r4", "r1"])
   })
 })
