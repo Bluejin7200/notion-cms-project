@@ -1866,14 +1866,14 @@
       "id": "2f9f4b8d-8369-4a6e-aee9-e0d0408a1373",
       "name": "[P8] T117+T118 공개 지급 내역서 페이지",
       "description": "/statements/[id]: 별도 레이아웃(헤더·사이드바 없음), 서버 컴포넌트에서 getStatement, notFound(), noindex·no-referrer·no-store, 인쇄 가능한 단순 레이아웃. T118 Playwright 검증. F014. 상세: docs/tasks/T117-public-statement-page.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b7886bb3-7f8a-4d8c-837f-0446cf52651d"
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:31:55.000Z",
       "relatedFiles": [
         {
           "path": "src/app/statements/[id]/page.tsx",
@@ -1887,7 +1887,9 @@
         }
       ],
       "implementationGuide": "T117 파일 구현 단계, next.config.ts 헤더",
-      "verificationCriteria": "쿠키 없이 유효 링크 표시, 잘못된 링크 같은 404, cache-control no-store, robots noindex, T117 시나리오 1~9 통과"
+      "verificationCriteria": "쿠키 없이 유효 링크 표시, 잘못된 링크 같은 404, cache-control no-store, robots noindex, T117 시나리오 1~9 통과",
+      "completedAt": "2026-12-20T13:31:55.000Z",
+      "summary": "/statements/[id] 공개 페이지(별도 레이아웃, 정적 metadata robots·referrer, t 누락·배열·not-found 모두 같은 404, Notion 장애는 페이지 안 안내)·StatementView·next.config headers. dev·운영 빌드 curl 실측, Playwright 시나리오 1~9 통과. dev 404에서만 next-themes script 경고"
     },
     {
       "id": "684aa5d4-0ac7-44c7-94e3-5538be3b31fe",
