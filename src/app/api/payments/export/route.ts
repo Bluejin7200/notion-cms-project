@@ -11,7 +11,7 @@ import { filterPayments } from "@/lib/payments/query"
 import type { PaymentListRecord } from "@/lib/payments/types"
 import { paymentsFilterSchema } from "@/lib/validations/payments-query"
 
-// 지급 요청 목록 CSV 내보내기: GET /api/payments/export?q=&status=&overdue=true&category= (F018)
+// 지급 요청 목록 CSV 내보내기: GET /api/payments/export?q=&status=&overdue=true&upcoming=true&category= (F018)
 // - 목록과 같은 검색·필터·정렬, page·pageSize는 무시 (paymentsFilterSchema에 없어 버려짐)
 // - 데이터는 목록과 같은 60초 캐시(listPaymentRecords) → 목록과 같은 반영 시점
 // - 본문은 ReadableStream으로 나눠 보낸다: Vercel 버퍼 응답 4.5MB 상한 회피 (ROADMAP 가정 15)

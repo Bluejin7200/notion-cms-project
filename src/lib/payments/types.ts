@@ -124,7 +124,9 @@ export type PaymentsResponse = {
   pageSize: number
 }
 
-/** 대시보드 요약 응답 (F005·F006·F007) */
+/** 대시보드 미리보기 기본 건수 (PRD: 상위 5건). 클라이언트 스켈레톤도 쓰므로 계산 모듈이 아닌 이곳에 둔다 */
+export const PAYMENTS_PREVIEW_LIMIT = 5
+
 /** 대시보드 미리보기 한 건 (F019): 화면에 쓰는 필드만, 계좌·메모·증빙·Notion 주소 없음 */
 export type PaymentPreviewItem = Pick<
   PaymentListItem,
@@ -143,6 +145,7 @@ export type PaymentsPreview = {
   upcoming: PaymentPreviewList
 }
 
+/** 대시보드 요약 집계 (F005·F006·F007) */
 export type PaymentsSummary = {
   counts: Record<PaymentStatus, number>
   /** "알 수 없음" 상태 건수 */

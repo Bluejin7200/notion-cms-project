@@ -3,16 +3,16 @@
 
 import { comparePayments } from "@/lib/payments/query"
 import { isOverdue, isUpcoming } from "@/lib/payments/rules"
-import type {
-  IsoDate,
-  PaymentListRecord,
-  PaymentPreviewItem,
-  PaymentPreviewList,
-  PaymentsPreview,
+import {
+  type IsoDate,
+  PAYMENTS_PREVIEW_LIMIT,
+  type PaymentListRecord,
+  type PaymentPreviewItem,
+  type PaymentPreviewList,
+  type PaymentsPreview,
 } from "@/lib/payments/types"
 
-/** 미리보기 기본 건수 (PRD: 상위 5건) */
-export const PAYMENTS_PREVIEW_LIMIT = 5
+export { PAYMENTS_PREVIEW_LIMIT }
 
 /** 미리보기에 필요한 필드만 골라 담는다 (허용 목록 방식: 레코드에 필드가 늘어도 응답에 새지 않음) */
 function toPreviewItem(record: PaymentListRecord, today: IsoDate): PaymentPreviewItem {

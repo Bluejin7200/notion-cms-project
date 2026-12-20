@@ -13,8 +13,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { paymentsSummaryQueryOptions } from "@/lib/api/payments"
 import { formatCurrency, formatIsoDate, formatNumber } from "@/lib/format"
 import { buildPaymentsHref } from "@/lib/payments/links"
-import { PAYMENTS_PREVIEW_LIMIT } from "@/lib/payments/preview"
-import type { PaymentPreviewItem, PaymentPreviewList } from "@/lib/payments/types"
+import {
+  PAYMENTS_PREVIEW_LIMIT,
+  type PaymentPreviewItem,
+  type PaymentPreviewList,
+} from "@/lib/payments/types"
 import { cn } from "@/lib/utils"
 
 // 대시보드 연체·임박 미리보기 (F019)
@@ -80,9 +83,10 @@ function PreviewCard({ kind, list }: { kind: PreviewKind; list: PaymentPreviewLi
           <Link
             href={href}
             className="inline-flex items-center gap-0.5 text-sm whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline"
-            aria-label={`${title} 전체 보기, ${list.total}건`}
           >
+            {/* 보이는 글자로 시작하는 이름 (음성 제어 대응), 두 카드 링크는 뒤의 숨김 글자로 구분 */}
             전체 보기 ({formatNumber(list.total)}건)
+            <span className="sr-only"> - {title}</span>
             <ChevronRight className="size-4" aria-hidden />
           </Link>
         </CardAction>
@@ -142,7 +146,8 @@ function PreviewRow({ item }: { item: PaymentPreviewItem }) {
 
 function PreviewListsSkeleton() {
   return (
-    <div className={GRID_CLASS} aria-busy="true" aria-label="연체·임박 미리보기 불러오는 중">
+    <div className={GRID_CLASS} role="status" aria-busy="true">
+      <span className="sr-only">연체·임박 미리보기 불러오는 중</span>
       {(["overdue", "upcoming"] as const).map((kind) => (
         <Card key={kind}>
           <CardHeader>
