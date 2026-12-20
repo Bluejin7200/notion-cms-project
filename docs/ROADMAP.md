@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 9 진행 중, T125~T129 완료, 다음 작업 T130
+- **현재 진행**: Phase 9 진행 중, T125~T131 완료, 다음 작업 T132
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -235,10 +235,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - See: `docs/tasks/T127-toolbar-category-and-total.md`
 - [x] T128 T127 단위 테스트 ✅ (신규 4개) — 케이스: `toPaymentsSearchParams` 분류 포함·생략, 한글 인코딩 (상세: T127 파일)
 - [x] T129 Playwright MCP 검증 ✅ — 분류 선택·URL·새로고침 유지·합계 일치·빈 결과·375px (상세: T127 파일)
-- [ ] T130 CSV 변환 🔜 다음 — `escapeCsvCell`, `toPaymentsCsv`, 열 순서·라벨 상수
+- [x] T130 CSV 변환 ✅ — `escapeCsvCell`, `toPaymentsCsv`, 열 순서·라벨 상수
   - See: `docs/tasks/T130-payments-csv.md`
-- [ ] T131 T130 단위 테스트 — 케이스: 따옴표·쉼표·개행 / 수식 시작 문자 `it.each` / 음수 금액 숫자 유지 / null 빈 칸 / BOM·CRLF / 계좌 열 없음 (상세: T130 파일)
-- [ ] T132 CSV 내보내기 API — 페이지 무시 조회 조건 스키마, 정렬 동일, 파일명 헤더(T107)
+- [x] T131 T130 단위 테스트 ✅ (신규 49개) — 케이스: 따옴표·쉼표·개행 / 수식 시작 문자 `it.each` / 음수 금액 숫자 유지 / null 빈 칸 / BOM·CRLF / 계좌 열 없음 (상세: T130 파일)
+- [ ] T132 CSV 내보내기 API 🔜 다음 — 페이지 무시 조회 조건 스키마, 정렬 동일, 파일명 헤더(T107)
   - See: `docs/tasks/T132-payments-export-api.md`
 - [ ] T133 T132 단위 테스트 — 케이스: 401 / 400 / 200 헤더·본문 / page 무시 / Notion 502·503 (상세: T132 파일)
 - [ ] T134 CSV 다운로드 버튼 — `fetch` → Blob → 임시 링크 다운로드, 401은 로그인 안내 토스트

@@ -2024,14 +2024,14 @@
       "id": "41dc0f5f-ea7c-41de-b357-ca954a354183",
       "name": "[P9] T130+T131 CSV 변환",
       "description": "escapeCsvCell(수식 주입 방지 ' 접두, 전각 포함), toPaymentsCsv(BOM + 헤더 9열 + CRLF, 계좌·증빙·메모·반려 사유 제외). T131 단위 테스트. F018. 상세: docs/tasks/T130-payments-csv.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "08708439-a897-47a7-a660-3c87bbcc35d6"
         }
       ],
       "createdAt": "2026-12-20T12:25:49.898Z",
-      "updatedAt": "2026-12-20T12:25:49.898Z",
+      "updatedAt": "2026-12-20T15:14:42.707Z",
       "relatedFiles": [
         {
           "path": "src/lib/payments/csv.ts",
@@ -2040,7 +2040,9 @@
         }
       ],
       "implementationGuide": "src/lib/payments/csv.ts 신규",
-      "verificationCriteria": "=SUM(A1) 셀이 '=SUM(A1), BOM·CRLF, csv.test.ts 통과"
+      "verificationCriteria": "=SUM(A1) 셀이 '=SUM(A1), BOM·CRLF, csv.test.ts 통과",
+      "summary": "src/lib/payments/csv.ts 신규: escapeCsvCell(null 빈 칸, 숫자 그대로, = + - @ 탭 CR LF·전각 ＝＋－＠ 시작 시 ' 접두 후 RFC 4180 따옴표), CSV_COLUMNS 9열 명시 선택, toPaymentsCsvHeader·toPaymentsCsvRow(T132 스트리밍용), toPaymentsCsv(BOM + CRLF). csv.test.ts 신규 49개, 전체 933개·lint·tsc 통과",
+      "completedAt": "2026-12-20T15:14:42.706Z"
     },
     {
       "id": "e75fc4a7-a727-4c18-b21a-0507e13843f3",
