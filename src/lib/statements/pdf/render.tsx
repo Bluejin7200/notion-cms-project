@@ -3,10 +3,12 @@ import "server-only"
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer"
 
 import { ensurePdfFonts, PDF_FONT_FAMILY } from "@/lib/statements/pdf/fonts"
+import { StatementDocument } from "@/lib/statements/pdf/statement-document"
+import type { PaymentStatement } from "@/lib/statements/types"
 
 // 서버 PDF 렌더 (F015)
 // - T102 스파이크: 고정 한글 샘플 문서로 설치·글꼴·생성 시간을 확인 (renderSamplePdf)
-// - T119에서 내역서 문서 렌더(renderStatementPdf)를 이 파일에 추가하고, 샘플은 T121에서 확인 라우트와 함께 정리
+// - T119: 내역서 문서 렌더(renderStatementPdf). 샘플은 T121에서 확인 라우트와 함께 정리
 // - 문서 컴포넌트는 hook 없는 순수 함수로 둔다 (React 사본이 2개여도 문제없게)
 
 const styles = StyleSheet.create({
@@ -62,4 +64,10 @@ function SampleDocument() {
 export async function renderSamplePdf(): Promise<Buffer> {
   ensurePdfFonts()
   return renderToBuffer(<SampleDocument />)
+}
+
+/** 지급 내역서 PDF (A4 1쪽) */
+export async function renderStatementPdf(statement: PaymentStatement): Promise<Buffer> {
+  ensurePdfFonts()
+  return renderToBuffer(<StatementDocument statement={statement} />)
 }

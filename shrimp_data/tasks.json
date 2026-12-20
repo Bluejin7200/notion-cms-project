@@ -1895,7 +1895,7 @@
       "id": "684aa5d4-0ac7-44c7-94e3-5538be3b31fe",
       "name": "[P8] T119+T120 내역서 PDF 문서 컴포넌트",
       "description": "T102 글꼴 등록 재사용, A4 1쪽, 화면과 같은 항목, renderStatementPdf(statement). T120 단위 테스트. F015. 상세: docs/tasks/T119-statement-pdf-document.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "ba8c7ad7-bbb2-4156-acaf-3b387e099348"
@@ -1905,7 +1905,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:34:41.000Z",
       "relatedFiles": [
         {
           "path": "src/lib/statements/pdf/statement-document.tsx",
@@ -1914,7 +1914,9 @@
         }
       ],
       "implementationGuide": "statement-document.tsx는 hook 없는 순수 함수",
-      "verificationCriteria": "버퍼 %PDF- 시작, 빈 값·긴 제목·서브셋 밖 문자 오류 없음, render.test.ts 통과"
+      "verificationCriteria": "버퍼 %PDF- 시작, 빈 값·긴 제목·서브셋 밖 문자 오류 없음, render.test.ts 통과",
+      "completedAt": "2026-12-20T13:34:41.000Z",
+      "summary": "StatementDocument(A4 1쪽 wrap=false, 8행 표, 발급 일시·만료일·안내, 메타데이터 title=파일명·author/creator=서비스명)·renderStatementPdf. 제목 줄 겹침 수정. 테스트 27개(1쪽·경계값·메타데이터 값), 전체 852개. 샘플 웜 6ms"
     },
     {
       "id": "0dc71901-26f1-42b3-8b63-6bf3985611d4",

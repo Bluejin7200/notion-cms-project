@@ -13,7 +13,7 @@
   - **수정**: `src/lib/auth/session.ts`(서명 함수 추출), `src/lib/payments/{types,query,views,cache,data}.ts`, `src/lib/validations/payments-query.ts`, `src/lib/notion/payment-mapper.ts`(Notion URL), `src/hooks/use-payments-params.ts`, `src/lib/api/payments.ts`, `src/components/payments/{payment-detail,payments-toolbar,payment-summary-cards}.tsx`, `src/app/api/payments/{route,summary/route}.ts`, `src/app/dashboard/page.tsx`, `next.config.ts`, `package.json`
   - **신규**: 내역서 서명 토큰, 공용 다운로드 헤더 유틸, 내역서 변환·조회 서비스, 링크 발급 API, 공개 내역서 페이지(`/statements/[id]`), PDF 문서·Route Handler, CSV 변환·내보내기 API, 임박 판단·미리보기, 한글 글꼴 파일
   - **미설치**: `@react-pdf/renderer` (T102에서 설치). Next 16.5.1 기본 `serverExternalPackages` 목록에 `@react-pdf/renderer`가 들어 있어 번들에서 자동 제외됨 (`node_modules/next/dist/docs/app/api-reference/config/next-config-js/serverExternalPackages.md`)
-- **현재 진행**: Phase 8 진행 중, T110~T118 완료, 다음 작업 T119
+- **현재 진행**: Phase 8 진행 중, T110~T120 완료, 다음 작업 T121
 
 ### 로드맵에서 정한 가정 (PRD에 값이 없어 제안한 것, T101에서 PRD에 반영·확정)
 
@@ -184,10 +184,10 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
 - [x] T117 공개 지급 내역서 페이지 ✅ — 별도 레이아웃(헤더·사이드바 없음), 서버 컴포넌트에서 `getStatement`, `notFound()`, `noindex`·`no-referrer`·`no-store`, 인쇄해도 읽을 수 있는 단순 레이아웃
   - See: `docs/tasks/T117-public-statement-page.md`
 - [x] T118 Playwright MCP 검증 ✅ — 쿠키 없는 컨텍스트 표시, 노출 금지 항목 부재, 위조·누락·다른 id 404, 헤더·메타 확인, 375·1280px (상세: T117 파일)
-- [ ] T119 내역서 PDF 문서 컴포넌트 🔜 다음 — T102 글꼴 등록 재사용, A4 1쪽, 화면과 같은 항목
+- [x] T119 내역서 PDF 문서 컴포넌트 ✅ — T102 글꼴 등록 재사용, A4 1쪽, 화면과 같은 항목
   - See: `docs/tasks/T119-statement-pdf-document.md`
-- [ ] T120 T119 단위 테스트 — 케이스: `%PDF-` 시작 / 빈 값·200자 제목·큰 금액 / 서브셋 밖 문자(한자·이모지)에서 오류 없음 (상세: T119 파일)
-- [ ] T121 PDF Route Handler + 다운로드 버튼 — `runtime = "nodejs"`, 토큰 검증 실패 404(본문 동일), 파일명 헤더, `no-store`·`X-Robots-Tag`, 내역서 페이지에 "PDF 다운로드" 링크, `pdf-check` 라우트·테스트 삭제
+- [x] T120 T119 단위 테스트 ✅ (27개) — 케이스: `%PDF-` 시작 / 빈 값·200자 제목·큰 금액 / 서브셋 밖 문자(한자·이모지)에서 오류 없음 (상세: T119 파일)
+- [ ] T121 PDF Route Handler + 다운로드 버튼 🔜 다음 — `runtime = "nodejs"`, 토큰 검증 실패 404(본문 동일), 파일명 헤더, `no-store`·`X-Robots-Tag`, 내역서 페이지에 "PDF 다운로드" 링크, `pdf-check` 라우트·테스트 삭제
   - See: `docs/tasks/T121-statement-pdf-route.md`
 - [ ] T122 T121 단위 테스트 — 케이스: 토큰 실패 6종 404 + 서비스·렌더 미호출 / 정상 헤더 4종 / Notion 429 → 503 / 렌더 실패 → 500 고정 문구 (상세: T121 파일)
 - [ ] T123 Playwright MCP 검증 — 내역서 → PDF 다운로드 이벤트·헤더, 위조 토큰 PDF 404, 사용자 PDF 육안 확인 (상세: T121 파일)
