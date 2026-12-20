@@ -28,6 +28,7 @@ import {
 
 const ALL = "all"
 const OVERDUE_SWITCH_ID = "payments-overdue-only"
+const UPCOMING_SWITCH_ID = "payments-upcoming-only"
 
 const statusOptions = [
   { label: "전체 상태", value: ALL },
@@ -43,10 +44,10 @@ function isPaymentStatus(value: string): value is PaymentStatus {
   return (PAYMENT_STATUSES as readonly string[]).includes(value)
 }
 
-// 지급 요청 목록 툴바: 검색(디바운스)·상태·분류 필터·연체만 토글·CSV 내려받기·새로고침
+// 지급 요청 목록 툴바: 검색(디바운스)·상태·분류 필터·연체만·7일 내 토글·CSV 내려받기·새로고침
 // 조건을 바꾸면 page는 null(= 1, URL에서 제거)로 초기화
 export function PaymentsToolbar() {
-  const [{ q, status, overdue, category }, setParams] = usePaymentsParams()
+  const [{ q, status, overdue, upcoming, category }, setParams] = usePaymentsParams()
 
   // 입력은 즉시 반영하고, URL(조회 조건) 갱신은 300ms 디바운스
   const [search, setSearch] = useState(q)
@@ -115,18 +116,35 @@ export function PaymentsToolbar() {
           ))}
         </SelectContent>
       </Select>
-      <div className="flex shrink-0 items-center gap-2">
-        <Switch
-          id={OVERDUE_SWITCH_ID}
-          checked={overdue}
-          onCheckedChange={(checked) => {
-            // false는 기본값이라 URL에서 overdue가 제거됨 (API는 overdue=false를 거부)
-            void setParams({ overdue: checked, page: null })
-          }}
-        />
-        <Label htmlFor={OVERDUE_SWITCH_ID} className="whitespace-nowrap">
-          연체만
-        </Label>
+      {/* 두 토글은 모바일에서도 한 줄에 */}
+      <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2">
+          <Switch
+            id={OVERDUE_SWITCH_ID}
+            checked={overdue}
+            onCheckedChange={(checked) => {
+              // false는 기본값이라 URL에서 overdue가 제거됨 (API는 overdue=false를 거부)
+              void setParams({ overdue: checked, page: null })
+            }}
+          />
+          <Label htmlFor={OVERDUE_SWITCH_ID} className="whitespace-nowrap">
+            연체만
+          </Label>
+        </div>
+        {/* 오늘 포함 7일 안에 지급 예정인 요청·승인 건 (F019). 연체만과 함께 켜면 결과는 빈 목록 */}
+        <div className="flex shrink-0 items-center gap-2">
+          <Switch
+            id={UPCOMING_SWITCH_ID}
+            checked={upcoming}
+            onCheckedChange={(checked) => {
+              // overdue와 같은 규칙: false는 URL에서 제거 (API는 upcoming=false를 거부)
+              void setParams({ upcoming: checked, page: null })
+            }}
+          />
+          <Label htmlFor={UPCOMING_SWITCH_ID} className="whitespace-nowrap">
+            7일 내
+          </Label>
+        </div>
       </div>
       {/* 모바일에서도 두 버튼을 한 줄에 */}
       <div className="flex gap-2 sm:ml-auto">

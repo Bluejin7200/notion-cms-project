@@ -98,6 +98,10 @@ describe("toPaymentsSearchParams", () => {
 })
 
 describe("normalizePaymentsParams", () => {
+  it("q·page만 보정하고 다른 조건(upcoming 등)은 다루지 않는다", () => {
+    expect(Object.keys(normalizePaymentsParams({ q: "a", page: 1 })).sort()).toEqual(["page", "q"])
+  })
+
   it("범위 안의 값은 그대로 둔다", () => {
     expect(normalizePaymentsParams({ q: "acme", page: 3 })).toEqual({ q: "acme", page: 3 })
   })
@@ -150,6 +154,13 @@ describe("paymentsKeys", () => {
     expect(expense).not.toEqual(paymentsKeys.list(BASE))
     expect(expense).not.toEqual(paymentsKeys.list({ ...BASE, category: "기타" }))
     expect(expense).toEqual(paymentsKeys.list({ ...BASE, category: "경비" }))
+  })
+
+  it("7일 내 조건이 다르면 목록 키가 다르다 (F019)", () => {
+    const upcoming = paymentsKeys.list({ ...BASE, upcoming: true })
+    expect(upcoming).not.toEqual(paymentsKeys.list(BASE))
+    expect(upcoming).not.toEqual(paymentsKeys.list({ ...BASE, overdue: true }))
+    expect(upcoming).toEqual(paymentsKeys.list({ ...BASE, upcoming: true }))
   })
 })
 
@@ -423,6 +434,8 @@ describe("toPaymentsExportSearchParams", () => {
     ["q 한글 인코딩", { ...FILTER, q: "한빛 출판" }, "q=%ED%95%9C%EB%B9%9B+%EC%B6%9C%ED%8C%90"],
     ["status", { ...FILTER, status: "approved" }, "status=approved"],
     ["overdue true만 포함", { ...FILTER, overdue: true }, "overdue=true"],
+    ["upcoming true만 포함 (F019)", { ...FILTER, upcoming: true }, "upcoming=true"],
+    ["upcoming false는 생략", { ...FILTER, upcoming: false }, ""],
     ["category 한글 인코딩", { ...FILTER, category: "용역비" }, "category=%EC%9A%A9%EC%97%AD%EB%B9%84"],
     [
       "전체 조합 (목록과 같은 키 순서)",

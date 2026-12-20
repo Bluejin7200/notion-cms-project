@@ -2225,7 +2225,7 @@
       "id": "fd8d85c8-4998-4ab1-8d95-bc3bf2784078",
       "name": "[P10] T147+T148+T149 대시보드 미리보기·목록 7일 내 토글",
       "description": "payment-preview-lists.tsx(연체·임박, 행 클릭 → 상세, 전체 보기 → 조건 목록, 빈 상태·스켈레톤), 툴바 '7일 내' 토글 URL upcoming=true. T148 단위 테스트, T149 Playwright 검증. F019. 상세: docs/tasks/T147-dashboard-preview-and-upcoming-toggle.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "89fe4b6b-6678-4ff1-b85e-d0d888387c50"
@@ -2238,7 +2238,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T16:48:33.794Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/payment-preview-lists.tsx",
@@ -2247,7 +2247,9 @@
         }
       ],
       "implementationGuide": "dashboard/page.tsx, use-payments-params.ts, api/payments.ts, payments-toolbar.tsx",
-      "verificationCriteria": "미리보기 행 → 상세, 전체 보기 total 일치, 토글 URL, payments.test.ts 통과, T147 시나리오 1~8 통과"
+      "verificationCriteria": "미리보기 행 → 상세, 전체 보기 total 일치, 토글 URL, payments.test.ts 통과, T147 시나리오 1~8 통과",
+      "summary": "대시보드 연체·7일 내 미리보기(요약 쿼리 재사용, 행→상세, 전체 보기 N건→조건 목록, 빈 상태·스켈레톤, 오류는 카드 쪽 한 번), 툴바 '7일 내' 토글(URL upcoming=true, page 초기화, 두 토글 한 줄). 신규 테스트 4개 포함 1059개·lint·tsc 통과. 시나리오 1~8 통과(전체 보기 total 일치, 동시 토글 빈 상태, CSV upcoming=true, 375/768 1열·1280 2열, 콘솔 0건) — MCP 브라우저 잠금으로 같은 Playwright 라이브러리의 임시 브라우저로 실행",
+      "completedAt": "2026-12-20T16:48:33.793Z"
     },
     {
       "id": "298ffdad-2ec2-4737-adee-3d01a16fe198",

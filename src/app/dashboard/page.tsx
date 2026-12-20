@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { PageHeader } from "@/components/common/page-header"
+import { PaymentPreviewLists } from "@/components/payments/payment-preview-lists"
 import { PaymentsSummaryLastUpdated, PaymentSummaryCards } from "@/components/payments/payment-summary-cards"
 import { PaymentsRefreshButton } from "@/components/payments/payments-refresh-button"
 
@@ -24,6 +25,8 @@ export default function DashboardPage() {
         }
       />
       <PaymentSummaryCards />
+      {/* 연체·7일 내 상위 5건 (F019): 요약과 같은 응답을 읽는다 */}
+      <PaymentPreviewLists />
     </>
   )
 }

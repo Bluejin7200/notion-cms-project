@@ -139,7 +139,7 @@ export function PaymentsTable() {
                   <EmptyState
                     icon={FileSearch}
                     title="조건에 맞는 지급 요청이 없습니다."
-                    description="검색어나 상태·분류·연체 조건을 바꿔보세요."
+                    description="검색어나 상태·분류·연체·7일 내 조건을 바꿔보세요."
                     action={
                       <Button
                         variant="outline"
