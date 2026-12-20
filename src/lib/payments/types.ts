@@ -156,3 +156,11 @@ export type PaymentsSummary = {
     amount: number
   }
 }
+
+/**
+ * 대시보드 요약 API 응답 본문 (F005·F006·F007·F019): 집계 + 연체·임박 미리보기
+ * 같은 스냅샷으로 계산하며, 집계(summarizePayments)와 미리보기(buildPaymentsPreview)는 각각의 순수 함수가 맡는다
+ */
+export type PaymentsSummaryWithPreview = PaymentsSummary & {
+  preview: PaymentsPreview
+}

@@ -2198,7 +2198,7 @@
       "id": "a3e8785f-4bfa-4635-ba71-ad882a25e931",
       "name": "[P10] T145+T146 요약 API에 미리보기 포함",
       "description": "같은 스냅샷에서 summarizePayments + buildPaymentsPreview, 응답 preview.overdue·preview.upcoming({ items, total }), 미리보기 항목에 계좌 없음. T146 단위 테스트. F019. 상세: docs/tasks/T145-summary-preview-api.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "de8b5006-389c-4bba-a29d-404567777496"
@@ -2208,7 +2208,7 @@
         }
       ],
       "createdAt": "2026-12-20T12:26:11.261Z",
-      "updatedAt": "2026-12-20T12:26:11.261Z",
+      "updatedAt": "2026-12-20T16:40:05.010Z",
       "relatedFiles": [
         {
           "path": "src/app/api/payments/summary/route.ts",
@@ -2217,7 +2217,9 @@
         }
       ],
       "implementationGuide": "summary/route.ts, types.ts 수정",
-      "verificationCriteria": "응답에 preview 포함, 401·502·503 케이스, route.test.ts 통과"
+      "verificationCriteria": "응답에 preview 포함, 401·502·503 케이스, route.test.ts 통과",
+      "summary": "요약 라우트가 같은 스냅샷으로 summarizePayments + buildPaymentsPreview를 계산해 preview.overdue·upcoming({items≤5,total}) 반환. 응답 타입 PaymentsSummaryWithPreview로 분리(집계 함수 역할 유지). 신규 테스트 5개(total 일치, 민감 필드 미노출, 상위 5건, KST 경계, 조회 1회) 포함 전체 1055개·lint·tsc 통과, 401·503·502 기존 케이스 통과, dev API 실측 확인",
+      "completedAt": "2026-12-20T16:40:05.009Z"
     },
     {
       "id": "fd8d85c8-4998-4ab1-8d95-bc3bf2784078",

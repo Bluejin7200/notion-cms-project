@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { GET } from "@/app/api/payments/summary/route"
 import { getSession } from "@/lib/auth/get-session"
 import { findPaymentRecord, listPaymentsSnapshot } from "@/lib/payments/data"
-import type { PaymentListRecord, PaymentsSummary } from "@/lib/payments/types"
+import type { PaymentListRecord, PaymentsPreview, PaymentsSummary, PaymentsSummaryWithPreview } from "@/lib/payments/types"
 
 // server-only는 react-server 조건이 없는 Vitest(Node)에서 import 시 오류를 던지므로 빈 모듈로 대체
 vi.mock("server-only", () => ({}))
@@ -60,6 +60,31 @@ const EXPECTED: PaymentsSummary = {
   overdue: { count: 1, amount: 100_000 },
 }
 
+// 미리보기 기대값 (KST 오늘 2026-11-16, 임박 범위 11-16~11-22)
+// - 연체: 1번(11-10)만 (8번 반려·9번 알 수 없음 제외)
+// - 임박: 2번(11-16 오늘), 10번(11-18), 3번(11-22 +6일). 4번(11-23 +7일)·7번(지급완료)·5번(예정일 없음) 제외
+const EXPECTED_PREVIEW: PaymentsPreview = {
+  overdue: {
+    items: [
+      { id: FIXTURES[0]!.id, title: "지급 요청 1", payee: "한빛출판", amount: 100_000, dueDate: "2026-11-10", status: "requested", isOverdue: true },
+    ],
+    total: 1,
+  },
+  upcoming: {
+    items: [
+      { id: FIXTURES[1]!.id, title: "지급 요청 2", payee: "한빛출판", amount: 200_000, dueDate: "2026-11-16", status: "approved", isOverdue: false },
+      { id: FIXTURES[9]!.id, title: "지급 요청 10", payee: "한빛출판", amount: null, dueDate: "2026-11-18", status: "requested", isOverdue: false },
+      { id: FIXTURES[2]!.id, title: "지급 요청 3", payee: "한빛출판", amount: 300_000, dueDate: "2026-11-22", status: "approved", isOverdue: false },
+    ],
+    total: 3,
+  },
+}
+
+const EMPTY_PREVIEW: PaymentsPreview = {
+  overdue: { items: [], total: 0 },
+  upcoming: { items: [], total: 0 },
+}
+
 async function getJson() {
   const response = await GET()
   return { status: response.status, body: (await response.json()) as unknown }
@@ -112,7 +137,7 @@ describe("GET /api/payments/summary 정상 조회", () => {
     const { status, body } = await getJson()
 
     expect(status).toBe(200)
-    expect(body).toEqual({ ...EXPECTED, fetchedAt: FETCHED_AT })
+    expect(body).toEqual({ ...EXPECTED, preview: EXPECTED_PREVIEW, fetchedAt: FETCHED_AT })
   })
 
   it("상태별 건수 합 + unknownCount = 전체 건수", async () => {
@@ -141,6 +166,7 @@ describe("GET /api/payments/summary 정상 조회", () => {
       thisWeekAmount: 0,
       thisMonthAmount: 0,
       overdue: { count: 0, amount: 0 },
+      preview: EMPTY_PREVIEW,
       fetchedAt: FETCHED_AT,
     })
   })
@@ -174,6 +200,76 @@ describe("GET /api/payments/summary KST 날짜 경계", () => {
     expect(summary.thisMonthAmount).toBe(600_000)
     // 11월 예정일이 지난 요청·승인: 1·2·3·4·10번
     expect(summary.overdue).toEqual({ count: 5, amount: 1_000_000 })
+  })
+})
+
+describe("GET /api/payments/summary 연체·임박 미리보기 (F019)", () => {
+  it("preview.overdue.total은 집계의 overdue.count와 같다", async () => {
+    const { body } = await getJson()
+    const summary = body as PaymentsSummaryWithPreview
+
+    expect(summary.preview.overdue.total).toBe(summary.overdue.count)
+  })
+
+  it("미리보기 항목에는 허용한 필드만 있다 (계좌·메모·증빙·Notion 주소 없음)", async () => {
+    // 캐시 레코드에 민감 필드가 섞여 들어와도 응답에 새지 않아야 한다
+    const leaky = FIXTURES.map((item) => ({
+      ...item,
+      account: "국민 ***-1234",
+      memo: "내부 메모",
+      evidenceUrl: "https://example.com/evidence",
+      notionUrl: "https://app.notion.com/p/secret",
+    }))
+    listPaymentsSnapshotMock.mockResolvedValue({ records: leaky, fetchedAt: FETCHED_AT })
+
+    const { body } = await getJson()
+    const { preview } = body as PaymentsSummaryWithPreview
+    const items = [...preview.overdue.items, ...preview.upcoming.items]
+
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      expect(Object.keys(item).sort()).toEqual(["amount", "dueDate", "id", "isOverdue", "payee", "status", "title"])
+    }
+    expect(JSON.stringify(preview)).not.toMatch(/\*\*\*-1234|내부 메모|evidence|secret/)
+  })
+
+  it("항목은 최대 5건이고 total은 전체 건수다", async () => {
+    // 연체 7건: 11-01 ~ 11-07
+    const many = Array.from({ length: 7 }, (_, index) =>
+      record(100 + index, { status: "approved", dueDate: `2026-11-0${index + 1}` }),
+    )
+    listPaymentsSnapshotMock.mockResolvedValue({ records: many, fetchedAt: FETCHED_AT })
+
+    const { body } = await getJson()
+    const { preview, overdue } = body as PaymentsSummaryWithPreview
+
+    expect(preview.overdue.items.map((item) => item.dueDate)).toEqual([
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+    ])
+    expect(preview.overdue.total).toBe(7)
+    expect(overdue.count).toBe(7)
+  })
+
+  it("UTC 15:00 실행이면 KST 다음 날을 오늘로 보고 임박을 계산한다", async () => {
+    // UTC 2026-11-22 15:00 = KST 2026-11-23 00:00 → 임박 범위 11-23~11-29
+    vi.setSystemTime(new Date("2026-11-22T15:00:00.000Z"))
+
+    const { body } = await getJson()
+    const { preview } = body as PaymentsSummaryWithPreview
+
+    // UTC 날짜(11-22)로 계산했다면 3번(11-22)이 임박, 4번(11-23)도 임박이 된다
+    expect(preview.upcoming.items.map((item) => item.dueDate)).toEqual(["2026-11-23"])
+    // 3번(11-22)은 KST 기준 어제라 연체로 넘어간다
+    expect(preview.overdue.items.map((item) => item.dueDate)).toContain("2026-11-22")
+  })
+
+  it("한 번만 조회해 집계와 미리보기를 함께 만든다", async () => {
+    await GET()
+    expect(listPaymentsSnapshotMock).toHaveBeenCalledTimes(1)
   })
 })
 

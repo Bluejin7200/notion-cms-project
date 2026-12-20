@@ -3,7 +3,7 @@ import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/reac
 import { apiFetch, apiPost, ApiRequestError, isApiRequestError } from "@/lib/api/client"
 import type { ApiError } from "@/lib/api/response"
 import type { PaymentAction } from "@/lib/payments/transitions"
-import type { PaymentDetail, PaymentsResponse, PaymentsSummary, WithFetchedAt } from "@/lib/payments/types"
+import type { PaymentDetail, PaymentsResponse, PaymentsSummaryWithPreview, WithFetchedAt } from "@/lib/payments/types"
 import type { PaymentStatusRequest } from "@/lib/validations/payment-status"
 import {
   PAYMENTS_QUERY_MAX_LENGTH,
@@ -149,7 +149,7 @@ export function paymentDetailQueryOptions(id: string) {
 }
 
 export function fetchPaymentsSummary() {
-  return apiFetch<WithFetchedAt<PaymentsSummary>>("/api/payments/summary")
+  return apiFetch<WithFetchedAt<PaymentsSummaryWithPreview>>("/api/payments/summary")
 }
 
 /** 대시보드 요약 (키가 "payments" 접두 → 상태 변경·새로고침 시 목록과 함께 무효화) */
