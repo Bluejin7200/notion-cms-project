@@ -436,6 +436,7 @@ Phase 11: T151 문서 ─ T152 최종 배포 점검 ─ T153 스모크 ─ T154 
   - 생성 시간: dev 웜 5회 평균 약 16ms (기준 3초), 결과 PDF 18KB
 - [2026-12-20] **T105 서명 유틸 위치**: `src/lib/auth/signing.ts`는 `server-only` 없이 `node:crypto`로 서버 전용 유지 (Proxy가 Node 런타임 기본이고 `session.ts`를 통해 사용). 세션은 접두사 없이 기존 형식 유지, 내역서 토큰만 `statement:v1:` 접두사
 - [2026-12-20] **T109 code-reviewer 권장 반영**: ① 파일명에 짝 없는 서로게이트가 있으면 `encodeURIComponent`가 `URIError`를 던짐 → `sanitizeFileName`·`encodeRfc5987Value`에서 `toWellFormed()`로 U+FFFD 치환 ② 한글 단어 글자 분할이 `1,234,567원`처럼 붙은 숫자까지 쪼갬 → 한글은 글자 단위, 숫자·영문·기호 구간은 묶음으로 분할 (`Font.registerHyphenationCallback`은 전역 설정이라 T119 금액 칸에도 적용됨). 참고: 이후 공개 라우트에서 Notion page id 형식(UUID) 선검사 권장(T112·T117), 클라이언트에서 `session.ts` 값 import가 필요해지면 상수 분리
+- [2026-12-20] **T109 배포 확인 (회귀 6)**: `phase-7-done` 푸시 약 60초 뒤 Production 반영. 배포 주소에서 미인증 401, 로그인 후 pdf-check 200 `application/pdf`·`filename*=UTF-8''PDF%ED%99%95...`·`private, no-store`, PDF에 NotoSansKR Regular·Bold 임베드(글꼴 파일이 함수에 포함됨). 응답 시간 0.50~1.76초(네트워크 포함, 4회), PDF를 이미지로 변환해 한글·₩·긴 문장 줄바꿈 확인. 대안 전환 기준 4 해당 없음 → T102 결론 "진행" 최종 확정. 함수 크기 수치는 T152에서 기록
 
 ### 로드맵 개정 이력
 
