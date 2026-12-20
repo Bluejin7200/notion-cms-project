@@ -1837,14 +1837,14 @@
       "id": "6cecc2a5-7323-4877-a42c-c74cc50a5c49",
       "name": "[P8] T114+T115+T116 상세 페이지 내역서 링크 복사 버튼",
       "description": "useMutation + navigator.clipboard.writeText, 지급완료 상세에만 버튼, 성공 토스트(만료일 안내), 클립보드 실패 시 링크 표시 대화상자. T115 단위 테스트, T116 Playwright 검증. F014. 상세: docs/tasks/T114-statement-link-button.md",
-      "status": "pending",
+      "status": "completed",
       "dependencies": [
         {
           "taskId": "b7886bb3-7f8a-4d8c-837f-0446cf52651d"
         }
       ],
       "createdAt": "2026-12-20T12:25:36.741Z",
-      "updatedAt": "2026-12-20T12:25:36.741Z",
+      "updatedAt": "2026-12-20T13:26:45.000Z",
       "relatedFiles": [
         {
           "path": "src/components/payments/statement-link-button.tsx",
@@ -1858,7 +1858,9 @@
         }
       ],
       "implementationGuide": "src/lib/api/statements.ts, statement-link-button.tsx, payment-detail.tsx 수정",
-      "verificationCriteria": "statements.test.ts 통과, T114 시나리오 1~5 통과"
+      "verificationCriteria": "statements.test.ts 통과, T114 시나리오 1~5 통과",
+      "completedAt": "2026-12-20T13:26:45.000Z",
+      "summary": "statements.ts(발급 호출·절대 주소·오류 매핑)·StatementLinkButton(복사+만료 토스트, 실패 시 ResponsiveDialog 링크 입력란, 툴팁)·지급완료 상세에만 렌더. 테스트 12개, 전체 838개, Playwright 시나리오 1~5·375/1280px·콘솔 오류 0"
     },
     {
       "id": "2f9f4b8d-8369-4a6e-aee9-e0d0408a1373",

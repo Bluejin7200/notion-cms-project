@@ -9,6 +9,7 @@ import { SessionExpiredAlert } from "@/components/common/session-expired-alert"
 import { OverdueBadge } from "@/components/payments/overdue-badge"
 import { PaymentActions } from "@/components/payments/payment-actions"
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge"
+import { StatementLinkButton } from "@/components/payments/statement-link-button"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -147,6 +148,8 @@ function DetailBody({ payment }: { payment: PaymentDetailData }) {
         </dl>
         <Separator />
         <PaymentActions detail={payment} />
+        {/* 지급완료 건만 요청자에게 보낼 내역서 링크 발급 (F014) */}
+        {payment.status === "paid" && <StatementLinkButton paymentId={payment.id} />}
       </CardContent>
     </Card>
   )
