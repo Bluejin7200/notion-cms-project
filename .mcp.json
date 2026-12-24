@@ -35,6 +35,19 @@
     "notion": {
       "type": "http",
       "url": "https://mcp.notion.com/mcp"
+    },
+    "shrimp-task-manager": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${SHRIMP_MCP_PATH:-../../mcp-shrimp-task-manager}/dist/index.js"
+      ],
+      "env": {
+        "DATA_DIR": "shrimp_data",
+        "TEMPLATES_USE": "en",
+        "ENABLE_GUI": "true",
+        "WEB_PORT": "3010"
+      }
     }
   }
 }
